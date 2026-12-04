@@ -1,0 +1,28 @@
+# This repository's root is also the Python virtual environment folder
+# (Include/, Lib/, Scripts/, pyvenv.cfg). Ignore everything at the root by
+# default and opt the project back in, so venv files can never be committed.
+/*
+!/.gitignore
+!/README.md
+!/my_little_circle/
+
+# Defence in depth: these are also ignored anywhere below the root.
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+media/
+.playwright-mcp/
+.vscode/
+.idea/
+.claude/settings.local.json
+*.log
+.DS_Store
+Thumbs.db

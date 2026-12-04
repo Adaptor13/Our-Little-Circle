@@ -1,0 +1,113 @@
+{% extends "outings/base.html" %}
+
+{% block title %}Upcoming outings map | Our Little Circle{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+    #outings-map { height: min(65vh, 560px); min-height: 320px; border-radius: .75rem; }
+    .map-popup-title { font-weight: 600; display: block; margin-bottom: .15rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+        <h2 class="mb-1">Upcoming outings map</h2>
+        <p class="text-muted mb-0">
+            Upcoming outings you can see that have a pinned meeting place.
+            {% if unmapped_count %}{{ unmapped_count }} other upcoming outing{{ unmapped_count|pluralize }} {{ unmapped_count|pluralize:"has,have" }} no map coordinates yet.{% endif %}
+        </p>
+    </div>
+    <a href="{% url 'outing_list' %}" class="btn btn-outline-secondary btn-sm">List view</a>
+</div>
+
+{% if points %}
+    <div id="outings-map" class="shadow-sm border mb-4" role="region" aria-label="Map of upcoming outings"></div>
+
+    <h3 class="h5">On the map</h3>
+    <ul class="list-group mb-3" id="map-outing-list">
+        {% for point in points %}
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" data-outing-id="{{ point.id }}">
+                <div>
+                    <a href="{{ point.url }}" class="fw-semibold">{{ point.title }}</a>
+                    <div class="small text-muted">{{ point.when }}{% if point.place %} · 📍 {{ point.place }}{% endif %}</div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-focus-point="{{ forloop.counter0 }}">Show on map</button>
+                    <a href="{{ point.directions_url }}" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">Directions</a>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+    <p class="small text-muted">Map data &copy; OpenStreetMap contributors. Directions open Google Maps.</p>
+{% else %}
+    <div class="alert alert-light border">
+        No upcoming outings with map coordinates yet. Add a meeting place with coordinates, a Google Maps link, or tap <em>Use my current location</em> when editing an outing.
+    </div>
+{% endif %}
+
+{{ points|json_script:"outing-map-points" }}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if points %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+    // Data comes from json_script (safe from HTML injection); popups are
+    // built with textContent so outing titles are never parsed as HTML.
+    const points = JSON.parse(document.getElementById("outing-map-points").textContent);
+    if (!window.L || !points.length) return;
+
+    const map = L.map("outings-map", { scrollWheelZoom: false });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        // OSM's tile policy requires a Referer; the site default
+        // (Referrer-Policy: same-origin) sends none cross-site. Send only the
+        // origin (no path) for tile requests.
+        referrerPolicy: "strict-origin-when-cross-origin",
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+
+    function popupFor(point) {
+        const box = document.createElement("div");
+        const title = document.createElement("a");
+        title.href = point.url;
+        title.className = "map-popup-title";
+        title.textContent = point.title;
+        const when = document.createElement("div");
+        when.textContent = point.when + (point.place ? " · " + point.place : "");
+        const directions = document.createElement("a");
+        directions.href = point.directions_url;
+        directions.target = "_blank";
+        directions.rel = "noopener noreferrer";
+        directions.textContent = "Directions";
+        box.append(title, when, directions);
+        return box;
+    }
+
+    const markers = points.map((point) =>
+        L.marker([point.lat, point.lng], { title: point.title, alt: point.title })
+            .addTo(map)
+            .bindPopup(popupFor(point))
+    );
+
+    if (points.length === 1) {
+        map.setView([points[0].lat, points[0].lng], 14);
+    } else {
+        map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng])), { padding: [32, 32], maxZoom: 15 });
+    }
+
+    document.querySelectorAll("[data-focus-point]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const marker = markers[Number(button.dataset.focusPoint)];
+            map.setView(marker.getLatLng(), Math.max(map.getZoom(), 14));
+            marker.openPopup();
+            document.getElementById("outings-map").scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}

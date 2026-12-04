@@ -1,0 +1,52 @@
+{% extends "outings/base.html" %}
+
+{% block title %}Join requests | Our Little Circle{% endblock %}
+
+{% block content %}
+    <h2 class="mb-3">Join requests for {{ outing.title }}</h2>
+
+    {% for join_request in join_requests %}
+        <article class="card mb-3">
+            <div class="card-body">
+                <h3 class="h5 card-title">{{ join_request.user.username }}</h3>
+                <p class="card-text text-muted">
+                    Requested {{ join_request.created_at|date:"M j, Y, g:i a" }}
+                </p>
+
+                <div class="d-flex gap-2">
+                    <form
+                        method="post"
+                        action="{% url 'review_join_request' outing.id join_request.id %}">
+                        {% csrf_token %}
+                        <button
+                            type="submit"
+                            name="action"
+                            value="approve"
+                            class="btn btn-success">
+                            Approve
+                        </button>
+                    </form>
+
+                    <form
+                        method="post"
+                        action="{% url 'review_join_request' outing.id join_request.id %}">
+                        {% csrf_token %}
+                        <button
+                            type="submit"
+                            name="action"
+                            value="reject"
+                            class="btn btn-outline-danger">
+                            Reject
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <p>There are no pending join requests.</p>
+    {% endfor %}
+
+    <a href="{% url 'outing_detail' outing.id %}" class="btn btn-outline-secondary">
+        Back to {{ outing.title }}
+    </a>
+{% endblock %}

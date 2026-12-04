@@ -1,0 +1,31 @@
+{% extends "outings/base.html" %}
+
+{% block title %}Suggest an activity | Our Little Circle{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <a href="{% url 'outing_detail' outing.id %}" class="btn btn-outline-secondary btn-sm mb-3">&larr; Back to {{ outing.title }}</a>
+        <h2 class="mb-3">Suggest an activity for {{ outing.title }}</h2>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="{{ form.name.id_for_label }}" class="form-label">Activity name</label>
+                {{ form.name }}
+                {{ form.name.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.description.id_for_label }}" class="form-label">Description <span class="text-muted">(optional)</span></label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+
+            <button type="submit" class="btn btn-primary">Suggest activity</button>
+            <a href="{% url 'outing_detail' outing.id %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,199 @@
+{% extends "outings/base.html" %}
+
+{% block title %}{% if outing %}Edit {{ outing.title }}{% else %}Suggest an outing{% endif %} | Our Little Circle{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9 col-xl-8">
+        {% if outing %}
+            <a href="{% url 'outing_detail' outing.id %}" class="btn btn-outline-secondary btn-sm mb-3">&larr; Back to outing</a>
+            <h2 class="mb-3">Edit “{{ outing.title }}”</h2>
+        {% else %}
+            <h2 class="mb-3">Suggest an outing</h2>
+        {% endif %}
+
+        {% if form.errors %}
+            <div class="alert alert-danger">
+                Please fix the errors below.
+                {% if form.is_bound %}Any photos you picked need to be chosen again — browsers can't keep files across a reload.{% endif %}
+            </div>
+        {% endif %}
+        {% for error in form.non_field_errors %}
+            <div class="alert alert-danger">{{ error }}</div>
+        {% endfor %}
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="{{ form.title.id_for_label }}" class="form-label">Title</label>
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label for="{{ form.proposed_date.id_for_label }}" class="form-label">Proposed date</label>
+                    {{ form.proposed_date }}
+                    {{ form.proposed_date.errors }}
+                </div>
+                <div class="col-md-6">
+                    <label for="{{ form.end_date.id_for_label }}" class="form-label">
+                        End date <span class="text-muted">(optional)</span>
+                    </label>
+                    {{ form.end_date }}
+                    {{ form.end_date.errors }}
+                    <div class="form-text">Leave blank for a one-day outing.</div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.location.id_for_label }}" class="form-label">
+                    Meeting place <span class="text-muted">(optional)</span>
+                </label>
+                <div class="input-group">
+                    {{ form.location }}
+                    <button type="button" class="btn btn-outline-secondary" id="use-current-location"
+                            data-target="{{ form.location.id_for_label }}" hidden>
+                        <span aria-hidden="true">📍</span> Use my current location
+                    </button>
+                </div>
+                {{ form.location.errors }}
+                <div class="form-text" id="location-geo-status" role="status" aria-live="polite"></div>
+                <div class="form-text" id="location-help">
+                    Type a place name or address, or paste a Google Maps link (a share link from the app works too). Coordinates such as <code>48.8584, 2.2945</code> also work. The outing page shows a map and a directions button.
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.visibility.id_for_label }}" class="form-label">Who can see this outing?</label>
+                {{ form.visibility }}
+                {{ form.visibility.errors }}
+                <div class="form-text">Private outings are only visible to you and people you invite. Anyone can see a public outing and ask to join.</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.banner_image.id_for_label }}" class="form-label">Banner image <span class="text-muted">(optional)</span></label>
+                {% if outing and outing.banner_image %}
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <img src="{{ outing.banner_image.url }}" alt="Current banner" class="rounded" style="width: 10rem; height: 5rem; object-fit: cover;">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="{{ form.banner_image.html_name }}-clear" id="banner_image_clear">
+                            <label class="form-check-label" for="banner_image_clear">Remove current banner</label>
+                        </div>
+                    </div>
+                {% endif %}
+                <input type="file" name="{{ form.banner_image.html_name }}" id="{{ form.banner_image.id_for_label }}" class="filepond" accept="image/jpeg,image/png,image/gif,image/webp">
+                <div class="form-text">One JPG, PNG, GIF or WebP image, 5 MB or smaller.{% if outing and outing.banner_image %} Uploading a new one replaces the current banner.{% endif %}</div>
+                {{ form.banner_image.errors }}
+            </div>
+
+            <div class="mb-4">
+                <label for="{{ form.outing_images.id_for_label }}" class="form-label">Gallery photos <span class="text-muted">(optional)</span></label>
+                {% if form.outing_images.field.disabled %}
+                    <p class="text-muted mb-0">This gallery is full (5 photos). Remove a photo below to add another.</p>
+                {% else %}
+                    {{ form.outing_images }}
+                    <div class="form-text">
+                        Add up to {{ form.outing_images.field.max_files }} more image{{ form.outing_images.field.max_files|pluralize }}. Each must be 5 MB or smaller.
+                    </div>
+                {% endif %}
+                {{ form.outing_images.errors }}
+            </div>
+
+            <button type="submit" class="btn btn-primary">{% if outing %}Save changes{% else %}Suggest outing{% endif %}</button>
+            <a href="{% if outing %}{% url 'outing_detail' outing.id %}{% else %}{% url 'outing_list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+
+        {% if outing and outing.images.all %}
+            <hr class="my-4">
+            <h3 class="h5">Current gallery</h3>
+            <div class="row row-cols-2 row-cols-md-3 g-3">
+                {% for photo in outing.images.all %}
+                    <div class="col">
+                        <div class="card h-100">
+                            <img src="{{ photo.image.url }}" class="card-img-top" alt="{{ photo.alt_text|default:outing.title }}" style="height: 8rem; object-fit: cover;">
+                            <div class="card-body p-2">
+                                <form method="post" action="{% url 'outing_image_delete' outing.id photo.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    // "Use my current location": fills the location field with "lat, lng"
+    // from the browser's Geolocation API. Needs a secure context (https or
+    // localhost); the button stays hidden where geolocation can't work.
+    const button = document.getElementById("use-current-location");
+    if (!button) return;
+    const field = document.getElementById(button.dataset.target);
+    const status = document.getElementById("location-geo-status");
+    if (!field || !("geolocation" in navigator) || !window.isSecureContext) {
+        if (status && !window.isSecureContext) {
+            status.textContent = "Tip: “Use my current location” works over https or on localhost.";
+        }
+        return;
+    }
+    button.hidden = false;
+
+    const messages = {
+        1: "Location permission was denied. Allow it in your browser settings, or type the place instead.",
+        2: "Your position isn't available right now. Try again, or type the place instead.",
+        3: "Finding your position took too long. Try again.",
+    };
+
+    function setStatus(text, undoValue) {
+        status.textContent = text;
+        if (undoValue !== undefined) {
+            const undo = document.createElement("button");
+            undo.type = "button";
+            undo.className = "btn btn-link btn-sm p-0 ms-1 align-baseline";
+            undo.textContent = "Undo";
+            undo.addEventListener("click", () => {
+                field.value = undoValue;
+                status.textContent = "Restored the previous location.";
+                field.focus();
+            });
+            status.append(" ", undo);
+        }
+    }
+
+    button.addEventListener("click", () => {
+        const previous = field.value;
+        button.disabled = true;
+        setStatus("Finding your location…");
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const { latitude, longitude, accuracy } = position.coords;
+                field.value = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+                field.dispatchEvent(new Event("input", { bubbles: true }));
+                const precision = Number.isFinite(accuracy) ? ` (accurate to about ${Math.round(accuracy)} m)` : "";
+                setStatus(`Location set to your current position${precision}.`, previous ? previous : undefined);
+                button.disabled = false;
+            },
+            (error) => {
+                setStatus(messages[error.code] || "Couldn't get your location.");
+                button.disabled = false;
+            },
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+        );
+    });
+})();
+</script>
+{% endblock %}

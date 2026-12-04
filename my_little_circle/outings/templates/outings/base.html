@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Our Little Circle{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='%2328665b' stroke-width='3'/%3E%3C/svg%3E">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/filepond@4.32.7/dist/filepond.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/filepond-plugin-image-preview@4.6.12/dist/filepond-plugin-image-preview.min.css" rel="stylesheet">
+
+    <style>
+        body { background-color: #f2f6f3; }
+        .navbar { background-color: #ffffff; }
+        .navbar-brand { color: #28665b; font-weight: 700; }
+        .navbar-brand:hover { color: #1d4e45; }
+        .site-footer { background-color: #e4eee8; color: #53665d; }
+        .errorlist { list-style: none; padding-left: 0; margin: .25rem 0 0; color: var(--bs-danger); font-size: .875em; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-vh-100 d-flex flex-column">
+
+    <nav class="navbar navbar-expand-md border-bottom shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'outing_list' %}">Our Little Circle</a>
+
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#mainNavigation"
+                    aria-controls="mainNavigation" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavigation">
+                <div class="navbar-nav me-auto">
+                    <a class="nav-link" href="{% url 'outing_list' %}">Outings</a>
+                    <a class="nav-link" href="{% url 'outing_map' %}">Map</a>
+                    {% if user.is_authenticated %}
+                        <a class="nav-link" href="{% url 'outing_list' %}?visibility=mine">My outings</a>
+                        <a class="nav-link" href="{% url 'outing_create' %}">New outing</a>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    {% if user.is_authenticated %}
+                        <span class="text-muted">Hi, {{ user.username }}</span>
+                        <form method="post" action="{% url 'logout' %}" class="mb-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Log out</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm">Log in</a>
+                        <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4 flex-grow-1">
+        {% if messages %}
+            <div class="mb-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer border-top py-3 mt-auto">
+        <div class="container text-center small">
+            Our Little Circle · Made for good times together
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/filepond-plugin-image-preview@4.6.12/dist/filepond-plugin-image-preview.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/filepond-plugin-file-validate-type@1.2.9/dist/filepond-plugin-file-validate-type.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/filepond-plugin-file-validate-size@2.2.8/dist/filepond-plugin-file-validate-size.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/filepond@4.32.7/dist/filepond.min.js"></script>
+
+    <script>
+        // FilePond enhances every <input class="filepond">. storeAsFile keeps the
+        // files inside the normal multipart POST, so Django's forms.py does all
+        // server-side validation and no separate upload endpoint is needed.
+        if (window.FilePond) {
+            FilePond.registerPlugin(
+                FilePondPluginImagePreview,
+                FilePondPluginFileValidateType,
+                FilePondPluginFileValidateSize
+            );
+
+            document.querySelectorAll("input.filepond").forEach((input) => {
+                const maxFiles = parseInt(input.dataset.maxFiles || "", 10);
+                FilePond.create(input, {
+                    storeAsFile: true,
+                    allowMultiple: input.multiple,
+                    maxFiles: input.multiple && !Number.isNaN(maxFiles) ? maxFiles : null,
+                    acceptedFileTypes: ["image/jpeg", "image/png", "image/gif", "image/webp"],
+                    labelFileTypeNotAllowed: "Only JPG, PNG, GIF or WebP images",
+                    maxFileSize: "5MB",
+                    credits: false,
+                    imagePreviewHeight: 160,
+                    labelIdle: input.multiple
+                        ? 'Drag & drop photos or <span class="filepond--label-action">browse</span>'
+                        : 'Drag & drop a banner or <span class="filepond--label-action">browse</span>',
+                });
+            });
+        }
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
