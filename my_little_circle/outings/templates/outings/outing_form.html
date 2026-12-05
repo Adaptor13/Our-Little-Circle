@@ -1,184 +1,227 @@
 {% extends "outings/base.html" %}
+{% load outings_extras %}
 
-{% block title %}{% if outing %}Edit {{ outing.title }}{% else %}Suggest an outing{% endif %} | Our Little Circle{% endblock %}
+{% block title %}{% if outing %}Edit {{ outing.title }}{% else %}New outing{% endif %} | Our Little Circle{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-12 col-lg-9 col-xl-8">
-        {% if outing %}
-            <a href="{% url 'outing_detail' outing.id %}" class="btn btn-outline-secondary btn-sm mb-3">&larr; Back to outing</a>
-            <h2 class="mb-3">Edit “{{ outing.title }}”</h2>
-        {% else %}
-            <h2 class="mb-3">Suggest an outing</h2>
-        {% endif %}
+        <div class="mb-4">
+            <a href="{% if outing %}{% url 'outing_detail' outing.id %}{% else %}{% url 'outing_list' %}{% endif %}" class="btn btn-ghost btn-sm ps-1 mb-2">
+                {% icon "arrow-left" 16 %} {% if outing %}Back to outing{% else %}All outings{% endif %}
+            </a>
+            {% if outing %}
+                <h1 class="page-title">Edit outing</h1>
+                <p class="page-subtitle">{{ outing.title }}</p>
+            {% else %}
+                <h1 class="page-title">New outing</h1>
+                <p class="page-subtitle">Set the basics now. Friends can suggest and vote on activities once it's created.</p>
+            {% endif %}
+        </div>
 
         {% if form.errors %}
-            <div class="alert alert-danger">
-                Please fix the errors below.
-                {% if form.is_bound %}Any photos you picked need to be chosen again — browsers can't keep files across a reload.{% endif %}
+            <div class="alert alert-danger" role="alert">
+                {% icon "alert" %}
+                <div>
+                    <strong>Please fix the highlighted fields.</strong>
+                    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                    {% if form.is_bound %}<div class="small">Any photos you picked need to be chosen again: browsers can't keep files across a reload.</div>{% endif %}
+                </div>
             </div>
         {% endif %}
-        {% for error in form.non_field_errors %}
-            <div class="alert alert-danger">{{ error }}</div>
-        {% endfor %}
 
-        <form method="post" enctype="multipart/form-data" novalidate>
+        <form method="post" enctype="multipart/form-data" novalidate class="d-flex flex-column gap-4">
             {% csrf_token %}
 
-            <div class="mb-3">
-                <label for="{{ form.title.id_for_label }}" class="form-label">Title</label>
-                {{ form.title }}
-                {{ form.title.errors }}
-            </div>
+            <section class="form-section surface">
+                <header class="form-section-head"><div><h2>The basics</h2><p>Give it a name people will recognise in a notification.</p></div></header>
+                <div class="form-section-body">
+                    <div class="field mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">Title</label>
+                        {{ form.title }}
+                        {{ form.title.errors }}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">Description <span class="optional">(optional)</span></label>
+                        {{ form.description }}
+                        {{ form.description.errors }}
+                        <div class="form-text">What to bring, the rough plan, anything people should know.</div>
+                    </div>
+                </div>
+            </section>
 
-            <div class="mb-3">
-                <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
-                {{ form.description }}
-                {{ form.description.errors }}
-            </div>
-
-            <div class="row g-3 mb-3">
-                <div class="col-md-6">
-                    <label for="{{ form.proposed_date.id_for_label }}" class="form-label">Proposed date</label>
-                    {{ form.proposed_date }}
-                    {{ form.proposed_date.errors }}
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.end_date.id_for_label }}" class="form-label">
-                        End date <span class="text-muted">(optional)</span>
-                    </label>
-                    {{ form.end_date }}
-                    {{ form.end_date.errors }}
-                    <div class="form-text">Leave blank for a one-day outing.</div>
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.start_time.id_for_label }}" class="form-label">
-                        Start time <span class="text-muted">(optional)</span>
-                    </label>
-                    {{ form.start_time }}
-                    {{ form.start_time.errors }}
-                    <div class="form-text">Leave blank for an all-day outing.</div>
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.reminder_minutes.id_for_label }}" class="form-label">Reminder</label>
-                    {{ form.reminder_minutes }}
-                    {{ form.reminder_minutes.errors }}
-                    <div class="form-text">Everyone going gets a notification, and the calendar file gets an alarm.</div>
-                </div>
-            </div>
-
-            <div class="mb-3">
-                <label for="{{ form.location.id_for_label }}" class="form-label">
-                    Meeting place <span class="text-muted">(optional)</span>
-                </label>
-                <div class="input-group">
-                    {{ form.location }}
-                    <button type="button" class="btn btn-outline-secondary" id="use-current-location"
-                            data-target="{{ form.location.id_for_label }}" hidden>
-                        <span aria-hidden="true">📍</span> Use my current location
-                    </button>
-                </div>
-                {{ form.location.errors }}
-                <div class="form-text" id="location-geo-status" role="status" aria-live="polite"></div>
-                <div class="form-text" id="location-help">
-                    Type a place name or address, or paste a Google Maps link (a share link from the app works too). Coordinates such as <code>48.8584, 2.2945</code> also work. The outing page shows a map and a directions button.
-                </div>
-            </div>
-
-            <div class="mb-3">
-                <label for="{{ form.visibility.id_for_label }}" class="form-label">Who can see this outing?</label>
-                {{ form.visibility }}
-                {{ form.visibility.errors }}
-                <div class="form-text">Private outings are only visible to you and people you invite. Anyone can see a public outing and ask to join.</div>
-            </div>
-
-            <div class="row g-3 mb-3">
-                <div class="col-md-6">
-                    <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
-                    {{ form.status }}
-                    {{ form.status.errors }}
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.voting_mode.id_for_label }}" class="form-label">Voting style</label>
-                    {{ form.voting_mode }}
-                    {{ form.voting_mode.errors }}
-                    {% if outing %}<div class="form-text">Changing the voting style clears existing votes.</div>{% endif %}
-                </div>
-            </div>
-
-            <div class="mb-3">
-                <label for="{{ form.banner_image.id_for_label }}" class="form-label">Banner image <span class="text-muted">(optional)</span></label>
-                {% if outing and outing.banner_image %}
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                        <img src="{{ outing.banner_image.url }}" alt="Current banner" class="rounded" style="width: 10rem; height: 5rem; object-fit: cover;">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="{{ form.banner_image.html_name }}-clear" id="banner_image_clear">
-                            <label class="form-check-label" for="banner_image_clear">Remove current banner</label>
+            <section class="form-section surface">
+                <header class="form-section-head"><div><h2>When</h2><p>Pick a date. Add a time for a calendar alarm.</p></div></header>
+                <div class="form-section-body">
+                    <div class="row g-3">
+                        <div class="col-sm-6 field">
+                            <label for="{{ form.proposed_date.id_for_label }}" class="form-label">Date</label>
+                            {{ form.proposed_date }}
+                            {{ form.proposed_date.errors }}
+                        </div>
+                        <div class="col-sm-6 field">
+                            <label for="{{ form.end_date.id_for_label }}" class="form-label">End date <span class="optional">(optional)</span></label>
+                            {{ form.end_date }}
+                            {{ form.end_date.errors }}
+                            <div class="form-text">Leave blank for a one-day outing.</div>
+                        </div>
+                        <div class="col-sm-6 field">
+                            <label for="{{ form.start_time.id_for_label }}" class="form-label">Start time <span class="optional">(optional)</span></label>
+                            {{ form.start_time }}
+                            {{ form.start_time.errors }}
+                            <div class="form-text">Leave blank for an all-day outing.</div>
+                        </div>
+                        <div class="col-sm-6 field">
+                            <label for="{{ form.reminder_minutes.id_for_label }}" class="form-label">Reminder</label>
+                            {{ form.reminder_minutes }}
+                            {{ form.reminder_minutes.errors }}
+                            <div class="form-text">Everyone going gets a notification, and the calendar file gets an alarm.</div>
                         </div>
                     </div>
-                {% endif %}
-                <input type="file" name="{{ form.banner_image.html_name }}" id="{{ form.banner_image.id_for_label }}" class="filepond" accept="image/jpeg,image/png,image/gif,image/webp">
-                <div class="form-text">One JPG, PNG, GIF or WebP image, 5 MB or smaller.{% if outing and outing.banner_image %} Uploading a new one replaces the current banner.{% endif %}</div>
-                {{ form.banner_image.errors }}
-            </div>
+                </div>
+            </section>
 
-            <div class="mb-4">
-                <label for="{{ form.outing_images.id_for_label }}" class="form-label">Gallery photos <span class="text-muted">(optional)</span></label>
-                {% if form.outing_images.field.disabled %}
-                    <p class="text-muted mb-0">This gallery is full (5 photos). Remove a photo below to add another.</p>
-                {% else %}
-                    {{ form.outing_images }}
-                    <div class="form-text">
-                        Add up to {{ form.outing_images.field.max_files }} more image{{ form.outing_images.field.max_files|pluralize }}. Each must be 5 MB or smaller.
+            <section class="form-section surface">
+                <header class="form-section-head"><div><h2>Where</h2><p>The outing page shows a map and a directions button.</p></div></header>
+                <div class="form-section-body field">
+                    <label for="{{ form.location.id_for_label }}" class="form-label">Meeting place <span class="optional">(optional)</span></label>
+                    <div class="location-input">
+                        <div class="input-icon flex-grow-1">{% icon "pin" 18 %}{{ form.location }}</div>
+                        <button type="button" class="btn btn-light" id="use-current-location"
+                                data-target="{{ form.location.id_for_label }}" hidden>
+                            {% icon "navigation" 16 %} Use my location
+                        </button>
                     </div>
-                {% endif %}
-                {{ form.outing_images.errors }}
-            </div>
+                    {{ form.location.errors }}
+                    <div class="form-text" id="location-geo-status" role="status" aria-live="polite"></div>
+                    <div class="form-text" id="location-help">
+                        Type a place name or address, or paste a Google Maps link (a share link from the app works too). Coordinates such as <span class="coords">48.8584, 2.2945</span> also work.
+                    </div>
+                </div>
+            </section>
 
-            <button type="submit" class="btn btn-primary">{% if outing %}Save changes{% else %}Suggest outing{% endif %}</button>
-            <a href="{% if outing %}{% url 'outing_detail' outing.id %}{% else %}{% url 'outing_list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+            <section class="form-section surface">
+                <header class="form-section-head"><div><h2>Who &amp; how</h2><p>Who can see it, how far along it is, and how people vote.</p></div></header>
+                <div class="form-section-body">
+                    <fieldset class="field mb-3">
+                        <legend class="form-label fs-6">Who can see this outing?</legend>
+                        <div class="choice-cards">
+                            {% for value, label in form.visibility.field.choices %}
+                                <label class="choice-card">
+                                    <input type="radio" class="form-check-input" name="{{ form.visibility.html_name }}" value="{{ value }}"
+                                           {% if forloop.first %}id="{{ form.visibility.id_for_label }}"{% endif %}
+                                           {% if form.visibility.value == value %}checked{% endif %}>
+                                    <span class="choice-card-body">
+                                        <span class="choice-card-title">{% if value == "public" %}{% icon "globe" 16 %}{% else %}{% icon "lock" 16 %}{% endif %} {{ label }}</span>
+                                        <span class="choice-card-text">{% if value == "public" %}Anyone can find it and ask to join. You approve each request.{% else %}Only you and people you invite can see it.{% endif %}</span>
+                                    </span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        {{ form.visibility.errors }}
+                    </fieldset>
+                    <div class="row g-3">
+                        <div class="col-sm-6 field">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+                            {{ form.status }}
+                            {{ form.status.errors }}
+                            <div class="form-text">“Completed” is available once the outing has started.</div>
+                        </div>
+                        <div class="col-sm-6 field">
+                            <label for="{{ form.voting_mode.id_for_label }}" class="form-label">Voting style</label>
+                            {{ form.voting_mode }}
+                            {{ form.voting_mode.errors }}
+                            {% if outing %}<div class="form-text">Changing the voting style clears existing votes.</div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section surface">
+                <header class="form-section-head"><div><h2>Photos</h2><p>We shrink big photos and strip their location data before saving.</p></div></header>
+                <div class="form-section-body">
+                    <div class="field mb-4">
+                        <label for="{{ form.banner_image.id_for_label }}" class="form-label">Banner image <span class="optional">(optional)</span></label>
+                        {% if outing and outing.banner_image %}
+                            <div class="current-banner">
+                                <img src="{{ outing.banner_image.url }}" alt="Current banner">
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="checkbox" name="{{ form.banner_image.html_name }}-clear" id="banner_image_clear">
+                                    <label class="form-check-label" for="banner_image_clear">Remove current banner</label>
+                                </div>
+                            </div>
+                        {% endif %}
+                        <input type="file" name="{{ form.banner_image.html_name }}" id="{{ form.banner_image.id_for_label }}" class="filepond" accept="image/jpeg,image/png,image/gif,image/webp">
+                        <div class="form-text">One JPG, PNG, GIF or WebP image, 5 MB or smaller.{% if outing and outing.banner_image %} Uploading a new one replaces the current banner.{% endif %}</div>
+                        {{ form.banner_image.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.outing_images.id_for_label }}" class="form-label">Gallery photos <span class="optional">(optional)</span></label>
+                        {% if form.outing_images.field.disabled %}
+                            <div class="empty-inline d-flex align-items-center gap-2">{% icon "info" 16 %} This gallery is full (5 photos). Remove a photo below to add another.</div>
+                        {% else %}
+                            {{ form.outing_images }}
+                            <div class="form-text">
+                                Add up to {{ form.outing_images.field.max_files }} more image{{ form.outing_images.field.max_files|pluralize }}. Each must be 5 MB or smaller.
+                            </div>
+                        {% endif %}
+                        {{ form.outing_images.errors }}
+                    </div>
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <a href="{% if outing %}{% url 'outing_detail' outing.id %}{% else %}{% url 'outing_list' %}{% endif %}" class="btn btn-light">Cancel</a>
+                <button type="submit" class="btn btn-primary" data-busy-text="{% if outing %}Saving…{% else %}Creating…{% endif %}">{% if outing %}{% icon "check" 16 %} Save changes{% else %}{% icon "plus" 16 %} Create outing{% endif %}</button>
+            </div>
         </form>
 
         {% if outing and outing.images.all %}
-            <hr class="my-4">
-            <h3 class="h5" id="gallery">Current gallery</h3>
-            <p class="text-muted small">Add a caption to each photo (it's also read aloud by screen readers). Drag photos to reorder them, or change the numbers, then save. The first photo is the cover.</p>
-            <form method="post" action="{% url 'outing_gallery_update' outing.id %}" id="galleryForm">
-                {% csrf_token %}
-                <div class="row row-cols-2 row-cols-md-3 g-3" id="galleryGrid">
-                    {% for photo in outing.images.all %}
-                        <div class="col gallery-item" draggable="true" data-photo-id="{{ photo.id }}">
-                            <div class="card h-100">
-                                <img src="{{ photo.thumbnail_url }}" class="card-img-top" alt="{{ photo.alt_text|default:outing.title }}" style="height: 8rem; object-fit: cover;" loading="lazy">
-                                <div class="card-body p-2">
-                                    <label class="form-label small mb-1" for="alt_text-{{ photo.id }}">Caption</label>
-                                    <input type="text" class="form-control form-control-sm mb-2" name="alt_text-{{ photo.id }}" id="alt_text-{{ photo.id }}"
-                                           value="{{ photo.alt_text }}" maxlength="200" placeholder="Describe this photo">
-                                    <div class="input-group input-group-sm">
-                                        <label class="input-group-text" for="position-{{ photo.id }}">#</label>
-                                        <input type="number" class="form-control gallery-position" name="position-{{ photo.id }}" id="position-{{ photo.id }}"
-                                               value="{{ forloop.counter }}" min="1" max="{{ outing.images.all|length }}">
+            <section class="surface mt-5" id="gallery" aria-labelledby="gallery-heading">
+                <header class="form-section-head">
+                                        <div>
+                        <h2 id="gallery-heading">Current gallery</h2>
+                        <p>Add captions (screen readers read them aloud). Drag photos to reorder, or change the numbers. The first photo is the cover.</p>
+                    </div>
+                </header>
+                <form method="post" action="{% url 'outing_gallery_update' outing.id %}" id="galleryForm" class="form-section-body">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'outing_update' outing.id %}#gallery">
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3" id="galleryGrid">
+                        {% for photo in outing.images.all %}
+                            <div class="col gallery-item" draggable="true" data-photo-id="{{ photo.id }}">
+                                <div class="gallery-edit-card">
+                                    <div class="gallery-edit-thumb">
+                                        <img src="{{ photo.thumbnail_url }}" alt="{{ photo.alt_text|default:outing.title }}" loading="lazy">
+                                        <span class="gallery-edit-handle" title="Drag to reorder">{% icon "grip" 16 %}</span>
+                                        <span class="gallery-edit-badge" data-cover-badge{% if not forloop.first %} hidden{% endif %}>Cover</span>
+                                    </div>
+                                    <div class="p-2 pt-3">
+                                        <label class="form-label small mb-1" for="alt_text-{{ photo.id }}">Caption</label>
+                                        <input type="text" class="form-control form-control-sm mb-2" name="alt_text-{{ photo.id }}" id="alt_text-{{ photo.id }}"
+                                               value="{{ photo.alt_text }}" maxlength="200" placeholder="Describe this photo">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="input-group input-group-sm" style="max-width: 6.5rem">
+                                                <label class="input-group-text" for="position-{{ photo.id }}">#</label>
+                                                <input type="number" class="form-control gallery-position" name="position-{{ photo.id }}" id="position-{{ photo.id }}"
+                                                       value="{{ forloop.counter }}" min="1" max="{{ outing.images.all|length }}">
+                                            </div>
+                                            <button type="submit" class="btn btn-ghost btn-sm text-danger ms-auto" formaction="{% url 'outing_image_delete' outing.id photo.id %}"
+                                                    data-confirm="Remove this photo from the gallery?" aria-label="Remove photo {{ forloop.counter }}">
+                                                {% icon "trash" 15 %} Remove
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    {% endfor %}
-                </div>
-                <button type="submit" class="btn btn-primary btn-sm mt-3">Save captions &amp; order</button>
-            </form>
-
-            <h4 class="h6 mt-4">Remove photos</h4>
-            <div class="d-flex flex-wrap gap-2">
-                {% for photo in outing.images.all %}
-                    <form method="post" action="{% url 'outing_image_delete' outing.id photo.id %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Remove photo {{ forloop.counter }}">
-                            <img src="{{ photo.thumbnail_url }}" alt="" style="width: 2.5rem; height: 2.5rem; object-fit: cover;" class="rounded me-1">
-                            Remove
-                        </button>
-                    </form>
-                {% endfor %}
-            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex justify-content-end mt-3">
+                        <button type="submit" class="btn btn-primary btn-sm" data-busy-text="Saving…">{% icon "check" 16 %} Save captions &amp; order</button>
+                    </div>
+                </form>
+            </section>
         {% endif %}
     </div>
 </div>
@@ -194,13 +237,15 @@
     let dragged = null;
     const renumber = () => grid.querySelectorAll(".gallery-item").forEach((item, index) => {
         item.querySelector(".gallery-position").value = index + 1;
+        const badge = item.querySelector("[data-cover-badge]");
+        if (badge) badge.hidden = index !== 0;
     });
     grid.addEventListener("dragstart", (event) => {
         dragged = event.target.closest(".gallery-item");
-        if (dragged) { dragged.classList.add("opacity-50"); event.dataTransfer.effectAllowed = "move"; }
+        if (dragged) { dragged.classList.add("is-dragging"); event.dataTransfer.effectAllowed = "move"; }
     });
     grid.addEventListener("dragend", () => {
-        if (dragged) dragged.classList.remove("opacity-50");
+        if (dragged) dragged.classList.remove("is-dragging");
         dragged = null;
         renumber();
     });

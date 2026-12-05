@@ -1,31 +1,43 @@
 {% extends "outings/base.html" %}
+{% load outings_extras %}
 
 {% block title %}Edit profile | Our Little Circle{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8 col-lg-6">
-        <a href="{% url 'profile_detail' user.username %}" class="btn btn-outline-secondary btn-sm mb-3">&larr; Back to profile</a>
-        <h2 class="mb-3">Edit your profile</h2>
-        <form method="post" novalidate>
+        <div class="mb-4">
+            <a href="{% url 'profile_detail' user.username %}" class="btn btn-ghost btn-sm ps-1 mb-2">{% icon "arrow-left" 16 %} Back to profile</a>
+            <h1 class="page-title">Edit your profile</h1>
+            <p class="page-subtitle">This is what friends see when they look you up.</p>
+        </div>
+        {% if form.errors %}
+            <div class="alert alert-danger" role="alert">{% icon "alert" %}<div><strong>Please fix the highlighted fields.</strong></div></div>
+        {% endif %}
+        <form method="post" novalidate class="surface">
             {% csrf_token %}
-            {% for field in form %}
-                {% if field.name == "email_notifications" %}
-                    <div class="form-check mb-3">
-                        {{ field }}
-                        <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.help_text }}</label>
-                        {{ field.errors }}
-                    </div>
-                {% else %}
-                    <div class="mb-3">
-                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-                        {{ field.errors }}
-                    </div>
-                {% endif %}
-            {% endfor %}
-            <button type="submit" class="btn btn-primary">Save profile</button>
+            <div class="form-section-body">
+                {% for field in form %}
+                    {% if field.name == "email_notifications" %}
+                        <div class="field form-check form-switch mb-0 pt-3 border-top">
+                            {{ field }}
+                            <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.help_text }}</label>
+                            {{ field.errors }}
+                        </div>
+                    {% else %}
+                        <div class="field mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if not field.field.required %} <span class="optional">(optional)</span>{% endif %}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <div class="d-flex justify-content-end gap-2 px-4 py-3 border-top">
+                <a href="{% url 'profile_detail' user.username %}" class="btn btn-light">Cancel</a>
+                <button type="submit" class="btn btn-primary" data-busy-text="Saving…">{% icon "check" 16 %} Save profile</button>
+            </div>
         </form>
     </div>
 </div>

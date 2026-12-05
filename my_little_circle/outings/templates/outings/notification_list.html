@@ -1,33 +1,61 @@
 {% extends "outings/base.html" %}
+{% load outings_extras %}
 
 {% block title %}Notifications | Our Little Circle{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="mb-0">Notifications</h2>
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Notifications</h1>
+                <p class="page-subtitle">Invites, requests, new ideas and reminders for your outings.</p>
+            </div>
             {% if notifications %}
-                <form method="post" action="{% url 'notification_mark_all_read' %}">
+                <form method="post" action="{% url 'notification_mark_all_read' %}" class="m-0">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-outline-secondary btn-sm">Mark all as read</button>
+                    <button type="submit" class="btn btn-light btn-sm">{% icon "check" 16 %} Mark all as read</button>
                 </form>
             {% endif %}
         </div>
-        <div class="list-group" data-testid="notifications">
-            {% for notification in notifications %}
-                <form method="post" action="{% url 'notification_open' notification.id %}" class="list-group-item list-group-item-action p-0{% if notification.is_unread %} list-group-item-warning{% endif %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn w-100 text-start d-flex justify-content-between gap-2 px-3 py-2 border-0 bg-transparent">
-                        <span>
-                            {% if notification.is_unread %}<span class="visually-hidden">Unread: </span><strong>{{ notification.message }}</strong>{% else %}{{ notification.message }}{% endif %}
-                        </span>
-                        <span class="small text-muted text-nowrap">{{ notification.created_at|timesince }} ago</span>
-                    </button>
-                </form>
-            {% empty %}
-                <div class="list-group-item text-muted">You're all caught up.</div>
-            {% endfor %}
+
+        <div class="surface overflow-hidden">
+            <ul class="row-list" data-testid="notifications">
+                {% for notification in notifications %}
+                    <li class="notif p-0 d-block{% if notification.is_unread %} is-unread{% endif %}">
+                        <form method="post" action="{% url 'notification_open' notification.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="notif-btn">
+                                <span class="notif-icon" aria-hidden="true">
+                                    {% if notification.kind == "invited" %}{% icon "user-plus" 18 %}
+                                    {% elif notification.kind == "join_requested" %}{% icon "inbox" 18 %}
+                                    {% elif notification.kind == "join_approved" %}{% icon "check-circle" 18 %}
+                                    {% elif notification.kind == "join_rejected" %}{% icon "x" 18 %}
+                                    {% elif notification.kind == "activity_added" %}{% icon "lightbulb" 18 %}
+                                    {% elif notification.kind == "comment_added" %}{% icon "message" 18 %}
+                                    {% elif notification.kind == "status_changed" %}{% icon "check" 18 %}
+                                    {% elif notification.kind == "reminder" %}{% icon "clock" 18 %}
+                                    {% elif notification.kind == "friend_request" or notification.kind == "friend_accepted" %}{% icon "users" 18 %}
+                                    {% else %}{% icon "bell" 18 %}{% endif %}
+                                </span>
+                                <span class="min-w-0">
+                                    <span class="notif-text">{% if notification.is_unread %}<span class="visually-hidden">Unread: </span>{% endif %}{{ notification.message }}</span>
+                                    <span class="notif-time">{% if notification.outing %}{{ notification.outing.title }}, {% endif %}{{ notification.created_at|timesince }} ago</span>
+                                </span>
+                                {% if notification.is_unread %}<span class="unread-dot" aria-hidden="true"></span>{% endif %}
+                            </button>
+                        </form>
+                    </li>
+                {% empty %}
+                    <li class="d-block">
+                        <div class="empty-state">
+                            <div class="empty-icon">{% icon "bell" %}</div>
+                            <h2>You're all caught up</h2>
+                            <p class="mb-0">When someone invites you, replies, or an outing is coming up, you'll see it here.</p>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
         </div>
     </div>
 </div>

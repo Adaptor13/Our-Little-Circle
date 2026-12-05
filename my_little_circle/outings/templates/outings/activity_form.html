@@ -1,30 +1,36 @@
 {% extends "outings/base.html" %}
+{% load outings_extras %}
 
 {% block title %}Suggest an activity | Our Little Circle{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8 col-lg-6">
-        <a href="{% url 'outing_detail' outing.id %}" class="btn btn-outline-secondary btn-sm mb-3">&larr; Back to {{ outing.title }}</a>
-        <h2 class="mb-3">Suggest an activity for {{ outing.title }}</h2>
+        <div class="mb-4">
+            <a href="{% url 'outing_detail' outing.id %}#activities" class="btn btn-ghost btn-sm ps-1 mb-2">{% icon "arrow-left" 16 %} Back to {{ outing.title }}</a>
+            <h1 class="page-title">Suggest an activity</h1>
+            <p class="page-subtitle">Everyone going to <strong>{{ outing.title }}</strong> can vote on it.</p>
+        </div>
 
-        <form method="post" novalidate>
+        <form method="post" novalidate class="surface">
             {% csrf_token %}
-
-            <div class="mb-3">
-                <label for="{{ form.name.id_for_label }}" class="form-label">Activity name</label>
-                {{ form.name }}
-                {{ form.name.errors }}
+            <div class="form-section-body">
+                <div class="field mb-3">
+                    <label for="{{ form.name.id_for_label }}" class="form-label">Activity</label>
+                    {{ form.name }}
+                    {{ form.name.errors }}
+                    <div class="form-text">Keep it short, for example “Kayaking” or “Dinner at the night market”.</div>
+                </div>
+                <div class="field">
+                    <label for="{{ form.description.id_for_label }}" class="form-label">Details <span class="optional">(optional)</span></label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
             </div>
-
-            <div class="mb-3">
-                <label for="{{ form.description.id_for_label }}" class="form-label">Description <span class="text-muted">(optional)</span></label>
-                {{ form.description }}
-                {{ form.description.errors }}
+            <div class="d-flex justify-content-end gap-2 px-4 py-3 border-top">
+                <a href="{% url 'outing_detail' outing.id %}#activities" class="btn btn-light">Cancel</a>
+                <button type="submit" class="btn btn-primary" data-busy-text="Adding…">{% icon "plus" 16 %} Suggest activity</button>
             </div>
-
-            <button type="submit" class="btn btn-primary">Suggest activity</button>
-            <a href="{% url 'outing_detail' outing.id %}" class="btn btn-outline-secondary">Cancel</a>
         </form>
     </div>
 </div>

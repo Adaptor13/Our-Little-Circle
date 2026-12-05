@@ -1,90 +1,131 @@
-{% load outings_extras %}<!doctype html>
+{% load static outings_extras %}<!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173b2f">
     <title>{% block title %}Our Little Circle{% endblock %}</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='%2328665b' stroke-width='3'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='9' fill='none' stroke='%232f6b4f' stroke-width='3.2'/%3E%3Ccircle cx='20' cy='16' r='9' fill='none' stroke='%23f2b33d' stroke-width='3.2'/%3E%3C/svg%3E">
 
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.0/wdth.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/filepond@4.32.7/dist/filepond.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/filepond-plugin-image-preview@4.6.12/dist/filepond-plugin-image-preview.min.css" rel="stylesheet">
-
-    <style>
-        body { background-color: #f2f6f3; }
-        .navbar { background-color: #ffffff; }
-        .navbar-brand { color: #28665b; font-weight: 700; }
-        .navbar-brand:hover { color: #1d4e45; }
-        .site-footer { background-color: #e4eee8; color: #53665d; }
-        .errorlist { list-style: none; padding-left: 0; margin: .25rem 0 0; color: var(--bs-danger); font-size: .875em; }
-    </style>
+    <link href="{% static 'outings/css/app.css' %}" rel="stylesheet">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="min-vh-100 d-flex flex-column">
+    <a class="visually-hidden-focusable btn btn-primary position-absolute m-2" style="z-index: 2000" href="#main">Skip to content</a>
 
-    <nav class="navbar navbar-expand-md border-bottom shadow-sm">
-        <div class="container">
-            <a class="navbar-brand" href="{% url 'outing_list' %}">Our Little Circle</a>
+    {% with url_name=request.resolver_match.url_name %}
+    <header class="app-nav">
+        <nav class="navbar navbar-expand-md" aria-label="Main">
+            <div class="container">
+                <a class="brand me-3" href="{% url 'outing_list' %}">
+                    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+                        <circle cx="12" cy="16" r="9" fill="none" stroke="#2f6b4f" stroke-width="3"/>
+                        <circle cx="20" cy="16" r="9" fill="none" stroke="#f2b33d" stroke-width="3"/>
+                    </svg>
+                    <span>Our Little Circle</span>
+                </a>
 
-            <button class="navbar-toggler" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#mainNavigation"
-                    aria-controls="mainNavigation" aria-expanded="false"
-                    aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="mainNavigation">
-                <div class="navbar-nav me-auto">
-                    <a class="nav-link" href="{% url 'outing_list' %}">Outings</a>
-                    <a class="nav-link" href="{% url 'outing_map' %}">Map</a>
+                <div class="d-flex align-items-center gap-1 ms-auto order-md-last">
                     {% if user.is_authenticated %}
-                        <a class="nav-link" href="{% url 'outing_list' %}?visibility=mine">My outings</a>
-                        <a class="nav-link" href="{% url 'outing_create' %}">New outing</a>
-                        <a class="nav-link" href="{% url 'friend_list' %}">Friends</a>
-                    {% endif %}
-                </div>
-
-                <div class="d-flex align-items-center gap-2">
-                    {% if user.is_authenticated %}
+                        <a href="{% url 'outing_create' %}" class="btn btn-primary btn-sm d-none d-sm-inline-flex me-1">
+                            {% icon "plus" 16 %} New outing
+                        </a>
                         {% with unread=unread_notification_count %}
-                            <a class="btn btn-sm {% if unread %}btn-warning{% else %}btn-outline-secondary{% endif %} position-relative"
-                               href="{% url 'notification_list' %}" data-testid="nav-notifications"
+                            <a class="btn btn-ghost btn-icon nav-bell" href="{% url 'notification_list' %}"
+                               data-testid="nav-notifications" data-unread-count="{{ unread }}"
                                aria-label="Notifications{% if unread %}, {{ unread }} unread{% endif %}">
-                                <span aria-hidden="true">🔔</span>{% if unread %} {{ unread }}{% endif %}
+                                {% icon "bell" 20 %}
+                                {% if unread %}<span class="count" aria-hidden="true">{% if unread > 9 %}9+{% else %}{{ unread }}{% endif %}</span>{% endif %}
                             </a>
                         {% endwith %}
-                        <a class="text-muted text-decoration-none" href="{% url 'profile_detail' user.username %}">Hi, {{ user|display_name }}</a>
-                        <form method="post" action="{% url 'logout' %}" class="mb-0">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">Log out</button>
-                        </form>
+                        <div class="dropdown">
+                            <button class="account-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu for {{ user|display_name }}">
+                                {% avatar user "sm" %}
+                                <span class="d-none d-lg-inline">{{ user|display_name }}</span>
+                                {% icon "chevron-down" 14 "text-muted d-none d-lg-inline" %}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header">Signed in as <strong>@{{ user.username }}</strong></h6></li>
+                                <li><a class="dropdown-item" href="{% url 'profile_detail' user.username %}">{% icon "user" 16 %} Your profile</a></li>
+                                <li><a class="dropdown-item" href="{% url 'friend_list' %}">{% icon "users" 16 %} Friends</a></li>
+                                <li><a class="dropdown-item" href="{% url 'profile_edit' %}">{% icon "edit" 16 %} Edit profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="{% url 'logout' %}" class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item">{% icon "logout" 16 %} Log out</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
                     {% else %}
-                        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm">Log in</a>
-                        <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Register</a>
+                        <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Log in</a>
+                        <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Sign up</a>
                     {% endif %}
+                    <button class="navbar-toggler border-0 ms-1 px-2" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#mainNavigation"
+                            aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <div class="navbar-nav gap-md-1">
+                        <a class="nav-link{% if url_name == 'outing_list' and request.GET.visibility != 'mine' %} active{% endif %}"
+                           href="{% url 'outing_list' %}"{% if url_name == 'outing_list' and request.GET.visibility != 'mine' %} aria-current="page"{% endif %}>
+                            {% icon "compass" 17 %} Outings
+                        </a>
+                        {% if user.is_authenticated %}
+                            <a class="nav-link{% if url_name == 'outing_list' and request.GET.visibility == 'mine' %} active{% endif %}"
+                               href="{% url 'outing_list' %}?visibility=mine"{% if request.GET.visibility == 'mine' %} aria-current="page"{% endif %}>
+                                {% icon "star" 17 %} My outings
+                            </a>
+                        {% endif %}
+                        <a class="nav-link{% if url_name == 'outing_map' %} active{% endif %}" href="{% url 'outing_map' %}"{% if url_name == 'outing_map' %} aria-current="page"{% endif %}>
+                            {% icon "map" 17 %} Map
+                        </a>
+                        {% if user.is_authenticated %}
+                            <a class="nav-link{% if url_name == 'friend_list' %} active{% endif %}" href="{% url 'friend_list' %}"{% if url_name == 'friend_list' %} aria-current="page"{% endif %}>
+                                {% icon "users" 17 %} Friends
+                            </a>
+                            <a class="nav-link d-sm-none" href="{% url 'outing_create' %}">{% icon "plus" 17 %} New outing</a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
+        </nav>
+    </header>
+    {% endwith %}
+
+    {% if messages %}
+        <div class="messages-stack" aria-live="polite">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="{% if message.tags == 'danger' or message.tags == 'warning' %}alert{% else %}status{% endif %}"
+                     {% if message.tags == 'success' or message.tags == 'info' %}data-autodismiss{% endif %}>
+                    {% if message.tags == 'success' %}{% icon "check-circle" %}{% elif message.tags == 'danger' or message.tags == 'warning' %}{% icon "alert" %}{% else %}{% icon "info" %}{% endif %}
+                    <div class="flex-grow-1 pe-3">{{ message }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
         </div>
-    </nav>
+    {% endif %}
 
-    <main class="container py-4 flex-grow-1">
-        {% if messages %}
-            <div class="mb-3">
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
-
+    <main id="main" class="container py-4 py-md-5 flex-grow-1" tabindex="-1">
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="site-footer border-top py-3 mt-auto">
-        <div class="container text-center small">
-            Our Little Circle · Made for good times together
+    <footer class="app-footer py-4 mt-auto">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <span>© {% now "Y" %} Our Little Circle</span>
+            <nav class="d-flex gap-3" aria-label="Footer">
+                <a href="{% url 'outing_list' %}">Outings</a>
+                <a href="{% url 'outing_map' %}">Map</a>
+                {% if user.is_authenticated %}<a href="{% url 'notification_list' %}">Notifications</a>{% endif %}
+            </nav>
         </div>
     </footer>
 
@@ -113,16 +154,26 @@
                     maxFiles: input.multiple && !Number.isNaN(maxFiles) ? maxFiles : null,
                     acceptedFileTypes: ["image/jpeg", "image/png", "image/gif", "image/webp"],
                     labelFileTypeNotAllowed: "Only JPG, PNG, GIF or WebP images",
+                    fileValidateTypeLabelExpectedTypes: "Use a JPG, PNG, GIF or WebP image",
                     maxFileSize: "5MB",
+                    labelMaxFileSizeExceeded: "This image is over 5 MB",
+                    labelMaxFileSize: "Images must be 5 MB or smaller",
                     credits: false,
-                    imagePreviewHeight: 160,
+                    labelFileProcessing: "Preparing…",
+                    labelTapToCancel: "tap to cancel",
+                    labelButtonRemoveItem: "Remove",
+                    labelMaxFilesExceeded: "Too many photos",
+                    labelMaxTotalFileSizeExceeded: "Total size too large",
+                    imagePreviewHeight: 170,
+                    stylePanelLayout: input.multiple ? null : "compact",
                     labelIdle: input.multiple
-                        ? 'Drag & drop photos or <span class="filepond--label-action">browse</span>'
-                        : 'Drag & drop a banner or <span class="filepond--label-action">browse</span>',
+                        ? '<span class="fp-idle"><span><strong>Drop photos here</strong> or <span class="filepond--label-action">browse</span></span><small>JPG, PNG, GIF or WebP, up to 5 MB each</small></span>'
+                        : '<span class="fp-idle"><span><strong>Drop a banner image</strong> or <span class="filepond--label-action">browse</span></span><small>A wide photo works best, up to 5 MB</small></span>',
                 });
             });
         }
     </script>
+    <script src="{% static 'outings/js/app.js' %}"></script>
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

@@ -1,49 +1,65 @@
 {% extends "outings/base.html" %}
+{% load outings_extras %}
 
-{% block title %}Upcoming outings map | Our Little Circle{% endblock %}
+{% block title %}Map | Our Little Circle{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<style>
-    #outings-map { height: min(65vh, 560px); min-height: 320px; border-radius: .75rem; }
-    .map-popup-title { font-weight: 600; display: block; margin-bottom: .15rem; }
-</style>
 {% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+<div class="page-header">
     <div>
-        <h2 class="mb-1">Upcoming outings map</h2>
-        <p class="text-muted mb-0">
+        <h1 class="page-title">Map</h1>
+        <p class="page-subtitle">
             Upcoming outings you can see that have a pinned meeting place.
             {% if unmapped_count %}{{ unmapped_count }} other upcoming outing{{ unmapped_count|pluralize }} {{ unmapped_count|pluralize:"has,have" }} no map coordinates yet.{% endif %}
         </p>
     </div>
-    <a href="{% url 'outing_list' %}" class="btn btn-outline-secondary btn-sm">List view</a>
+    <a href="{% url 'outing_list' %}" class="btn btn-light btn-sm">{% icon "compass" 16 %} List view</a>
 </div>
 
 {% if points %}
-    <div id="outings-map" class="shadow-sm border mb-4" role="region" aria-label="Map of upcoming outings"></div>
-
-    <h3 class="h5">On the map</h3>
-    <ul class="list-group mb-3" id="map-outing-list">
-        {% for point in points %}
-            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" data-outing-id="{{ point.id }}">
-                <div>
-                    <a href="{{ point.url }}" class="fw-semibold">{{ point.title }}</a>
-                    <div class="small text-muted">{{ point.when }}{% if point.place %} · 📍 {{ point.place }}{% endif %}{% if point.approximate %} <span class="badge text-bg-light">approximate</span>{% endif %}</div>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="surface overflow-hidden">
+                <div id="outings-map" class="outings-map" role="region" aria-label="Map of upcoming outings">
+                    <div class="map-frame-fallback" aria-hidden="true">{% icon "map" 28 %}<span>Loading map…</span></div>
                 </div>
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" data-focus-point="{{ forloop.counter0 }}">Show on map</button>
-                    <a href="{{ point.directions_url }}" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">Directions</a>
-                </div>
-            </li>
-        {% endfor %}
-    </ul>
-    <p class="small text-muted">Map data &copy; OpenStreetMap contributors. Directions open Google Maps.</p>
+            </div>
+            <p class="small text-muted mt-2 mb-0">Map data &copy; OpenStreetMap contributors. Directions open Google Maps.</p>
+        </div>
+        <div class="col-lg-4">
+            <section class="surface" aria-labelledby="on-map-heading">
+                <h2 class="side-title px-3 pt-3 mb-0" id="on-map-heading">On the map <span class="count-soft">{{ points|length }}</span></h2>
+                <ul class="map-list" id="map-outing-list">
+                    {% for point in points %}
+                        <li data-outing-id="{{ point.id }}">
+                            <span class="map-list-num" aria-hidden="true">{{ forloop.counter }}</span>
+                            <div class="min-w-0 flex-grow-1">
+                                <a href="{{ point.url }}" class="link-quiet fw-550 d-block text-truncate">{{ point.title }}</a>
+                                <div class="small text-muted">{{ point.when }}</div>
+                                <div class="small text-muted text-truncate">
+                                    {% if point.pinned_only %}Pinned location{% else %}{{ point.place }}{% endif %}
+                                    {% if point.approximate %}<span class="pill pill-muted ms-1">approximate</span>{% endif %}
+                                </div>
+                                <div class="d-flex gap-2 mt-2">
+                                    <button type="button" class="btn btn-light btn-sm" data-focus-point="{{ forloop.counter0 }}">{% icon "pin" 14 %} Show on map</button>
+                                    <a href="{{ point.directions_url }}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">{% icon "navigation" 14 %} Directions</a>
+                                </div>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+    </div>
 {% else %}
-    <div class="alert alert-light border">
-        No upcoming outings with map coordinates yet. Add a meeting place with coordinates, a Google Maps link, or tap <em>Use my current location</em> when editing an outing.
+    <div class="surface empty-state">
+        <div class="empty-icon">{% icon "map" %}</div>
+        <h2>No upcoming outings with map coordinates yet</h2>
+        <p>Add a meeting place with coordinates or a Google Maps link, or tap <em>Use my location</em> when editing an outing, and it will appear here.</p>
+        {% if user.is_authenticated %}<a href="{% url 'outing_create' %}" class="btn btn-primary">{% icon "plus" 16 %} New outing</a>{% endif %}
     </div>
 {% endif %}
 
@@ -77,19 +93,30 @@
         title.className = "map-popup-title";
         title.textContent = point.title;
         const when = document.createElement("div");
-        when.textContent = point.when + (point.place ? " · " + point.place : "")
+        const place = point.pinned_only ? "Pinned location" : point.place;
+        when.className = "map-popup-meta";
+        when.textContent = point.when + (place ? ", " + place : "")
             + (point.approximate ? " (approximate: found from the place name)" : "");
         const directions = document.createElement("a");
         directions.href = point.directions_url;
         directions.target = "_blank";
         directions.rel = "noopener noreferrer";
         directions.textContent = "Directions";
+        directions.className = "map-popup-link";
         box.append(title, when, directions);
         return box;
     }
 
-    const markers = points.map((point) =>
-        L.marker([point.lat, point.lng], { title: point.title, alt: point.title })
+    // Brand-coloured numbered pins that match the list beside the map.
+    const pin = (n) => L.divIcon({
+        className: "olc-pin",
+        html: `<span><b>${n}</b></span>`,
+        iconSize: [30, 38],
+        iconAnchor: [15, 37],
+        popupAnchor: [0, -34],
+    });
+    const markers = points.map((point, index) =>
+        L.marker([point.lat, point.lng], { title: point.title, alt: point.title, icon: pin(index + 1) })
             .addTo(map)
             .bindPopup(popupFor(point))
     );
@@ -106,6 +133,7 @@
             map.setView(marker.getLatLng(), Math.max(map.getZoom(), 14));
             marker.openPopup();
             document.getElementById("outings-map").scrollIntoView({ behavior: "smooth", block: "center" });
+            document.querySelectorAll("#map-outing-list li").forEach((li, i) => li.classList.toggle("is-active", i === Number(button.dataset.focusPoint)));
         });
     });
 })();

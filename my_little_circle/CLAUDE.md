@@ -1,6 +1,6 @@
 # CLAUDE.md — Our Little Circle
 
-A Django 6.1 social-planning app. Members plan outings with privacy and membership rules, search and filter them, and track a status (planned, confirmed, completed) plus archiving. Each outing has an optional start time and reminder. Members suggest activities, comment on them, and vote in one of three styles (single, multiple, or ranked). Outings support banner and gallery uploads with thumbnails, captions, and reordering, plus a meeting location with a Google Maps preview and optional geocoding. Also included: `.ics` export, an upcoming-outings map, member profiles, friends, and in-app notifications with optional email.
+A Django 6.1 social-planning app. Members plan outings with privacy and membership rules, search and filter them, and track a status (planned, confirmed, completed) plus archiving. Each outing has an optional start time and reminder. Members suggest activities, comment on them, and vote in one of three styles (single, multiple, or ranked). Outings support banner and gallery uploads with thumbnails, captions, and reordering, plus a meeting location with a Google Maps preview and optional geocoding. Also included: `.ics` export, an upcoming-outings map, member profiles, friends, and in-app notifications with optional email. The UI is a custom design system layered on Bootstrap 5, with a park-day identity (see **UI layer**).
 
 ## Commands (PowerShell, run from this folder)
 
@@ -42,9 +42,11 @@ A Django 6.1 social-planning app. Members plan outings with privacy and membersh
   - `notifications.py` provides `notify()`.
   - `calendar.py` builds `.ics` files.
   - `signals.py` auto-creates a Profile for each new user.
-  - `templatetags/outings_extras.py` provides `|display_name` and `|get_item`.
+  - `templatetags/outings_extras.py` provides `|display_name`, `|get_item`, `|mod`, `{% icon %}`, and `{% avatar %}`.
   - `management/commands/` holds the commands above.
-- `templates/registration/` holds the login and register pages. Partials `_status_badge.html`, `_vote_tally.html`, `_list_vote_button.html`, and `_meeting_place.html` are shared between pages.
+- `templates/registration/` holds the login and register pages (with partials `_auth_brand.html` and `_password_toggle.html`). `templates/404.html` extends base, and `templates/500.html` is standalone because it renders without context processors.
+- Partials `_status_badge.html`, `_vote_tally.html`, `_list_vote_button.html`, `_meeting_place.html`, and `_gallery_carousel.html` are shared between pages.
+- `outings/static/outings/` holds `css/app.css` (the design system), `js/app.js` (progressive enhancements), and `img/contours*.svg` (generated topographic artwork).
 - `docs/YYYY-MM-DD-*.md` are dated decision logs. Add a new one for significant changes.
 
 ## Permission model (keep it centralised)
@@ -139,7 +141,57 @@ Rules:
   - New: `test_search_filters`, `test_geocoding`, `test_profiles_friends`, `test_status_reminders`, `test_images`, and `test_engagement` (notifications, comments, and voting modes).
   - Don't add an `outings/tests.py`.
 
+## UI layer (see `docs/2026-12-05-ui-polish-ralph-loop.md`, iteration 4 = frontend-design audit)
+
+- **Tokens:** `app.css` `:root` defines the palette and maps it onto Bootstrap's `--bs-*` variables. Put new styles in `app.css` using the tokens: no inline styles, no new colours, no Sass.
+  - Palette: pine `#173b2f` (ink), fern `#2f6b4f` (`--olc-brand`, actions), lichen `#e6efe6`, fog `#f2f4f1` (page), berry `#b4384f` (danger and counts), and **marigold `#f2b33d`** (`--olc-accent`), used only for "what matters now". Use `--olc-accent-ink` for marigold text.
+- **Type:** Bricolage Grotesque Variable (Fontsource `wdth.css` on jsDelivr, loaded in `base.html`). Body at normal width. Headings use `--olc-heading-stretch` (84%), and `.page-title`, the hero and the brand use `--olc-display-stretch` (76%) at weight 800.
+- **Identity rules (anti-slop):**
+  - No gradients as decoration, no purple, no all-caps labels, no `A · B` meta strings, no monospace, and no ✨ icons.
+  - Numbers only for real sequences.
+  - Depth comes from borders: `--olc-shadow*` are `none`, and only menus, toasts and sticky bars use `--olc-shadow-lg`.
+  - Radius steps down with hierarchy (14, 10 and 8 px, with round pills).
+  - No hover lifts.
+  - Placeholder covers are `.cover-placeholder.cover-tone-{0..4}`: flat tones under the contour SVG.
+- **Icons and avatars:**
+  - `{% icon "pin" 16 "class" %}` renders an inline SVG from `ICONS` in `outings_extras.py`. Icons are decorative (`aria-hidden`), so always pair them with text.
+  - `{% avatar user "xs|sm|md|lg|xl" %}` renders initials, with the hue picked by user from `AVATAR_HUES` (palette hues only).
+  - Never use emoji as icons.
+- **Components:**
+  - `.surface`, `.surface-body`, and `.surface-head` for cards.
+  - `.page-header`, `.page-title`, and `.page-subtitle` for page headings.
+  - `.pill` with `pill-public`, `-private`, `-planned`, `-confirmed` (solid fern), `-completed`, `-archived` (dashed), `-member`, `-pending`, `-leading` (solid marigold), or `-muted`.
+  - `.side-title` with a `.count-soft` chip for sidebar headings.
+  - `.row-list` with right-aligned `.row-actions` for lists of people and requests.
+  - `.empty-state` / `.empty-icon` for empty states.
+  - `.form-section` plus a sticky `.form-actions` bar for long forms.
+  - `.choice-card` and `.check-card` for radio and checkbox cards.
+  - `.facts` for the label/value grid.
+- **Buttons:** one `btn-primary` per area, `btn-light` for secondary actions, and `btn-ghost` for tertiary ones. Destructive actions go in an overflow menu, a footer, or a modal, never next to the main action.
+- **`app.js` hooks (no-JS fallback is mandatory):**
+  - `data-busy-text` on submit buttons (they are disabled after submit).
+  - `data-confirm="…"` for confirmations.
+  - `data-autosubmit` on filter controls.
+  - `data-autodismiss` on toasts.
+  - Gallery `.gallery-thumb` sync on `slid.bs.carousel`.
+- **Pages:** back links are `btn-ghost btn-sm` with `arrow-left`. Messages are a toast stack in `base.html`. `scroll-padding-top` keeps `#anchors` below the sticky header.
+- **View context added for the UI:** `top_score` (vote meter), `pinned_only` on map points (show "Pinned location", not raw coordinates), and `has_friends` (invite copy).
+- **Tests:** the tests rely on visible strings and `data-testid` attributes (`photo-caption`, `archived-notice`, `ics-link`, `start-time`, `card-location`, the `Meeting place:` hidden label, `Rank choices`, `Organizer tools`, and so on). Grep `outings/tests` before renaming any copy.
+- **Visual verification:** run a demo server against a scratch `DATABASES`/`MEDIA_ROOT`, take Playwright screenshots at 1280 and 390 px, and check `scrollWidth - clientWidth == 0`. Turn off the browser cache, because `app.css` is not hashed in dev.
+
 ## Conventions
 
 - Function-based views, Bootstrap 5 markup, and Django messages for feedback (`MESSAGE_TAGS` maps error to `danger`). Templates extend `outings/base.html` and use `{% load outings_extras %}` for `|display_name`.
 - After model changes, run `makemigrations`. Write migrations by hand when Django would prompt (see 0011), and use a data migration for backfills (see 0015, which creates profiles). Back up `db.sqlite3` before migrating.
+
+## Next Steps
+
+- **Production static files:** add `STATIC_ROOT`, `collectstatic`, and `ManifestStaticFilesStorage` so `app.css`/`app.js` are cache-busted. Consider self-hosting the Bootstrap, FilePond, and Leaflet CDN files.
+- **Dark mode:** the tokens are ready. Add a `[data-bs-theme=dark]` block: pine surfaces, lichen text, marigold unchanged.
+- **Self-host the font:** vendor the Bricolage `wdth` woff2 files into `static/` so pages render offline and send no third-party font requests.
+- **Inline voting:** use `fetch` with a server-rendered partial swap for votes and comments, keeping the POST fallback.
+- **Ordering:** sort past outings after upcoming ones on "All", and add pagination for long lists and notifications.
+- **Mobile filter bar:** at 390 px the Search button wraps onto its own row. Fold it into the search field.
+- **Accessibility audit:** run axe or Lighthouse on every page, and check focus order in the carousel and the dropdowns.
+- **Browser tests:** turn the Playwright checks from the Ralph Loop into a small automated smoke suite.
+- **Roadmap:** see `PLAN.md` → *Future Roadmap*.

@@ -1,6 +1,6 @@
 {# Vote count (or ranked points) for one activity. Expects: outing, activity #}
 {% if outing.voting_mode == "ranked" %}
-    <span class="badge text-bg-light" title="Ranked: 1st choice = 3 points, 2nd = 2, 3rd = 1">{{ activity.score }} pt{{ activity.score|pluralize }} · {{ activity.vote_count }} ballot{{ activity.vote_count|pluralize }}</span>
+    <span class="vote-count" title="Ranked: 1st choice = 3 points, 2nd = 2, 3rd = 1">{{ activity.score }} pt{{ activity.score|pluralize }} · {{ activity.vote_count }} ballot{{ activity.vote_count|pluralize }}</span>
 {% else %}
-    <span class="badge text-bg-light">{{ activity.vote_count }} vote{{ activity.vote_count|pluralize }}</span>
+    <span class="vote-count">{{ activity.vote_count }} vote{{ activity.vote_count|pluralize }}</span>
 {% endif %}

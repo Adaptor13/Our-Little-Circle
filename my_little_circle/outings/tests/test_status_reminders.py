@@ -160,7 +160,7 @@ class StartTimeAndIcsTests(MediaTestCase):
         self.assertEqual(outing.start_time, time(19, 15))
         self.assertEqual(outing.reminder_minutes, 180)
         response = self.client.get(reverse("outing_detail", args=[outing.pk]))
-        self.assertContains(response, "starts 19:15")
+        self.assertContains(response, "Starts 7:15 PM")
         self.assertContains(response, "3 hours before")
 
 

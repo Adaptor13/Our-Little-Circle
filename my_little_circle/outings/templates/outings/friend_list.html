@@ -4,68 +4,101 @@
 {% block title %}Friends | Our Little Circle{% endblock %}
 
 {% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Friends</h1>
+        <p class="page-subtitle">Friends can be invited to your outings in one click.</p>
+    </div>
+</div>
+
 <div class="row g-4">
     <div class="col-lg-7">
-        <h2 class="mb-3">Friends</h2>
-        <ul class="list-group mb-4" data-testid="friends">
-            {% for friend in friends %}
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <a href="{% url 'profile_detail' friend.username %}">{{ friend|display_name }}</a>
-                    <form method="post" action="{% url 'friend_remove' friend.pk %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-link btn-sm text-danger p-0">Unfriend</button>
-                    </form>
-                </li>
-            {% empty %}
-                <li class="list-group-item text-muted">No friends yet. Add someone by username, and they can be invited to your outings in one click.</li>
-            {% endfor %}
-        </ul>
+        <section class="surface" aria-labelledby="friends-heading">
+            <div class="surface-head">
+                <h2 id="friends-heading">{% icon "users" 18 %} Your friends <span class="text-muted fw-normal">· {{ friends|length }}</span></h2>
+            </div>
+            <ul class="row-list" data-testid="friends">
+                {% for friend in friends %}
+                    <li>
+                        {% avatar friend "md" %}
+                        <div class="min-w-0">
+                            <a href="{% url 'profile_detail' friend.username %}" class="link-quiet fw-550 d-block text-truncate">{{ friend|display_name }}</a>
+                            <span class="small text-muted">@{{ friend.username }}</span>
+                        </div>
+                        <form method="post" action="{% url 'friend_remove' friend.pk %}" class="row-actions">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-ghost btn-sm" data-confirm="Remove {{ friend|display_name }} from your friends?">Unfriend</button>
+                        </form>
+                    </li>
+                {% empty %}
+                    <li class="row-empty d-block">
+                        <div class="empty-icon">{% icon "user-plus" %}</div>
+                        <strong class="d-block text-body mb-1">No friends yet</strong>
+                        Add someone by their username. Once they accept, you can invite them to outings in one click.
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
     </div>
 
-    <div class="col-lg-5">
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body">
-                <form method="post" action="{% url 'friend_request_send' %}" novalidate>
-                    {% csrf_token %}
-                    <label for="{{ form.username.id_for_label }}" class="form-label">{{ form.username.label }}</label>
-                    <div class="input-group">
-                        {{ form.username }}
-                        <button type="submit" class="btn btn-primary">Send request</button>
-                    </div>
-                </form>
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <section class="surface surface-body" aria-labelledby="add-friend-heading">
+            <h2 class="section-title" id="add-friend-heading">Add a friend</h2>
+            <form method="post" action="{% url 'friend_request_send' %}" novalidate>
+                {% csrf_token %}
+                <label for="{{ form.username.id_for_label }}" class="visually-hidden">{{ form.username.label }}</label>
+                <div class="d-flex gap-2">
+                    <div class="input-icon flex-grow-1">{% icon "search" 16 %}{{ form.username }}</div>
+                    <button type="submit" class="btn btn-primary" data-busy-text="Sending…">Send</button>
+                </div>
+                <div class="form-text">Ask them for the username they signed up with.</div>
+            </form>
+        </section>
+
+        <section class="surface" aria-labelledby="incoming-heading">
+            <div class="surface-head">
+                <h2 id="incoming-heading">Requests for you {% if incoming %}<span class="count-badge">{{ incoming|length }}</span>{% endif %}</h2>
             </div>
-        </div>
+            <ul class="row-list" data-testid="incoming">
+                {% for request_ in incoming %}
+                    <li>
+                        {% avatar request_.from_user "md" %}
+                        <div class="min-w-0">
+                            <a href="{% url 'profile_detail' request_.from_user.username %}" class="link-quiet fw-550 d-block text-truncate">{{ request_.from_user|display_name }}</a>
+                            <span class="small text-muted">{{ request_.created_at|timesince }} ago</span>
+                        </div>
+                        <form method="post" action="{% url 'friend_request_respond' request_.id %}" class="row-actions">
+                            {% csrf_token %}
+                            <button type="submit" name="action" value="accept" class="btn btn-primary btn-sm">Accept</button>
+                            <button type="submit" name="action" value="decline" class="btn btn-light btn-sm">Decline</button>
+                        </form>
+                    </li>
+                {% empty %}
+                    <li class="row-empty">No pending requests.</li>
+                {% endfor %}
+            </ul>
+        </section>
 
-        <h3 class="h6 text-uppercase text-muted">Requests for you</h3>
-        <ul class="list-group mb-4" data-testid="incoming">
-            {% for request_ in incoming %}
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
-                    <a href="{% url 'profile_detail' request_.from_user.username %}">{{ request_.from_user|display_name }}</a>
-                    <form method="post" action="{% url 'friend_request_respond' request_.id %}" class="d-flex gap-1">
-                        {% csrf_token %}
-                        <button type="submit" name="action" value="accept" class="btn btn-primary btn-sm">Accept</button>
-                        <button type="submit" name="action" value="decline" class="btn btn-outline-secondary btn-sm">Decline</button>
-                    </form>
-                </li>
-            {% empty %}
-                <li class="list-group-item text-muted small">No pending requests.</li>
-            {% endfor %}
-        </ul>
-
-        <h3 class="h6 text-uppercase text-muted">Requests you sent</h3>
-        <ul class="list-group" data-testid="outgoing">
-            {% for request_ in outgoing %}
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <a href="{% url 'profile_detail' request_.to_user.username %}">{{ request_.to_user|display_name }}</a>
-                    <form method="post" action="{% url 'friend_request_respond' request_.id %}">
-                        {% csrf_token %}
-                        <button type="submit" name="action" value="cancel" class="btn btn-link btn-sm p-0">Cancel</button>
-                    </form>
-                </li>
-            {% empty %}
-                <li class="list-group-item text-muted small">None.</li>
-            {% endfor %}
-        </ul>
+        <section class="surface" aria-labelledby="outgoing-heading">
+            <div class="surface-head"><h2 id="outgoing-heading">Requests you sent</h2></div>
+            <ul class="row-list" data-testid="outgoing">
+                {% for request_ in outgoing %}
+                    <li>
+                        {% avatar request_.to_user "md" %}
+                        <div class="min-w-0">
+                            <a href="{% url 'profile_detail' request_.to_user.username %}" class="link-quiet fw-550 d-block text-truncate">{{ request_.to_user|display_name }}</a>
+                            <span class="small text-muted">Waiting for them to accept</span>
+                        </div>
+                        <form method="post" action="{% url 'friend_request_respond' request_.id %}" class="row-actions">
+                            {% csrf_token %}
+                            <button type="submit" name="action" value="cancel" class="btn btn-ghost btn-sm">Cancel</button>
+                        </form>
+                    </li>
+                {% empty %}
+                    <li class="row-empty">You haven't sent any requests.</li>
+                {% endfor %}
+            </ul>
+        </section>
     </div>
 </div>
 {% endblock %}

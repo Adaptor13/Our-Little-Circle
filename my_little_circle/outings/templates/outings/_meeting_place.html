@@ -1,56 +1,66 @@
-{% comment %}
+{% load outings_extras %}{% comment %}
 Meeting-place section for the outing detail page.
 Expects `loc`, a MapLocation from outing.map_location (see outings/maps.py).
 {% endcomment %}
-<section class="mb-4" id="meeting-place" data-location-kind="{{ loc.kind }}">
-    <h2 class="h5">Meeting place</h2>
-    <p class="mb-2 d-flex align-items-start gap-2">
-        <span aria-hidden="true">📍</span>
-        <span class="text-break" data-testid="location-label">{{ loc.label }}</span>
-    </p>
-
-    {% if loc.embed_url %}
-        <div class="ratio ratio-16x9 rounded overflow-hidden border mb-3 bg-light">
-            <iframe src="{{ loc.embed_url }}"
-                    title="Map of {{ loc.label }}"
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"
-                    allowfullscreen
-                    style="border: 0;"></iframe>
+<section class="mt-4" id="meeting-place" data-location-kind="{{ loc.kind }}">
+    <h2 class="section-title">Meeting place</h2>
+    <div class="place-card">
+        <div class="place-head">
+            <span class="place-icon">{% icon "pin" 18 %}</span>
+            <div class="min-w-0">
+                {% if loc.kind == "coordinates" %}
+                    <div class="fw-550 text-body">Pinned location</div>
+                    <div class="small text-muted text-break coords" data-testid="location-label">{{ loc.label }}</div>
+                {% else %}
+                    <div class="fw-550 text-body text-break" data-testid="location-label">{{ loc.label }}</div>
+                    {% if outing.coordinates_source == "geocoded" %}<div class="small text-muted">Map position is approximate</div>{% endif %}
+                {% endif %}
+            </div>
         </div>
-    {% elif loc.kind == "short_link" %}
-        <p class="small text-muted">
-            We couldn't look up this short share link yet, so there's no map preview. The buttons below still open it{% if is_owner %}. To retry, save the outing again, or paste the full Google Maps link or the address instead{% endif %}.
-        </p>
-    {% endif %}
 
-    <div class="d-flex flex-wrap gap-2">
+        {% if loc.embed_url %}
+            <div class="map-frame">
+                <div class="map-frame-fallback" aria-hidden="true">{% icon "map" 28 %}<span>Loading map…</span></div>
+                <iframe src="{{ loc.embed_url }}"
+                        title="Map of {{ loc.label }}"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen></iframe>
+            </div>
+        {% elif loc.kind == "short_link" %}
+            <p class="small text-muted px-3 mb-0 pt-1">
+                We couldn't look up this short share link yet, so there's no map preview. The buttons below still open it{% if is_owner %}. To retry, save the outing again, or paste the full Google Maps link or the address instead{% endif %}.
+            </p>
+        {% endif %}
+
+        <div class="place-actions">
+            {% if loc.directions_url %}
+                <a href="{{ loc.directions_url }}" class="btn btn-primary btn-sm"
+                   target="_blank" rel="noopener noreferrer" data-testid="directions-link">
+                    {% icon "navigation" 15 %} Get directions
+                </a>
+            {% endif %}
+            {% if loc.open_url %}
+                <a href="{{ loc.open_url }}" class="btn btn-light btn-sm"
+                   target="_blank" rel="noopener noreferrer" data-testid="open-maps-link">
+                    Open in Google Maps {% icon "external" 14 "text-muted" %}
+                </a>
+            {% endif %}
+            {% if loc.apple_maps_url %}
+                <a href="{{ loc.apple_maps_url }}" class="btn btn-light btn-sm"
+                   target="_blank" rel="noopener noreferrer" data-testid="apple-maps-link">
+                    Apple Maps {% icon "external" 14 "text-muted" %}
+                </a>
+            {% endif %}
+            {% if loc.external_link %}
+                <a href="{{ loc.external_link }}" class="btn btn-light btn-sm"
+                   target="_blank" rel="noopener noreferrer nofollow" data-testid="external-location-link">
+                    Open location link {% icon "external" 14 "text-muted" %}
+                </a>
+            {% endif %}
+        </div>
         {% if loc.directions_url %}
-            <a href="{{ loc.directions_url }}" class="btn btn-primary btn-sm"
-               target="_blank" rel="noopener noreferrer" data-testid="directions-link">
-                Get directions
-            </a>
-        {% endif %}
-        {% if loc.open_url %}
-            <a href="{{ loc.open_url }}" class="btn btn-outline-primary btn-sm"
-               target="_blank" rel="noopener noreferrer" data-testid="open-maps-link">
-                Open in Google Maps
-            </a>
-        {% endif %}
-        {% if loc.apple_maps_url %}
-            <a href="{{ loc.apple_maps_url }}" class="btn btn-outline-secondary btn-sm"
-               target="_blank" rel="noopener noreferrer" data-testid="apple-maps-link">
-                Apple Maps
-            </a>
-        {% endif %}
-        {% if loc.external_link %}
-            <a href="{{ loc.external_link }}" class="btn btn-outline-secondary btn-sm"
-               target="_blank" rel="noopener noreferrer nofollow" data-testid="external-location-link">
-                Open location link
-            </a>
+            <p class="small text-muted px-3 pb-3 mb-0">On a phone, “Get directions” opens your maps app and starts from your current GPS position.</p>
         {% endif %}
     </div>
-    {% if loc.directions_url %}
-        <p class="small text-muted mt-2 mb-0">On a phone, “Get directions” opens your maps app and starts from your current GPS position.</p>
-    {% endif %}
 </section>

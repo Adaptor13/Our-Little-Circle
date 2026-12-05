@@ -1,9 +1,9 @@
-{# Status and archive badges for an outing. Expects: outing #}
+{% load outings_extras %}{# Status and archive pills. Expects: outing; optional on_image=True for use over a cover photo. #}
 {% if outing.status == "confirmed" %}
-    <span class="badge rounded-pill text-bg-primary" data-testid="status-badge">Confirmed</span>
+    <span class="pill pill-confirmed{% if on_image %} pill-on-image{% endif %}" data-testid="status-badge">{% icon "check-circle" %} Confirmed</span>
 {% elif outing.status == "completed" %}
-    <span class="badge rounded-pill text-bg-dark" data-testid="status-badge">Completed</span>
+    <span class="pill pill-completed{% if on_image %} pill-on-image{% endif %}" data-testid="status-badge">{% icon "check" %} Completed</span>
 {% else %}
-    <span class="badge rounded-pill text-bg-light" data-testid="status-badge">Planned</span>
+    <span class="pill pill-planned{% if on_image %} pill-on-image{% endif %}" data-testid="status-badge">{% icon "clock" %} Planned</span>
 {% endif %}
-{% if outing.archived_at %}<span class="badge rounded-pill text-bg-warning" data-testid="archived-badge">Archived</span>{% endif %}
+{% if outing.archived_at %}<span class="pill pill-archived{% if on_image %} pill-on-image{% endif %}" data-testid="archived-badge">{% icon "archive" %} Archived</span>{% endif %}

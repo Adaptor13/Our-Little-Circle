@@ -3,279 +3,303 @@
 
 {% block title %}{{ outing.title }} | Our Little Circle{% endblock %}
 
-{% block extra_head %}
-<style>
-    .outing-detail-gallery img,
-    .outing-detail-cover {
-        width: 100%;
-        height: min(52vw, 480px);
-        min-height: 220px;
-        object-fit: cover;
-    }
-    .outing-detail-gallery .carousel-caption {
-        background: rgba(0, 0, 0, .55);
-        border-radius: .5rem;
-        padding: .35rem .75rem;
-        left: 10%;
-        right: 10%;
-        bottom: 2.25rem;
-    }
-    .activity-comments { border-left: 3px solid #dcefe4; }
-</style>
-{% endblock %}
-
 {% block content %}
-<a href="{% url 'outing_list' %}" class="btn btn-outline-secondary btn-sm mb-3">&larr; Back to outings</a>
+<nav class="mb-3" aria-label="Breadcrumb">
+    <a href="{% url 'outing_list' %}" class="btn btn-ghost btn-sm ps-1">{% icon "arrow-left" 16 %} All outings</a>
+</nav>
 
 {% if outing.archived_at %}
-    <div class="alert alert-warning" data-testid="archived-notice">
-        This outing was archived on {{ outing.archived_at|date:"M j, Y" }}. It's read-only: no new activities, votes, or comments.
+    <div class="alert alert-warning mb-4" data-testid="archived-notice">
+        {% icon "archive" %}
+        <div>This outing was archived on {{ outing.archived_at|date:"M j, Y" }}. It's read-only: no new activities, votes, or comments.</div>
     </div>
 {% endif %}
 
 <div class="row g-4">
-    <div class="col-lg-8">
-        <article class="card border-0 shadow-sm overflow-hidden">
+    <div class="col-lg-8 d-flex flex-column gap-4">
+        <article class="surface overflow-hidden">
             {% with photos=outing.images.all %}
-            {% if photos %}
-                <div id="outingGallery{{ outing.id }}" class="carousel slide outing-detail-gallery">
-                    <div class="carousel-indicators">
-                        {% for photo in photos %}
-                            <button type="button" data-bs-target="#outingGallery{{ outing.id }}" data-bs-slide-to="{{ forloop.counter0 }}"
-                                    {% if forloop.first %}class="active" aria-current="true"{% endif %}
-                                    aria-label="Photo {{ forloop.counter }}"></button>
-                        {% endfor %}
-                    </div>
-                    <div class="carousel-inner">
-                        {% for photo in photos %}
-                            <div class="carousel-item{% if forloop.first %} active{% endif %}">
-                                <img src="{{ photo.image.url }}" class="d-block w-100" alt="{{ photo.alt_text|default:outing.title }}"{% if not forloop.first %} loading="lazy"{% endif %}>
-                                {% if photo.alt_text %}
-                                    <div class="carousel-caption" data-testid="photo-caption"><p class="mb-0 small">{{ photo.alt_text }}</p></div>
-                                {% endif %}
-                            </div>
-                        {% endfor %}
-                    </div>
-                    {% if photos|length > 1 %}
-                        <button class="carousel-control-prev" type="button" data-bs-target="#outingGallery{{ outing.id }}" data-bs-slide="prev" aria-label="Previous photo">
-                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                        </button>
-                        <button class="carousel-control-next" type="button" data-bs-target="#outingGallery{{ outing.id }}" data-bs-slide="next" aria-label="Next photo">
-                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                        </button>
-                    {% endif %}
-                </div>
-            {% elif outing.banner_image %}
-                <img src="{{ outing.banner_image.url }}" class="outing-detail-cover" alt="{{ outing.title }}">
+            {% if outing.banner_image %}
+                <img src="{{ outing.banner_image.url }}" class="detail-cover" alt="Banner for {{ outing.title }}">
+            {% elif photos %}
+                {% include "outings/_gallery_carousel.html" with photos=photos hero=True %}
+            {% else %}
+                <div class="detail-cover detail-cover-placeholder cover-tone-{{ outing.pk|mod:5 }}" aria-hidden="true"></div>
             {% endif %}
             {% endwith %}
 
-            <div class="card-body p-4">
-                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                    <h1 class="h2 mb-0">{{ outing.title }}</h1>
-                    <div class="d-flex flex-wrap gap-1">
-                        {% if outing.visibility == "public" %}
-                            <span class="badge rounded-pill text-bg-success">Public outing</span>
-                        {% else %}
-                            <span class="badge rounded-pill text-bg-secondary">Private outing</span>
-                        {% endif %}
-                        {% include "outings/_status_badge.html" %}
+            <div class="surface-body">
+                <div class="d-flex flex-wrap gap-xs mb-2">
+                    {% if outing.visibility == "public" %}
+                        <span class="pill pill-public" data-testid="privacy-badge">{% icon "globe" %} Public</span>
+                    {% else %}
+                        <span class="pill pill-private" data-testid="privacy-badge">{% icon "lock" %} Private</span>
+                    {% endif %}
+                    {% include "outings/_status_badge.html" %}
+                </div>
+                <h1 class="page-title mb-2">{{ outing.title }}</h1>
+                <p class="d-flex align-items-center gap-2 text-muted mb-4">
+                    {% avatar outing.owner "sm" %}
+                    <span>Organized by
+                        {% if user.is_authenticated %}<a href="{% url 'profile_detail' outing.owner.username %}" class="link-quiet fw-550">{{ outing.owner|display_name }}</a>{% else %}<span class="fw-550 text-body">{{ outing.owner|display_name }}</span>{% endif %}
+                    </span>
+                </p>
+
+                <dl class="facts">
+                    <div class="fact">
+                        <dt>{% icon "calendar" 16 %} When</dt>
+                        <dd>
+                            {% if outing.proposed_date %}
+                                {% if outing.end_date %}{{ outing.proposed_date|date:"M j" }} – {{ outing.end_date|date:"M j, Y" }}{% else %}{{ outing.proposed_date|date:"D, M j, Y" }}{% endif %}
+                            {% else %}To be decided{% endif %}
+                        </dd>
                     </div>
+                    <div class="fact">
+                        <dt>{% icon "clock" 16 %} Time</dt>
+                        <dd>{% if outing.start_time %}<span data-testid="start-time">Starts {{ outing.start_time|time:"g:i A" }}</span>{% else %}All day{% endif %}</dd>
+                    </div>
+                    <div class="fact">
+                        <dt>{% icon "bell" 16 %} Reminder</dt>
+                        <dd>
+                            {% if outing.reminder_minutes %}
+                                <span data-testid="reminder-note">{{ outing.get_reminder_minutes_display }}{% if outing.reminder_sent_at %} <span class="text-muted">(sent)</span>{% endif %}</span>
+                            {% else %}<span class="text-muted">None</span>{% endif %}
+                        </dd>
+                    </div>
+                </dl>
+                {% if outing.proposed_date %}
+                    <a href="{% url 'outing_ics' outing.id %}" class="btn btn-light btn-sm mt-3" download data-testid="ics-link">
+                        {% icon "download" 16 %} Add to calendar (.ics)
+                    </a>
+                {% endif %}
+
+                {# Phones: surface the main action here instead of below the activity list. #}
+                <div class="mobile-actions d-lg-none">
+                    {% if is_owner %}
+                        <a href="{% url 'outing_update' outing.id %}" class="btn btn-primary btn-sm">{% icon "edit" 15 %} Edit</a>
+                        <a href="{% url 'invite_member' outing.id %}" class="btn btn-light btn-sm">{% icon "user-plus" 15 %} Invite</a>
+                        <a href="#organizer-tools" class="btn btn-light btn-sm">{% icon "settings" 15 %} More tools{% if pending_count %} <span class="count-badge">{{ pending_count }}</span>{% endif %}</a>
+                    {% elif user.is_authenticated and not is_participant and outing.visibility == "public" and not outing.archived_at and not user_join_request %}
+                        <form method="post" action="{% url 'join_outing' outing.id %}" class="d-grid m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'outing_detail' outing.id %}">
+                            <button type="submit" class="btn btn-primary" data-busy-text="Sending…">{% icon "user-plus" 16 %} Request to join</button>
+                        </form>
+                    {% elif not user.is_authenticated %}
+                        <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">Log in to join</a>
+                    {% endif %}
                 </div>
 
-                <p class="text-secondary">Organized by <a href="{% if user.is_authenticated %}{% url 'profile_detail' outing.owner.username %}{% else %}#{% endif %}" class="fw-semibold text-reset">{{ outing.owner|display_name }}</a></p>
-
-                <p>
-                    <strong>Date:</strong>
-                    {{ outing.proposed_date|date:"M j, Y"|default:"To be decided" }}
-                    {% if outing.end_date %}&ndash; {{ outing.end_date|date:"M j, Y" }}{% endif %}
-                    {% if outing.start_time %}<span data-testid="start-time">· starts {{ outing.start_time|time:"H:i" }}</span>{% endif %}
-                    {% if outing.proposed_date %}
-                        <a href="{% url 'outing_ics' outing.id %}" class="btn btn-outline-secondary btn-sm ms-2"
-                           download data-testid="ics-link">
-                            <span aria-hidden="true">📅</span> Add to calendar (.ics)
-                        </a>
-                    {% endif %}
-                    {% if outing.reminder_minutes %}
-                        <br><span class="small text-muted" data-testid="reminder-note"><span aria-hidden="true">⏰</span> Reminder {{ outing.get_reminder_minutes_display }}{% if outing.reminder_sent_at %} (sent){% endif %}</span>
-                    {% endif %}
-                </p>
+                {% if outing.description %}
+                    <section class="mt-4">
+                        <h2 class="section-title">About this outing</h2>
+                        <p class="mb-0 prose">{{ outing.description|linebreaksbr }}</p>
+                    </section>
+                {% endif %}
 
                 {% with loc=outing.map_location %}
                     {% if loc %}{% include "outings/_meeting_place.html" with loc=loc is_owner=is_owner %}{% endif %}
                 {% endwith %}
+            </div>
+        </article>
 
-                {% if outing.banner_image and outing.images.all %}
-                    <img src="{{ outing.banner_image.url }}" alt="Banner for {{ outing.title }}" class="rounded mb-3 w-100" style="max-height: 10rem; object-fit: cover;">
-                {% endif %}
+        {% if outing.banner_image and outing.images.all %}
+            <section class="surface surface-body" aria-labelledby="photos-heading">
+                <h2 class="section-title" id="photos-heading">Photos <span class="text-muted fw-normal">({{ outing.images.all|length }})</span></h2>
+                {% include "outings/_gallery_carousel.html" with photos=outing.images.all %}
+            </section>
+        {% endif %}
 
-                {% if outing.description %}
-                    <section class="mb-4">
-                        <h2 class="h5">About this outing</h2>
-                        <p class="mb-0">{{ outing.description|linebreaksbr }}</p>
-                    </section>
-                {% endif %}
-
-                <section id="activities">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h2 class="h5 mb-0">Activity suggestions</h2>
+        <section class="surface" id="activities" aria-labelledby="activities-heading">
+            <div class="surface-body pb-0">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                    <div>
+                        <h2 class="section-title mb-1" id="activities-heading">Activity ideas</h2>
                         {% if can_plan %}
-                            <a href="{% url 'activity_create' outing.id %}" class="btn btn-outline-primary btn-sm">Suggest an activity</a>
+                            <p class="text-muted small mb-0" data-testid="voting-help">
+                                {% if outing.voting_mode == "ranked" %}
+                                    Ranked voting: pick your top {{ rank_range|length }} and save. 1st choice earns {{ rank_range|length }} point{{ rank_range|length|pluralize }}, the next one fewer.
+                                {% elif outing.voting_mode == "multiple" %}
+                                    Vote for as many ideas as you like. Click a vote again to withdraw it.
+                                {% else %}
+                                    You get one vote. Click your vote again to withdraw it.
+                                {% endif %}
+                            </p>
+                        {% elif not is_participant and not outing.archived_at %}
+                            <p class="text-muted small mb-0">Join this outing to vote and suggest ideas.</p>
                         {% endif %}
                     </div>
-                    {% if can_plan %}
-                        <p class="text-muted small" data-testid="voting-help">
-                            {% if outing.voting_mode == "ranked" %}
-                                Ranked voting: pick your top {{ rank_range|length }} below and save. 1st choice earns {{ rank_range|length }} point{{ rank_range|length|pluralize }}, the next one fewer.
-                            {% elif outing.voting_mode == "multiple" %}
-                                Vote for as many activities as you like. Click a vote again to withdraw it.
-                            {% else %}
-                                You get one vote per outing. Click your vote again to withdraw it.
-                            {% endif %}
-                        </p>
+                    {% if can_plan and activity_list %}
+                        <a href="{% url 'activity_create' outing.id %}" class="btn btn-outline-primary btn-sm">{% icon "plus" 16 %} Suggest an activity</a>
                     {% endif %}
+                </div>
+            </div>
 
-                    {% if can_plan and outing.voting_mode == "ranked" and activity_list %}
-                        {# Empty form: the rank selects below join it with form="rankingForm". #}
-                        <form method="post" action="{% url 'rank_activities' outing.id %}" id="rankingForm" class="mb-0">{% csrf_token %}</form>
-                    {% endif %}
+            {% if can_plan and outing.voting_mode == "ranked" and activity_list %}
+                {# Empty form: the rank selects below join it with form="rankingForm". #}
+                <form method="post" action="{% url 'rank_activities' outing.id %}" id="rankingForm" class="m-0">{% csrf_token %}</form>
+            {% endif %}
 
-                    <ul class="list-group">
-                        {% for activity in activity_list %}
-                            <li class="list-group-item" id="activity-{{ activity.id }}">
-                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                    <div>
-                                        <strong>{{ activity.name }}</strong>
-                                        {% if activity.id in leading_ids %}<span class="badge text-bg-success ms-1">Leading</span>{% endif %}
-                                        {% if activity.description %}<span class="text-muted">&mdash; {{ activity.description }}</span>{% endif %}
-                                        {% if activity.suggested_by %}
-                                            <div class="small text-muted">Suggested by {{ activity.suggested_by|display_name }}</div>
-                                        {% endif %}
+            {% if activity_list %}
+                <ul class="activity-list">
+                    {% for activity in activity_list %}
+                        <li class="activity{% if activity.id in leading_ids %} is-leading{% endif %}{% if activity.user_has_voted %} is-mine{% endif %}" id="activity-{{ activity.id }}">
+                            <div class="activity-main">
+                                <div class="min-w-0">
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <h3 class="activity-name">{{ activity.name }}</h3>
+                                        {% if activity.id in leading_ids %}<span class="pill pill-leading">{% icon "star" %} Leading</span>{% endif %}
                                     </div>
-                                    <div class="d-flex align-items-center gap-2">
-                                        {% include "outings/_vote_tally.html" %}
-                                        {% if can_plan %}
-                                            {% if outing.voting_mode == "ranked" %}
-                                                <label class="visually-hidden" for="rank-{{ activity.id }}">Your rank for {{ activity.name }}</label>
-                                                <select name="rank-{{ activity.id }}" id="rank-{{ activity.id }}" form="rankingForm" class="form-select form-select-sm w-auto">
-                                                    <option value="">—</option>
-                                                    {% for rank in rank_range %}
-                                                        <option value="{{ rank }}"{% if activity.user_rank == rank %} selected{% endif %}>#{{ rank }}</option>
-                                                    {% endfor %}
-                                                </select>
-                                            {% else %}
-                                                <form method="post" action="{% url 'vote_activity' activity.id %}" class="mb-0">
-                                                    {% csrf_token %}
-                                                    <input type="hidden" name="next" value="{% url 'outing_detail' outing.id %}#activities">
-                                                    <button type="submit" class="btn btn-sm {% if activity.user_has_voted %}btn-primary{% else %}btn-outline-primary{% endif %}">
-                                                        {% if activity.user_has_voted %}Your vote{% else %}Vote{% endif %}
-                                                    </button>
-                                                </form>
-                                            {% endif %}
-                                        {% endif %}
-                                        {% if is_owner or activity.suggested_by_id == user.id %}
-                                            <form method="post" action="{% url 'activity_delete' activity.id %}" class="mb-0">
+                                    {% if activity.description %}<p class="activity-desc">{{ activity.description }}</p>{% endif %}
+                                    {% if activity.suggested_by %}
+                                        <div class="activity-by">{% avatar activity.suggested_by "xs" %} Suggested by {{ activity.suggested_by|display_name }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="activity-actions">
+                                    {% if can_plan %}
+                                        {% if outing.voting_mode == "ranked" %}
+                                            <label class="visually-hidden" for="rank-{{ activity.id }}">Your rank for {{ activity.name }}</label>
+                                            <select name="rank-{{ activity.id }}" id="rank-{{ activity.id }}" form="rankingForm" class="form-select form-select-sm rank-select{% if activity.user_rank %} has-rank{% endif %}">
+                                                <option value="">Rank…</option>
+                                                {% for rank in rank_range %}
+                                                    <option value="{{ rank }}"{% if activity.user_rank == rank %} selected{% endif %}>#{{ rank }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        {% else %}
+                                            <form method="post" action="{% url 'vote_activity' activity.id %}" class="m-0">
                                                 {% csrf_token %}
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Remove {{ activity.name }}">&times;</button>
+                                                <input type="hidden" name="next" value="{% url 'outing_detail' outing.id %}#activity-{{ activity.id }}">
+                                                <button type="submit" class="btn btn-sm vote-btn {% if activity.user_has_voted %}is-voted{% else %}btn-outline-primary{% endif %}"
+                                                        aria-pressed="{% if activity.user_has_voted %}true{% else %}false{% endif %}"
+                                                        aria-label="{% if activity.user_has_voted %}Withdraw your vote for{% else %}Vote for{% endif %} {{ activity.name }}">
+                                                    {% if activity.user_has_voted %}{% icon "check" 15 %} Voted{% else %}Vote{% endif %}
+                                                </button>
                                             </form>
                                         {% endif %}
-                                    </div>
+                                    {% endif %}
+                                    {% if is_owner or activity.suggested_by_id == user.id %}
+                                        <form method="post" action="{% url 'activity_delete' activity.id %}" class="m-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-ghost btn-sm btn-icon" aria-label="Remove {{ activity.name }}" title="Remove idea"
+                                                    data-confirm="Remove “{{ activity.name }}” and its votes?">{% icon "trash" 16 %}</button>
+                                        </form>
+                                    {% endif %}
                                 </div>
+                            </div>
 
+                            <div class="vote-meter" aria-hidden="true"><span style="width: {% if top_score %}{% widthratio activity.score top_score 100 %}{% else %}0{% endif %}%"></span></div>
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-1">
+                                {% include "outings/_vote_tally.html" %}
                                 {% if is_participant %}
                                     {% with comments=activity.comments.all %}
-                                    <details class="mt-2" {% if comments %}data-has-comments{% endif %}>
-                                        <summary class="small text-muted">Comments ({{ comments|length }})</summary>
-                                        <div class="activity-comments ps-3 mt-2">
+                                    <details class="comments" {% if comments %}data-has-comments{% endif %}>
+                                        <summary>{% icon "message" 15 %} {% if comments %}{{ comments|length }} comment{{ comments|length|pluralize }}{% else %}Comment{% endif %}</summary>
+                                        <div class="comments-body">
                                             {% for comment in comments %}
-                                                <div class="small mb-2" id="comment-{{ comment.id }}">
-                                                    <a href="{% url 'profile_detail' comment.author.username %}" class="fw-semibold text-reset">{{ comment.author|display_name }}</a>
-                                                    <span class="text-muted">· {{ comment.created_at|timesince }} ago</span>
-                                                    {% if comment.author_id == user.id or is_owner %}
-                                                        <form method="post" action="{% url 'comment_delete' comment.id %}" class="d-inline">
-                                                            {% csrf_token %}
-                                                            <button type="submit" class="btn btn-link btn-sm text-danger p-0 ms-1 align-baseline">Delete</button>
-                                                        </form>
-                                                    {% endif %}
-                                                    <div>{{ comment.body|linebreaksbr }}</div>
+                                                <div class="comment" id="comment-{{ comment.id }}">
+                                                    {% avatar comment.author "xs" %}
+                                                    <div class="min-w-0 flex-grow-1">
+                                                        <div class="comment-meta">
+                                                            <a href="{% url 'profile_detail' comment.author.username %}" class="link-quiet fw-550">{{ comment.author|display_name }}</a>
+                                                            <span>· {{ comment.created_at|timesince }} ago</span>
+                                                            {% if comment.author_id == user.id or is_owner %}
+                                                                <form method="post" action="{% url 'comment_delete' comment.id %}" class="d-inline m-0">
+                                                                    {% csrf_token %}
+                                                                    <button type="submit" class="btn btn-link btn-sm text-danger p-0 ms-1 align-baseline" data-confirm="Delete this comment?">Delete</button>
+                                                                </form>
+                                                            {% endif %}
+                                                        </div>
+                                                        <div class="comment-body">{{ comment.body|linebreaksbr }}</div>
+                                                    </div>
                                                 </div>
                                             {% empty %}
-                                                <p class="small text-muted mb-2">No comments yet.</p>
+                                                <p class="small text-muted mb-2">No comments yet. Start the conversation.</p>
                                             {% endfor %}
                                             {% if can_plan %}
-                                                <form method="post" action="{% url 'comment_create' activity.id %}" class="d-flex gap-2 align-items-start">
+                                                <form method="post" action="{% url 'comment_create' activity.id %}" class="comment-form">
                                                     {% csrf_token %}
                                                     <label class="visually-hidden" for="comment-body-{{ activity.id }}">Comment on {{ activity.name }}</label>
                                                     <textarea name="body" id="comment-body-{{ activity.id }}" class="form-control form-control-sm" rows="1"
                                                               maxlength="1000" placeholder="Add a comment…" required></textarea>
-                                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Post</button>
+                                                    <button type="submit" class="btn btn-sm btn-primary">Post</button>
                                                 </form>
                                             {% endif %}
                                         </div>
                                     </details>
                                     {% endwith %}
                                 {% endif %}
-                            </li>
-                        {% empty %}
-                            <li class="list-group-item text-muted">No activity suggestions yet.</li>
-                        {% endfor %}
-                    </ul>
-
-                    {% if can_plan and outing.voting_mode == "ranked" and activity_list %}
-                        <div class="mt-2 d-flex gap-2">
-                            <button type="submit" form="rankingForm" class="btn btn-primary btn-sm">Save my ranking</button>
-                            <span class="small text-muted align-self-center">Leave all on “—” and save to withdraw.</span>
-                        </div>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if can_plan and outing.voting_mode == "ranked" %}
+                    <div class="activity-footer">
+                        <button type="submit" form="rankingForm" class="btn btn-primary btn-sm" data-busy-text="Saving…">{% icon "check" 16 %} Save my ranking</button>
+                        <span class="small text-muted">Set every idea back to “Rank…” and save to withdraw.</span>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="empty-state py-4">
+                    <div class="empty-icon">{% icon "lightbulb" %}</div>
+                    <h3>No activity ideas yet</h3>
+                    {% if can_plan %}
+                        <p>What should the group do? Suggest the first idea and everyone can vote on it.</p>
+                        <a href="{% url 'activity_create' outing.id %}" class="btn btn-primary">{% icon "plus" 16 %} Suggest an activity</a>
+                    {% else %}
+                        <p class="mb-0">Participants haven't suggested anything yet.</p>
                     {% endif %}
-                </section>
-            </div>
-        </article>
+                </div>
+            {% endif %}
+        </section>
     </div>
 
     <aside class="col-lg-4">
+        <div class="sticky-aside d-flex flex-column gap-4">
         {% if is_owner %}
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body">
-                    <h2 class="h6 text-uppercase text-muted">Organizer tools</h2>
-                    <div class="d-grid gap-2">
-                        <a href="{% url 'outing_update' outing.id %}" class="btn btn-outline-primary btn-sm">Edit outing &amp; photos</a>
-                        <a href="{% url 'invite_member' outing.id %}" class="btn btn-outline-secondary btn-sm">Invite members or friends</a>
-                        {% if outing.visibility == "public" %}
-                            <a href="{% url 'join_request_list' outing.id %}" class="btn btn-outline-secondary btn-sm">
-                                Review join requests
-                                {% if pending_count %}<span class="badge text-bg-danger">{{ pending_count }}</span>{% endif %}
-                            </a>
-                        {% endif %}
-
-                        <form method="post" action="{% url 'outing_set_status' outing.id %}" class="input-group input-group-sm" data-testid="status-form">
-                            {% csrf_token %}
-                            <label class="input-group-text" for="quickStatus">Status</label>
-                            <select name="status" id="quickStatus" class="form-select">
-                                {% for value, label in status_choices %}
-                                    <option value="{{ value }}"{% if outing.status == value %} selected{% endif %}>{{ label }}</option>
-                                {% endfor %}
-                            </select>
-                            <button type="submit" class="btn btn-outline-secondary">Update</button>
-                        </form>
-
-                        {% if outing.archived_at %}
-                            <form method="post" action="{% url 'outing_archive' outing.id %}" class="d-grid">
-                                {% csrf_token %}
-                                <input type="hidden" name="action" value="unarchive">
-                                <button type="submit" class="btn btn-outline-secondary btn-sm">Unarchive</button>
-                            </form>
-                        {% elif outing.can_archive %}
-                            <form method="post" action="{% url 'outing_archive' outing.id %}" class="d-grid">
-                                {% csrf_token %}
-                                <input type="hidden" name="action" value="archive">
-                                <button type="submit" class="btn btn-outline-secondary btn-sm">Archive this outing</button>
-                            </form>
-                        {% endif %}
-
-                        <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteOutingModal">Delete outing</button>
-                    </div>
+            <section class="surface surface-body" id="organizer-tools" aria-labelledby="organizer-heading">
+                <h2 class="side-title mb-3" id="organizer-heading">Organizer tools</h2>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'outing_update' outing.id %}" class="btn btn-primary">{% icon "edit" 16 %} Edit outing &amp; photos</a>
+                    <a href="{% url 'invite_member' outing.id %}" class="btn btn-light">{% icon "user-plus" 16 %} Invite people</a>
+                    {% if outing.visibility == "public" %}
+                        <a href="{% url 'join_request_list' outing.id %}" class="btn btn-light">
+                            {% icon "inbox" 16 %} Join requests
+                            {% if pending_count %}<span class="count-badge">{{ pending_count }}</span>{% endif %}
+                        </a>
+                    {% endif %}
                 </div>
-            </div>
+
+                <form method="post" action="{% url 'outing_set_status' outing.id %}" class="mt-3" data-testid="status-form">
+                    {% csrf_token %}
+                    <label class="form-label small" for="quickStatus">Status</label>
+                    <div class="input-group input-group-sm">
+                        <select name="status" id="quickStatus" class="form-select">
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}"{% if outing.status == value %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-light">Update</button>
+                    </div>
+                    <div class="form-text">Everyone going is notified of changes.</div>
+                </form>
+
+                <div class="tool-footer">
+                    {% if outing.archived_at %}
+                        <form method="post" action="{% url 'outing_archive' outing.id %}" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="unarchive">
+                            <button type="submit" class="btn btn-ghost btn-sm">{% icon "archive" 15 %} Unarchive</button>
+                        </form>
+                    {% elif outing.can_archive %}
+                        <form method="post" action="{% url 'outing_archive' outing.id %}" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="archive">
+                            <button type="submit" class="btn btn-ghost btn-sm">{% icon "archive" 15 %} Archive</button>
+                        </form>
+                    {% endif %}
+                    <button type="button" class="btn btn-ghost btn-sm text-danger ms-auto" data-bs-toggle="modal" data-bs-target="#deleteOutingModal">{% icon "trash" 15 %} Delete outing</button>
+                </div>
+            </section>
 
             <div class="modal fade" id="deleteOutingModal" tabindex="-1" aria-labelledby="deleteOutingModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
@@ -288,65 +312,77 @@
                             Delete <strong>{{ outing.title }}</strong> with its photos, activities, votes, and join requests? This can’t be undone.
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <form method="post" action="{% url 'outing_delete' outing.id %}" class="mb-0">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                            <form method="post" action="{% url 'outing_delete' outing.id %}" class="m-0">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-danger">Delete outing</button>
+                                <button type="submit" class="btn btn-danger" data-busy-text="Deleting…">Delete outing</button>
                             </form>
                         </div>
                     </div>
                 </div>
             </div>
-        {% elif user.is_authenticated and not is_participant and outing.visibility == "public" and not outing.archived_at %}
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body">
-                    {% if user_join_request.status == "pending" %}
-                        <span class="badge text-bg-warning">Join request pending</span>
-                    {% elif user_join_request.status == "rejected" %}
-                        <span class="badge text-bg-secondary">Your request was declined</span>
-                    {% else %}
-                        <p class="mb-2">Want to help plan this?</p>
-                        <form method="post" action="{% url 'join_outing' outing.id %}">
-                            {% csrf_token %}
-                            <input type="hidden" name="next" value="{% url 'outing_detail' outing.id %}">
-                            <button type="submit" class="btn btn-primary btn-sm">Request to join</button>
-                        </form>
-                    {% endif %}
-                </div>
-            </div>
+        {% elif is_participant %}
+            <section class="surface surface-body rsvp-card">
+                <span class="pill pill-member">{% icon "check" %} You're going</span>
+                <p class="small text-muted mt-2 mb-0">Vote on ideas and join the conversation below. You'll be notified about changes.</p>
+            </section>
+        {% elif user.is_authenticated and outing.visibility == "public" and not outing.archived_at %}
+            <section class="surface surface-body rsvp-card">
+                {% if user_join_request.status == "pending" %}
+                    <span class="pill pill-pending">{% icon "clock" %} Request sent</span>
+                    <p class="small text-muted mt-2 mb-0">{{ outing.owner|display_name }} will review it. You'll get a notification when they decide.</p>
+                {% elif user_join_request.status == "rejected" %}
+                    <span class="pill pill-muted">{% icon "x" %} Request declined</span>
+                    <p class="small text-muted mt-2 mb-0">The organizer declined your request for this outing.</p>
+                {% else %}
+                    <h2 class="section-title mb-1">Want to come along?</h2>
+                    <p class="small text-muted">Ask to join, then vote on activities and chat with the group.</p>
+                    <form method="post" action="{% url 'join_outing' outing.id %}" class="d-grid">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'outing_detail' outing.id %}">
+                        <button type="submit" class="btn btn-primary" data-busy-text="Sending…">{% icon "user-plus" 16 %} Request to join</button>
+                    </form>
+                {% endif %}
+            </section>
         {% elif not user.is_authenticated %}
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body">
-                    <a href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in</a> or
-                    <a href="{% url 'register' %}">create an account</a> to join this outing.
+            <section class="surface surface-body rsvp-card">
+                <h2 class="section-title mb-1">Join the planning</h2>
+                <p class="small text-muted">Log in or create a free account to ask to join, vote, and comment.</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">Log in</a>
+                    <a href="{% url 'register' %}" class="btn btn-light">Create an account</a>
                 </div>
-            </div>
+            </section>
         {% endif %}
 
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h2 class="h6 text-uppercase text-muted">Who's going ({{ participants|length }})</h2>
-                <ul class="list-unstyled mb-0">
-                    {% for member in participants %}
-                        <li class="d-flex justify-content-between align-items-center py-1">
-                            <span>
-                                {% if user.is_authenticated %}
-                                    <a href="{% url 'profile_detail' member.username %}" class="text-reset">{{ member|display_name }}</a>
-                                {% else %}
-                                    {{ member|display_name }}
-                                {% endif %}
-                                {% if member.pk == outing.owner_id %}<span class="badge text-bg-light">organizer</span>{% endif %}
-                            </span>
-                            {% if is_owner and member.pk != outing.owner_id %}
-                                <form method="post" action="{% url 'remove_member' outing.id member.pk %}" class="mb-0">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-link btn-sm text-danger p-0">Remove</button>
-                                </form>
-                            {% endif %}
-                        </li>
-                    {% endfor %}
-                </ul>
+        <section class="surface surface-body" aria-labelledby="people-heading">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="side-title mb-0" id="people-heading">Who's going <span class="count-soft">{{ participants|length }}</span></h2>
+                {% if is_owner %}<a href="{% url 'invite_member' outing.id %}" class="small fw-550 text-decoration-none">Invite</a>{% endif %}
             </div>
+            <ul class="people-list">
+                {% for member in participants %}
+                    <li>
+                        {% avatar member "md" %}
+                        <div class="min-w-0 flex-grow-1">
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'profile_detail' member.username %}" class="link-quiet fw-550 text-truncate d-block">{{ member|display_name }}</a>
+                            {% else %}
+                                <span class="fw-550 text-truncate d-block">{{ member|display_name }}</span>
+                            {% endif %}
+                            <span class="small text-muted">{% if member.pk == outing.owner_id %}Organizer{% elif member.pk == user.pk %}You{% else %}Going{% endif %}</span>
+                        </div>
+                        {% if is_owner and member.pk != outing.owner_id %}
+                            <form method="post" action="{% url 'remove_member' outing.id member.pk %}" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-ghost btn-sm btn-icon" aria-label="Remove {{ member|display_name }}" title="Remove from outing"
+                                        data-confirm="Remove {{ member|display_name }} from this outing? Their votes will be removed too.">{% icon "x" 16 %}</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
         </div>
     </aside>
 </div>

@@ -1,52 +1,48 @@
 {% extends "outings/base.html" %}
+{% load outings_extras %}
 
 {% block title %}Join requests | Our Little Circle{% endblock %}
 
 {% block content %}
-    <h2 class="mb-3">Join requests for {{ outing.title }}</h2>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-4">
+            <a href="{% url 'outing_detail' outing.id %}" class="btn btn-ghost btn-sm ps-1 mb-2">{% icon "arrow-left" 16 %} Back to {{ outing.title }}</a>
+            <h1 class="page-title">Join requests</h1>
+            <p class="page-subtitle">People who asked to join <strong>{{ outing.title }}</strong>. Approved members can vote and comment, and everyone is notified of your decision.</p>
+        </div>
 
-    {% for join_request in join_requests %}
-        <article class="card mb-3">
-            <div class="card-body">
-                <h3 class="h5 card-title">{{ join_request.user.username }}</h3>
-                <p class="card-text text-muted">
-                    Requested {{ join_request.created_at|date:"M j, Y, g:i a" }}
-                </p>
-
-                <div class="d-flex gap-2">
-                    <form
-                        method="post"
-                        action="{% url 'review_join_request' outing.id join_request.id %}">
-                        {% csrf_token %}
-                        <button
-                            type="submit"
-                            name="action"
-                            value="approve"
-                            class="btn btn-success">
-                            Approve
-                        </button>
-                    </form>
-
-                    <form
-                        method="post"
-                        action="{% url 'review_join_request' outing.id join_request.id %}">
-                        {% csrf_token %}
-                        <button
-                            type="submit"
-                            name="action"
-                            value="reject"
-                            class="btn btn-outline-danger">
-                            Reject
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </article>
-    {% empty %}
-        <p>There are no pending join requests.</p>
-    {% endfor %}
-
-    <a href="{% url 'outing_detail' outing.id %}" class="btn btn-outline-secondary">
-        Back to {{ outing.title }}
-    </a>
+        <section class="surface overflow-hidden">
+            <ul class="row-list">
+                {% for join_request in join_requests %}
+                    <li class="flex-wrap">
+                        {% avatar join_request.user "md" %}
+                        <div class="min-w-0 flex-grow-1">
+                            <a href="{% url 'profile_detail' join_request.user.username %}" class="link-quiet fw-550 d-block text-truncate">{{ join_request.user|display_name }}</a>
+                            <span class="small text-muted">@{{ join_request.user.username }}, asked {{ join_request.created_at|timesince }} ago</span>
+                        </div>
+                        <div class="row-actions">
+                            <form method="post" action="{% url 'review_join_request' outing.id join_request.id %}" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" name="action" value="approve" class="btn btn-primary btn-sm">{% icon "check" 15 %} Approve</button>
+                            </form>
+                            <form method="post" action="{% url 'review_join_request' outing.id join_request.id %}" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" name="action" value="reject" class="btn btn-light btn-sm" data-confirm="Decline {{ join_request.user|display_name }}'s request? They won't be able to ask again.">Decline</button>
+                            </form>
+                        </div>
+                    </li>
+                {% empty %}
+                    <li class="d-block">
+                        <div class="empty-state">
+                            <div class="empty-icon">{% icon "inbox" %}</div>
+                            <h2>No pending requests</h2>
+                            <p class="mb-0">When someone asks to join this public outing, they'll appear here and you'll get a notification.</p>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+</div>
 {% endblock %}

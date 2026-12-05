@@ -54,7 +54,7 @@ class NotificationTests(MediaTestCase):
         self.login(self.friend)
         page = self.client.get(reverse("notification_list"))
         self.assertContains(page, "Come along")
-        self.assertContains(page, "🔔</span> 1")  # navbar badge
+        self.assertContains(page, 'data-unread-count="1"')  # navbar badge
 
         response = self.client.post(reverse("notification_open", args=[note.pk]))
         self.assertRedirects(response, note.url)

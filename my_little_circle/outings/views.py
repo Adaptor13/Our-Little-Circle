@@ -284,6 +284,8 @@ def outing_detail(request, outing_id):
             "outing": outing,
             "activity_list": activity_list,
             "leading_ids": {a.pk for a in activity_list if top_score and a.score == top_score},
+            # Scales the per-activity vote bars (the leader fills the bar).
+            "top_score": top_score,
             "rank_range": rank_range,
             "is_owner": is_owner,
             "is_participant": is_participant,
@@ -338,6 +340,8 @@ def outing_map(request):
                 "title": outing.title,
                 "when": when,
                 "place": loc.label if loc else "",
+                # Bare "lat, lng" text: show "Pinned location" instead of raw numbers.
+                "pinned_only": bool(loc) and loc.kind == "coordinates",
                 "lat": lat,
                 "lng": lng,
                 "visibility": outing.visibility,
@@ -407,7 +411,7 @@ def outing_update(request, outing_id):
                     ).delete()
                 if outing.status != old_status:
                     notify_status_change(request.user, outing)
-            messages.success(request, "Outing updated.")
+            messages.success(request, "Changes saved.")
             if cleared:
                 messages.info(
                     request,
@@ -644,7 +648,7 @@ def review_join_request(request, outing_id, join_request_id):
             f"{join_request.user.username}'s request was {new_status}.",
         )
     else:
-        messages.error(request, "Unknown action.")
+        messages.error(request, "That button didn't send a valid choice. Reload the page and try again.")
 
     return redirect("join_request_list", outing_id=outing.id)
 
@@ -682,7 +686,8 @@ def invite_member(request, outing_id):
     return render(
         request,
         "outings/invite_member_form.html",
-        {"form": form, "outing": outing},
+        # has_friends tells "no friends yet" apart from "every friend is already invited".
+        {"form": form, "outing": outing, "has_friends": friends_of(request.user).exists()},
     )
 
 
@@ -762,7 +767,7 @@ def outing_archive(request, outing_id):
         outing.save(update_fields=["archived_at"])
         messages.success(request, f"“{outing.title}” is back in your current outings.")
     else:
-        messages.error(request, "Unknown action.")
+        messages.error(request, "That button didn't send a valid choice. Reload the page and try again.")
     return redirect("outing_detail", outing_id=outing.id)
 
 
@@ -1011,7 +1016,7 @@ def friend_request_respond(request, friendship_id):
         friendship.delete()
         messages.info(request, "Friend request cancelled.")
     else:
-        messages.error(request, "Unknown action.")
+        messages.error(request, "That button didn't send a valid choice. Reload the page and try again.")
     return redirect(safe_next(request, reverse("friend_list")))
 
 
