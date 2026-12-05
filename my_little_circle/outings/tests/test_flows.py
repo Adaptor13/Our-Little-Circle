@@ -121,7 +121,8 @@ class OutingMediaFlowTests(MediaTestCase):
         self.create_outing()
         outing = Outing.objects.get()
         paths = [media_path(name) for name, _ in outing.media_files()]
-        self.assertEqual(len(paths), 3)
+        # banner + 2 gallery photos + their 2 thumbnails
+        self.assertEqual(len(paths), 5)
 
         with self.captureOnCommitCallbacks(execute=True):
             response = self.client.post(reverse("outing_delete", args=[outing.id]))

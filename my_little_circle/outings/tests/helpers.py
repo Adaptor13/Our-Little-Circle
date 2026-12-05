@@ -11,6 +11,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from PIL import Image
 
+from outings.geocoding import GeocodingError
 from outings.maps import ShortLinkError
 from outings.models import Outing
 
@@ -54,6 +55,14 @@ class MediaTestCase(TestCase):
         )
         self.blocked_fetch = network_guard.start()
         self.addCleanup(network_guard.stop)
+
+        # Same for geocoding: tests that want a result set
+        # self.blocked_geocode.return_value (and enable GEOCODING_ENABLED).
+        geocode_guard = mock.patch(
+            "outings.geocoding._fetch_json", side_effect=GeocodingError("network disabled in tests")
+        )
+        self.blocked_geocode = geocode_guard.start()
+        self.addCleanup(geocode_guard.stop)
 
     @classmethod
     def setUpTestData(cls):

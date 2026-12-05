@@ -97,7 +97,7 @@ While `DJANGO_DEBUG=True`, uploaded media is served from `/media/`. To fill in c
 ## Run the tests
 
 ```powershell
-python manage.py test                  # 197 tests, no internet access needed
+python manage.py test                  # 302 tests, no internet access needed
 python manage.py test outings -v 2     # list each test
 ```
 
@@ -137,7 +137,7 @@ my_little_circle/
     ├── maps.py                # location parsing, Google Maps URLs, safe short-link resolver
     ├── calendar.py            # .ics (RFC 5545) generator
     ├── management/commands/   # sync_outing_locations
-    ├── migrations/            # 0001–0013
+    ├── migrations/            # 0001–0015
     ├── templates/outings/     # base, list, detail, form, map, activity, invite, join requests
     └── tests/                 # models, forms, access, flows, location, short links, calendar, map, settings/env
 ```
@@ -159,17 +159,21 @@ my_little_circle/
 | `/outings/<id>/requests/` | Review join requests (organizer only) |
 | `/outings/<id>/invite/` | Invite a member (organizer only) |
 | `/outings/<id>/members/<user_id>/remove/` | Remove a member (organizer only) |
+| `/?q=…&place=…&activity=…&date_from=…&date_to=…&status=…&show=archived` | Search and filter the list |
+| `/<id>/status/` · `/<id>/archive/` | Change status · archive or unarchive (organizer only) |
+| `/<id>/images/update/` | Save photo captions and order (organizer only) |
+| `/outings/<id>/rank/` | Save a ranked ballot (ranked-voting outings) |
+| `/activities/<id>/comments/add/` · `/comments/<id>/delete/` | Comment on an activity (participants) |
+| `/members/<username>/` · `/profile/edit/` | Member profile · edit your own |
+| `/friends/` | Friends and friend requests |
+| `/notifications/` | Your notifications |
 | `/accounts/login/` · `/accounts/register/` · `/admin/` | Auth and admin |
 
 ## What's next
 
-These are ideas, not current features:
+These are ideas, not current features. The items shipped on 2026-12-05 are listed in `docs/2026-12-05-planning-social-media-notifications.md`.
 
-- Notifications (email or in-app) for invitations, join decisions, and new activities.
-- Activity comments or discussion threads, and ranked or multi-choice voting.
-- Search and discovery by date, place, or activity, plus reminders and an optional start time so calendar events aren't always all-day.
-- Optional geocoding, so place names typed as text also appear on the map.
-- Member profiles and friend lists to make inviting easier.
-- Outing status (planned, confirmed, completed) and archiving past outings.
-- Image thumbnails or resizing on upload, captions (`alt_text` is already in the model), and drag-to-reorder for photos.
-- Production setup: PostgreSQL, object storage for media, a static-files pipeline, and self-hosted front-end assets and map tiles in place of CDNs.
+- Per-user time zones, and a built-in scheduler for `send_outing_reminders`.
+- Notification pagination and pruning, plus blocking for friend requests.
+- Full-text search once the app moves to PostgreSQL.
+- Production setup: PostgreSQL, object storage for media, a static-files pipeline, a real SMTP backend, and self-hosted front-end assets and map tiles in place of CDNs.

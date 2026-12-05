@@ -1,0 +1,23 @@
+{# Vote button on a list card. Expects: outing (with user_is_* annotations), activity, selected_visibility #}
+{% if user.is_authenticated and not outing.archived_at %}
+    {% if outing.owner_id == user.id or outing.user_is_invited or outing.user_is_approved %}
+        {% if outing.voting_mode == "ranked" %}
+            <a href="{% url 'outing_detail' outing.id %}#activities" class="btn btn-sm btn-outline-primary">
+                {% if activity.user_rank %}Your #{{ activity.user_rank }}{% else %}Rank choices{% endif %}
+            </a>
+        {% else %}
+            <form method="post" action="{% url 'vote_activity' activity.id %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="visibility" value="{{ selected_visibility }}">
+                <button type="submit"
+                        class="btn btn-sm {% if activity.user_has_voted %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                    {% if activity.user_has_voted %}
+                        Your vote
+                    {% else %}
+                        Vote for this
+                    {% endif %}
+                </button>
+            </form>
+        {% endif %}
+    {% endif %}
+{% endif %}

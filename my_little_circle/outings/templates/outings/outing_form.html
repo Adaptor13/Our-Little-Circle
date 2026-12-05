@@ -51,6 +51,20 @@
                     {{ form.end_date.errors }}
                     <div class="form-text">Leave blank for a one-day outing.</div>
                 </div>
+                <div class="col-md-6">
+                    <label for="{{ form.start_time.id_for_label }}" class="form-label">
+                        Start time <span class="text-muted">(optional)</span>
+                    </label>
+                    {{ form.start_time }}
+                    {{ form.start_time.errors }}
+                    <div class="form-text">Leave blank for an all-day outing.</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="{{ form.reminder_minutes.id_for_label }}" class="form-label">Reminder</label>
+                    {{ form.reminder_minutes }}
+                    {{ form.reminder_minutes.errors }}
+                    <div class="form-text">Everyone going gets a notification, and the calendar file gets an alarm.</div>
+                </div>
             </div>
 
             <div class="mb-3">
@@ -76,6 +90,20 @@
                 {{ form.visibility }}
                 {{ form.visibility.errors }}
                 <div class="form-text">Private outings are only visible to you and people you invite. Anyone can see a public outing and ask to join.</div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+                    {{ form.status }}
+                    {{ form.status.errors }}
+                </div>
+                <div class="col-md-6">
+                    <label for="{{ form.voting_mode.id_for_label }}" class="form-label">Voting style</label>
+                    {{ form.voting_mode }}
+                    {{ form.voting_mode.errors }}
+                    {% if outing %}<div class="form-text">Changing the voting style clears existing votes.</div>{% endif %}
+                </div>
             </div>
 
             <div class="mb-3">
@@ -113,20 +141,42 @@
 
         {% if outing and outing.images.all %}
             <hr class="my-4">
-            <h3 class="h5">Current gallery</h3>
-            <div class="row row-cols-2 row-cols-md-3 g-3">
-                {% for photo in outing.images.all %}
-                    <div class="col">
-                        <div class="card h-100">
-                            <img src="{{ photo.image.url }}" class="card-img-top" alt="{{ photo.alt_text|default:outing.title }}" style="height: 8rem; object-fit: cover;">
-                            <div class="card-body p-2">
-                                <form method="post" action="{% url 'outing_image_delete' outing.id photo.id %}">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">Remove</button>
-                                </form>
+            <h3 class="h5" id="gallery">Current gallery</h3>
+            <p class="text-muted small">Add a caption to each photo (it's also read aloud by screen readers). Drag photos to reorder them, or change the numbers, then save. The first photo is the cover.</p>
+            <form method="post" action="{% url 'outing_gallery_update' outing.id %}" id="galleryForm">
+                {% csrf_token %}
+                <div class="row row-cols-2 row-cols-md-3 g-3" id="galleryGrid">
+                    {% for photo in outing.images.all %}
+                        <div class="col gallery-item" draggable="true" data-photo-id="{{ photo.id }}">
+                            <div class="card h-100">
+                                <img src="{{ photo.thumbnail_url }}" class="card-img-top" alt="{{ photo.alt_text|default:outing.title }}" style="height: 8rem; object-fit: cover;" loading="lazy">
+                                <div class="card-body p-2">
+                                    <label class="form-label small mb-1" for="alt_text-{{ photo.id }}">Caption</label>
+                                    <input type="text" class="form-control form-control-sm mb-2" name="alt_text-{{ photo.id }}" id="alt_text-{{ photo.id }}"
+                                           value="{{ photo.alt_text }}" maxlength="200" placeholder="Describe this photo">
+                                    <div class="input-group input-group-sm">
+                                        <label class="input-group-text" for="position-{{ photo.id }}">#</label>
+                                        <input type="number" class="form-control gallery-position" name="position-{{ photo.id }}" id="position-{{ photo.id }}"
+                                               value="{{ forloop.counter }}" min="1" max="{{ outing.images.all|length }}">
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm mt-3">Save captions &amp; order</button>
+            </form>
+
+            <h4 class="h6 mt-4">Remove photos</h4>
+            <div class="d-flex flex-wrap gap-2">
+                {% for photo in outing.images.all %}
+                    <form method="post" action="{% url 'outing_image_delete' outing.id photo.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Remove photo {{ forloop.counter }}">
+                            <img src="{{ photo.thumbnail_url }}" alt="" style="width: 2.5rem; height: 2.5rem; object-fit: cover;" class="rounded me-1">
+                            Remove
+                        </button>
+                    </form>
                 {% endfor %}
             </div>
         {% endif %}
@@ -135,6 +185,36 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script>
+(function () {
+    // Drag-to-reorder for the gallery. Without JS, the number inputs do the job;
+    // with it, dragging rewrites those numbers to match the new order.
+    const grid = document.getElementById("galleryGrid");
+    if (!grid) return;
+    let dragged = null;
+    const renumber = () => grid.querySelectorAll(".gallery-item").forEach((item, index) => {
+        item.querySelector(".gallery-position").value = index + 1;
+    });
+    grid.addEventListener("dragstart", (event) => {
+        dragged = event.target.closest(".gallery-item");
+        if (dragged) { dragged.classList.add("opacity-50"); event.dataTransfer.effectAllowed = "move"; }
+    });
+    grid.addEventListener("dragend", () => {
+        if (dragged) dragged.classList.remove("opacity-50");
+        dragged = null;
+        renumber();
+    });
+    grid.addEventListener("dragover", (event) => {
+        const target = event.target.closest(".gallery-item");
+        if (!dragged || !target || target === dragged) return;
+        event.preventDefault();
+        const rect = target.getBoundingClientRect();
+        const after = (event.clientX - rect.left) > rect.width / 2;
+        target.parentNode.insertBefore(dragged, after ? target.nextSibling : target);
+    });
+    grid.addEventListener("drop", (event) => event.preventDefault());
+})();
+</script>
 <script>
 (function () {
     // "Use my current location": fills the location field with "lat, lng"

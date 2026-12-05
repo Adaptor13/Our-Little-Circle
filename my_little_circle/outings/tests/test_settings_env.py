@@ -175,17 +175,26 @@ class RepositoryHygieneTests(SimpleTestCase):
         self.assertIn(".env", lines)
 
     def test_git_would_not_track_secrets_or_runtime_files(self):
-        """Ask git itself which files `git add -A` would stage."""
+        """Ask git which files are tracked plus which `git add -A` would stage.
+
+        Both are needed: once everything is committed the dry run alone is
+        empty, so it would prove nothing.
+        """
         try:
             result = subprocess.run(
                 ["git", "-C", str(REPO_ROOT), "add", "--dry-run", "--all"],
                 capture_output=True, text=True, timeout=60,
             )
+            tracked = subprocess.run(
+                ["git", "-C", str(REPO_ROOT), "ls-files"],
+                capture_output=True, text=True, timeout=60,
+            )
         except (OSError, subprocess.TimeoutExpired):
             self.skipTest("git not available")
-        if result.returncode != 0:
+        if result.returncode != 0 or tracked.returncode != 0:
             self.skipTest(f"not a git repository: {result.stderr.strip()}")
         staged = [re.sub(r"^add '(.*)'$", r"\1", line) for line in result.stdout.splitlines()]
+        staged += tracked.stdout.splitlines()
         forbidden = re.compile(
             r"(^|/)(\.env|db\.sqlite3|pyvenv\.cfg)$|(^|/)(media|__pycache__|Lib|Scripts|Include|\.venv|venv)/"
         )

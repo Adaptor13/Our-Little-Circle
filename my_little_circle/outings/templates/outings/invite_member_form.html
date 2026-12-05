@@ -7,10 +7,31 @@
     <div class="col-md-7 col-lg-6">
         <a href="{% url 'outing_detail' outing.id %}" class="btn btn-outline-secondary btn-sm mb-3">&larr; Back to {{ outing.title }}</a>
         <h2 class="mb-3">Invite someone to {{ outing.title }}</h2>
-        <p>Enter the username they used to register. Invited members can see the outing, suggest activities, and vote.</p>
+        <p>Pick friends or enter the username someone registered with. Invited members can see the outing, suggest activities, and vote.</p>
+
+        {% for error in form.non_field_errors %}
+            <div class="alert alert-danger">{{ error }}</div>
+        {% endfor %}
 
         <form method="post" novalidate>
             {% csrf_token %}
+
+            {% if form.fields.friends.queryset.exists %}
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6">Invite friends</legend>
+                    {% for checkbox in form.friends %}
+                        <div class="form-check">
+                            {{ checkbox.tag }}
+                            <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                        </div>
+                    {% endfor %}
+                    {% for error in form.friends.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </fieldset>
+            {% else %}
+                <p class="small text-muted">Tip: <a href="{% url 'friend_list' %}">add friends</a> to invite them with one click.</p>
+            {% endif %}
 
             <div class="mb-3">
                 <label for="{{ form.username.id_for_label }}" class="form-label">{{ form.username.label }}</label>
@@ -20,7 +41,7 @@
                 {% endfor %}
             </div>
 
-            <button type="submit" class="btn btn-primary">Invite member</button>
+            <button type="submit" class="btn btn-primary">Send invitations</button>
             <a href="{% url 'outing_detail' outing.id %}" class="btn btn-outline-secondary">Cancel</a>
         </form>
     </div>

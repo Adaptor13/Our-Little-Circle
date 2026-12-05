@@ -75,6 +75,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'outings.context_processors.notifications',
             ],
         },
     },
@@ -118,7 +119,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+# Outing start times and reminders are interpreted in this zone, e.g. Asia/Kuala_Lumpur.
+TIME_ZONE = env_str("DJANGO_TIME_ZONE", default="UTC") or "UTC"
 
 USE_I18N = True
 
@@ -146,6 +148,19 @@ GOOGLE_MAPS_EMBED_API_KEY = env_str("GOOGLE_MAPS_EMBED_API_KEY")
 # so they get a map preview and coordinates. See outings/maps.py.
 SHORT_LINK_RESOLUTION_ENABLED = env_bool("SHORT_LINK_RESOLUTION_ENABLED", default=True)
 SHORT_LINK_TIMEOUT_SECONDS = env_float("SHORT_LINK_TIMEOUT_SECONDS", default=3.0)
+
+# Optional geocoding of typed place names (outings/geocoding.py). Off by default:
+# when on, the place text is sent to GEOCODING_URL once, when an outing is saved.
+GEOCODING_ENABLED = env_bool("GEOCODING_ENABLED", default=False)
+GEOCODING_URL = env_str("GEOCODING_URL", default="https://nominatim.openstreetmap.org/search")
+GEOCODING_TIMEOUT_SECONDS = env_float("GEOCODING_TIMEOUT_SECONDS", default=3.0)
+GEOCODING_USER_AGENT = env_str("GEOCODING_USER_AGENT", default="OurLittleCircle-Geocoder/1.0")
+
+# Notifications are always in-app; email copies are opt-in per member and need
+# this switch plus a real email backend. SITE_URL makes the links absolute.
+NOTIFICATION_EMAILS_ENABLED = env_bool("NOTIFICATION_EMAILS_ENABLED", default=False)
+DEFAULT_FROM_EMAIL = env_str("DEFAULT_FROM_EMAIL", default="webmaster@localhost") or "webmaster@localhost"
+SITE_URL = env_str("SITE_URL", default="http://127.0.0.1:8000")
 
 # Bootstrap uses "danger" where Django uses "error".
 from django.contrib.messages import constants as message_constants  # noqa: E402

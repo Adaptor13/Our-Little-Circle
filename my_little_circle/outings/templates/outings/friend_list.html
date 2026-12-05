@@ -1,0 +1,71 @@
+{% extends "outings/base.html" %}
+{% load outings_extras %}
+
+{% block title %}Friends | Our Little Circle{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h2 class="mb-3">Friends</h2>
+        <ul class="list-group mb-4" data-testid="friends">
+            {% for friend in friends %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <a href="{% url 'profile_detail' friend.username %}">{{ friend|display_name }}</a>
+                    <form method="post" action="{% url 'friend_remove' friend.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link btn-sm text-danger p-0">Unfriend</button>
+                    </form>
+                </li>
+            {% empty %}
+                <li class="list-group-item text-muted">No friends yet. Add someone by username, and they can be invited to your outings in one click.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <form method="post" action="{% url 'friend_request_send' %}" novalidate>
+                    {% csrf_token %}
+                    <label for="{{ form.username.id_for_label }}" class="form-label">{{ form.username.label }}</label>
+                    <div class="input-group">
+                        {{ form.username }}
+                        <button type="submit" class="btn btn-primary">Send request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <h3 class="h6 text-uppercase text-muted">Requests for you</h3>
+        <ul class="list-group mb-4" data-testid="incoming">
+            {% for request_ in incoming %}
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                    <a href="{% url 'profile_detail' request_.from_user.username %}">{{ request_.from_user|display_name }}</a>
+                    <form method="post" action="{% url 'friend_request_respond' request_.id %}" class="d-flex gap-1">
+                        {% csrf_token %}
+                        <button type="submit" name="action" value="accept" class="btn btn-primary btn-sm">Accept</button>
+                        <button type="submit" name="action" value="decline" class="btn btn-outline-secondary btn-sm">Decline</button>
+                    </form>
+                </li>
+            {% empty %}
+                <li class="list-group-item text-muted small">No pending requests.</li>
+            {% endfor %}
+        </ul>
+
+        <h3 class="h6 text-uppercase text-muted">Requests you sent</h3>
+        <ul class="list-group" data-testid="outgoing">
+            {% for request_ in outgoing %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <a href="{% url 'profile_detail' request_.to_user.username %}">{{ request_.to_user|display_name }}</a>
+                    <form method="post" action="{% url 'friend_request_respond' request_.id %}">
+                        {% csrf_token %}
+                        <button type="submit" name="action" value="cancel" class="btn btn-link btn-sm p-0">Cancel</button>
+                    </form>
+                </li>
+            {% empty %}
+                <li class="list-group-item text-muted small">None.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

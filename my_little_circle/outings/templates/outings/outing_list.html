@@ -1,4 +1,5 @@
 {% extends "outings/base.html" %}
+{% load outings_extras %}
 
 {% block title %}Outings | Our Little Circle{% endblock %}
 
@@ -24,35 +25,46 @@
     }
 </style>
 
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-            <h2 class="mb-0">Outings</h2>
-
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <form method="get" class="d-flex gap-2">
-            <select name="visibility" class="form-select">
-                <option value="all" {% if selected_visibility == "all" %}selected{% endif %}>
-                    All outings
-                </option>
-                <option value="public" {% if selected_visibility == "public" %}selected{% endif %}>
-                    Public
-                </option>
-                <option value="private" {% if selected_visibility == "private" %}selected{% endif %}>
-                    Private
-                </option>
-                <option value="mine" {% if selected_visibility == "mine" %}selected{% endif %}>
-                    My outings
-                </option>
-            </select>
-            <button type="submit" class="btn btn-outline-secondary">Filter</button>
-        </form>
-
-        {% if user.is_authenticated %}
-            <a href="{% url 'outing_create' %}" class="btn btn-primary">
-                Suggest an outing
-            </a>
-        {% endif %}
-    </div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h2 class="mb-0">Outings</h2>
+    {% if user.is_authenticated %}
+        <a href="{% url 'outing_create' %}" class="btn btn-primary">Suggest an outing</a>
+    {% endif %}
 </div>
+
+<form method="get" class="card border-0 shadow-sm mb-4" role="search" aria-label="Search and filter outings" data-testid="outing-filters">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-md">
+                <label for="{{ filter_form.q.id_for_label }}" class="visually-hidden">Search</label>
+                {{ filter_form.q }}
+            </div>
+            <div class="col-8 col-md-3">
+                <label for="{{ filter_form.visibility.id_for_label }}" class="visually-hidden">Visibility</label>
+                {{ filter_form.visibility }}
+            </div>
+            <div class="col-4 col-md-auto d-flex gap-2">
+                <button type="submit" class="btn btn-outline-secondary">Filter</button>
+                <button class="btn btn-link" type="button" data-bs-toggle="collapse" data-bs-target="#moreFilters"
+                        aria-expanded="{{ show_advanced_filters|yesno:'true,false' }}" aria-controls="moreFilters">More filters</button>
+            </div>
+        </div>
+        <div class="collapse{% if show_advanced_filters %} show{% endif %}" id="moreFilters">
+            <div class="row g-2 mt-1">
+                {% for field in filter_form %}
+                    {% if field.name != "q" and field.name != "visibility" %}
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <label for="{{ field.id_for_label }}" class="form-label small mb-1">{{ field.label }}</label>
+                            {{ field }}
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <div class="mt-2"><a href="{% url 'outing_list' %}" class="small">Clear all filters</a></div>
+        </div>
+    </div>
+</form>
 
 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     {% for outing in outings %}
@@ -62,22 +74,26 @@
             {% with cover_image=outing.images.all|first %}
             <div class="outing-card-banner p-3 p-md-4"
                 {% if cover_image %}
-                    style="background-image: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.15)), url('{{ cover_image.image.url }}'); background-size: cover; background-position: center;"
+                    style="background-image: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.15)), url('{{ cover_image.thumbnail_url }}'); background-size: cover; background-position: center;"
                 {% elif outing.banner_image %}
                     style="background-image: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.15)), url('{{ outing.banner_image.url }}'); background-size: cover; background-position: center;"
                 {% endif %}>
                 <div class="d-flex justify-content-between align-items-start">
+                    <div class="d-flex flex-wrap gap-1">
                     {% if outing.visibility == "public" %}
                         <span class="badge rounded-pill text-bg-success">Public</span>
                     {% else %}
                         <span class="badge rounded-pill text-bg-secondary">Private</span>
                     {% endif %}
+                    {% include "outings/_status_badge.html" %}
+                    </div>
                     <span class="badge rounded-pill outing-date-pill px-3 py-2">
                         {% if outing.end_date %}
                             {{ outing.proposed_date|date:"M j, Y" }} &ndash; {{ outing.end_date|date:"M j, Y" }}
                         {% else %}
                             {{ outing.proposed_date|date:"M j, Y" }}
                         {% endif %}
+                        {% if outing.start_time %}· {{ outing.start_time|time:"H:i" }}{% endif %}
                     </span>
                 </div>
             </div>
@@ -87,7 +103,7 @@
                 <h3 class="card-title h4 mb-2">{{ outing.title }}</h3>
 
                 <p class="text-muted small mb-3">
-                    Organized by <strong>{{ outing.owner.username }}</strong>
+                    Organized by <strong>{{ outing.owner|display_name }}</strong>
                 </p>
 
                 {% with loc=outing.map_location %}
@@ -117,30 +133,9 @@
                                         <span class="text-muted">— {{ activity.description }}</span>
                                     {% endif %}
 
-                                    <span class="badge text-bg-light">
-                                        {{ activity.vote_count }} vote{{ activity.vote_count|pluralize }}
-                                    </span>
+                                    {% include "outings/_vote_tally.html" %}
 
-                                    {% if user.is_authenticated %}
-                                        {% if outing.owner_id == user.id or outing.user_is_invited or outing.user_is_approved %}
-                                            <form method="post"
-                                                action="{% url 'vote_activity' activity.id %}"
-                                                class="d-inline">
-                                                {% csrf_token %}
-                                                <input type="hidden"
-                                                    name="visibility"
-                                                    value="{{ selected_visibility }}">
-                                                <button type="submit"
-                                                        class="btn btn-sm {% if activity.user_has_voted %}btn-primary{% else %}btn-outline-primary{% endif %}">
-                                                    {% if activity.user_has_voted %}
-                                                        Your vote
-                                                    {% else %}
-                                                        Vote for this
-                                                    {% endif %}
-                                                </button>
-                                            </form>
-                                        {% endif %}
-                                    {% endif %}
+                                    {% include "outings/_list_vote_button.html" %}
                                 </li>
                             {% empty %}
                                 <li>No activity suggestions yet.</li>
@@ -168,30 +163,9 @@
                                                 <span class="text-muted">— {{ activity.description }}</span>
                                             {% endif %}
 
-                                            <span class="badge text-bg-light">
-                                                {{ activity.vote_count }} vote{{ activity.vote_count|pluralize }}
-                                            </span>
+                                            {% include "outings/_vote_tally.html" %}
 
-                                            {% if user.is_authenticated %}
-                                                {% if outing.owner_id == user.id or outing.user_is_invited or outing.user_is_approved %}
-                                                    <form method="post"
-                                                        action="{% url 'vote_activity' activity.id %}"
-                                                        class="d-inline">
-                                                        {% csrf_token %}
-                                                        <input type="hidden"
-                                                            name="visibility"
-                                                            value="{{ selected_visibility }}">
-                                                        <button type="submit"
-                                                                class="btn btn-sm {% if activity.user_has_voted %}btn-primary{% else %}btn-outline-primary{% endif %}">
-                                                            {% if activity.user_has_voted %}
-                                                                Your vote
-                                                            {% else %}
-                                                                Vote for this
-                                                            {% endif %}
-                                                        </button>
-                                                    </form>
-                                                {% endif %}
-                                            {% endif %}
+                                            {% include "outings/_list_vote_button.html" %}
                                         </li>
                                     {% endfor %}
                                 </ul>
@@ -339,8 +313,8 @@
                 <div class="modal-dialog modal-dialog-centered modal-lg">
                     <div class="modal-content">
                         {% if preview_image %}
-                            <img src="{{ preview_image.image.url }}" class="img-fluid rounded-top"
-                                 alt="Image for {{ outing.title }}" style="max-height: 22rem; object-fit: cover;">
+                            <img src="{{ preview_image.image.url }}" class="img-fluid rounded-top" loading="lazy"
+                                 alt="{{ preview_image.alt_text|default:outing.title }}" style="max-height: 22rem; object-fit: cover;">
                         {% elif outing.banner_image %}
                             <img src="{{ outing.banner_image.url }}" class="img-fluid rounded-top"
                                  alt="Image for {{ outing.title }}" style="max-height: 22rem; object-fit: cover;">
@@ -430,7 +404,11 @@
 
 {% empty %}
     <div class="col-12">
-        <p>No outings are available yet.</p>
+        {% if show_advanced_filters or filter_form.q.value %}
+            <p>No outings match these filters. <a href="{% url 'outing_list' %}">Clear filters</a></p>
+        {% else %}
+            <p>No outings are available yet.</p>
+        {% endif %}
     </div>
 {% endfor %}
 </div>

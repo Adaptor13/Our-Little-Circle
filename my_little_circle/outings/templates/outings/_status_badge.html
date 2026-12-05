@@ -1,0 +1,9 @@
+{# Status and archive badges for an outing. Expects: outing #}
+{% if outing.status == "confirmed" %}
+    <span class="badge rounded-pill text-bg-primary" data-testid="status-badge">Confirmed</span>
+{% elif outing.status == "completed" %}
+    <span class="badge rounded-pill text-bg-dark" data-testid="status-badge">Completed</span>
+{% else %}
+    <span class="badge rounded-pill text-bg-light" data-testid="status-badge">Planned</span>
+{% endif %}
+{% if outing.archived_at %}<span class="badge rounded-pill text-bg-warning" data-testid="archived-badge">Archived</span>{% endif %}

@@ -1,4 +1,4 @@
-<!doctype html>
+{% load outings_extras %}<!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
@@ -40,12 +40,20 @@
                     {% if user.is_authenticated %}
                         <a class="nav-link" href="{% url 'outing_list' %}?visibility=mine">My outings</a>
                         <a class="nav-link" href="{% url 'outing_create' %}">New outing</a>
+                        <a class="nav-link" href="{% url 'friend_list' %}">Friends</a>
                     {% endif %}
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
                     {% if user.is_authenticated %}
-                        <span class="text-muted">Hi, {{ user.username }}</span>
+                        {% with unread=unread_notification_count %}
+                            <a class="btn btn-sm {% if unread %}btn-warning{% else %}btn-outline-secondary{% endif %} position-relative"
+                               href="{% url 'notification_list' %}" data-testid="nav-notifications"
+                               aria-label="Notifications{% if unread %}, {{ unread }} unread{% endif %}">
+                                <span aria-hidden="true">🔔</span>{% if unread %} {{ unread }}{% endif %}
+                            </a>
+                        {% endwith %}
+                        <a class="text-muted text-decoration-none" href="{% url 'profile_detail' user.username %}">Hi, {{ user|display_name }}</a>
                         <form method="post" action="{% url 'logout' %}" class="mb-0">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-outline-secondary btn-sm">Log out</button>

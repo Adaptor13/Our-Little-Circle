@@ -16,6 +16,13 @@ urlpatterns = [
         views.outing_image_delete,
         name="outing_image_delete",
     ),
+    path(
+        "<int:outing_id>/images/update/",
+        views.outing_gallery_update,
+        name="outing_gallery_update",
+    ),
+    path("<int:outing_id>/status/", views.outing_set_status, name="outing_set_status"),
+    path("<int:outing_id>/archive/", views.outing_archive, name="outing_archive"),
     # Activities and voting
     path(
         "outings/<int:outing_id>/activities/add/",
@@ -31,6 +38,21 @@ urlpatterns = [
         "activities/<int:activity_id>/vote/",
         views.vote_activity,
         name="vote_activity",
+    ),
+    path(
+        "outings/<int:outing_id>/rank/",
+        views.rank_activities,
+        name="rank_activities",
+    ),
+    path(
+        "activities/<int:activity_id>/comments/add/",
+        views.comment_create,
+        name="comment_create",
+    ),
+    path(
+        "comments/<int:comment_id>/delete/",
+        views.comment_delete,
+        name="comment_delete",
     ),
     # Membership
     path("outings/<int:outing_id>/join/", views.join_outing, name="join_outing"),
@@ -53,5 +75,28 @@ urlpatterns = [
         "outings/<int:outing_id>/members/<int:user_id>/remove/",
         views.remove_member,
         name="remove_member",
+    ),
+    # Profiles and friends
+    path("members/<str:username>/", views.profile_detail, name="profile_detail"),
+    path("profile/edit/", views.profile_edit, name="profile_edit"),
+    path("friends/", views.friend_list, name="friend_list"),
+    path("friends/add/", views.friend_request_send, name="friend_request_send"),
+    path(
+        "friends/requests/<int:friendship_id>/respond/",
+        views.friend_request_respond,
+        name="friend_request_respond",
+    ),
+    path("friends/<int:user_id>/remove/", views.friend_remove, name="friend_remove"),
+    # Notifications
+    path("notifications/", views.notification_list, name="notification_list"),
+    path(
+        "notifications/<int:notification_id>/open/",
+        views.notification_open,
+        name="notification_open",
+    ),
+    path(
+        "notifications/read-all/",
+        views.notification_mark_all_read,
+        name="notification_mark_all_read",
     ),
 ]
