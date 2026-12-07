@@ -37,8 +37,9 @@ staticfiles/
 Thumbs.db
 desktop.ini
 
-# Local Claude Code settings (shared settings, if any, live in .claude/settings.json)
+# Local Claude Code settings and loop state (shared settings, if any, live in .claude/settings.json)
 .claude/settings.local.json
+.claude/*.local.md
 
 # Logs
 *.log

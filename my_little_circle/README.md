@@ -58,7 +58,7 @@ git clone <repo-url> myworld
 cd myworld\my_little_circle
 python -m venv .venv                         # any venv location works; .venv/ is git-ignored
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt    # Django + Pillow, nothing else
+python -m pip install -r requirements.txt    # Django, Pillow, WhiteNoise
 Copy-Item .env.example .env                  # then review .env (see below)
 python manage.py migrate
 python manage.py createsuperuser             # optional, for /admin/
@@ -97,7 +97,7 @@ While `DJANGO_DEBUG=True`, uploaded media is served from `/media/`. To fill in c
 ## Run the tests
 
 ```powershell
-python manage.py test                  # 302 tests, no internet access needed
+python manage.py test                  # 305 tests, no internet access needed
 python manage.py test outings -v 2     # list each test
 ```
 
@@ -113,6 +113,10 @@ git -C .. status
 ```
 
 Push branches normally (`git push -u origin main`). Don't use `git push --mirror`: the repository also holds empty checkpoint refs under `refs/agents/`, created by the agent host tool, and they shouldn't be published.
+
+## Deploy to PythonAnywhere
+
+WhiteNoise serves static files once `collectstatic` has run into `staticfiles/`. Uploaded media is served by a `/media/` static mapping in PythonAnywhere's Web tab. In production, set `DJANGO_DEBUG=False`, a strong `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS=<username>.pythonanywhere.com` and `DJANGO_CSRF_TRUSTED_ORIGINS=https://<username>.pythonanywhere.com` in `.env`. The full console and Web-tab walkthrough is in [`docs/2026-12-07-pythonanywhere-deployment-prep.md`](docs/2026-12-07-pythonanywhere-deployment-prep.md).
 
 ## Folder structure
 
@@ -176,4 +180,4 @@ These are ideas, not current features. The items shipped on 2026-12-05 are liste
 - Per-user time zones, and a built-in scheduler for `send_outing_reminders`.
 - Notification pagination and pruning, plus blocking for friend requests.
 - Full-text search once the app moves to PostgreSQL.
-- Production setup: PostgreSQL, object storage for media, a static-files pipeline, a real SMTP backend, and self-hosted front-end assets and map tiles in place of CDNs.
+- Production setup: PostgreSQL, object storage for media, hashed (manifest) static files, a configured SMTP mailer, and self-hosted front-end assets and map tiles in place of CDNs.

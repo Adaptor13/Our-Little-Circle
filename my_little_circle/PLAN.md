@@ -27,7 +27,7 @@ Our Little Circle is a Django 6.1 app for planning outings with friends. Groups 
 - An optional start time and reminder, sent by `send_outing_reminders`, and an RFC 5545 **.ics** export with an alarm.
 
 **Quality**
-- 302 tests that need no internet (network calls are patched, and the real fetchers are tested against a local HTTP server).
+- 305 tests that need no internet (network calls are patched, and the real fetchers are tested against a local HTTP server).
 - An env-based config with a strict secret-key policy, dated decision logs, and a single CLAUDE.md for contributors.
 
 ## What We Improved
@@ -66,10 +66,13 @@ The UI polish ran as a Ralph Loop with four review-and-improve rounds. Each roun
    - Anchors that land below the sticky header.
    - Zero horizontal overflow at 390 px on every page, plus accurate empty states and copy throughout.
 
+**Deployment readiness (2026-12-07).** The app is ready for PythonAnywhere. WhiteNoise serves compressed static files from `STATIC_ROOT` (`staticfiles/`). The email backend and HSTS are env-driven, so `check --deploy` passes with no errors. Scratch files from the UI loop are gone. See `docs/2026-12-07-pythonanywhere-deployment-prep.md` for the step-by-step.
+
 ## Future Roadmap
 
 **Near term**
-- Production static pipeline: `collectstatic` with `ManifestStaticFilesStorage` for cache-busting, and self-hosted Bootstrap, FilePond and Leaflet.
+- Static cache-busting: switch WhiteNoise to `CompressedManifestStaticFilesStorage` (tests would need `collectstatic` or a storage override first), and self-host Bootstrap, FilePond and Leaflet.
+- On a paid PythonAnywhere plan: run `send_outing_reminders` every 10 minutes, and set up a real SMTP mailer for notification emails.
 - Dark mode, built on the existing tokens (pine surfaces, marigold kept as the accent).
 - Self-hosting the Bricolage font files, so no font requests go to a third party.
 - Folding the mobile Search button into the search field.

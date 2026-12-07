@@ -6,7 +6,7 @@ A Django 6.1 social-planning app. Members plan outings with privacy and membersh
 
 ```powershell
 ..\Scripts\python.exe manage.py runserver        # dev server at http://127.0.0.1:8000/
-..\Scripts\python.exe manage.py test             # full suite (302 tests, no internet needed)
+..\Scripts\python.exe manage.py test             # full suite (305 tests, no internet needed)
 ..\Scripts\python.exe manage.py check
 ..\Scripts\python.exe manage.py makemigrations --check --dry-run
 ..\Scripts\python.exe manage.py sync_outing_locations [--resolve-short-links] [--geocode]
@@ -16,7 +16,7 @@ A Django 6.1 social-planning app. Members plan outings with privacy and membersh
 ```
 
 - The venv is the **parent** directory (`myworld/`): `..\Scripts\python.exe`, or activate it with `..\Scripts\Activate.ps1`.
-- Dependencies are pinned in `requirements.txt` (Django 6.1.2, Pillow 13.0.0). There are deliberately no other runtime dependencies. Network code uses `urllib`.
+- Dependencies are pinned in `requirements.txt` (Django 6.1.2, Pillow 13.0.0, WhiteNoise 6.12.0). Keep it that small. Network code uses `urllib`.
 
 ## Config, secrets and git
 
@@ -25,7 +25,8 @@ A Django 6.1 social-planning app. Members plan outings with privacy and membersh
   - Django core: `DJANGO_DEBUG` (default **False**), `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, and `DJANGO_TIME_ZONE` (interprets start times and reminders).
   - Maps: `GOOGLE_MAPS_EMBED_API_KEY`, `SHORT_LINK_RESOLUTION_ENABLED`, and `SHORT_LINK_TIMEOUT_SECONDS`.
   - Geocoding: `GEOCODING_ENABLED` (default **False**), `GEOCODING_URL`, `GEOCODING_TIMEOUT_SECONDS`, and `GEOCODING_USER_AGENT`.
-  - Email: `NOTIFICATION_EMAILS_ENABLED` (default **False**), `DEFAULT_FROM_EMAIL`, and `SITE_URL`.
+  - Email: `NOTIFICATION_EMAILS_ENABLED` (default **False**), `DEFAULT_FROM_EMAIL`, `SITE_URL`, and `DJANGO_EMAIL_BACKEND` (console when empty) with `DJANGO_EMAIL_HOST/PORT/HOST_USER/HOST_PASSWORD/USE_TLS` for SMTP.
+  - Deploy: WhiteNoise sits right after `SecurityMiddleware`. `STATIC_ROOT` is `staticfiles/` (`CompressedStaticFilesStorage`, git-ignored). `DJANGO_SECURE_HSTS_SECONDS` defaults to 0. PythonAnywhere steps are in `docs/2026-12-07-pythonanywhere-deployment-prep.md`.
   - `.env.example` documents them all.
 - `get_secret_key()` returns a dev-only key when DEBUG is on and no key is set. When DEBUG is off it **refuses** a missing key, a key shorter than 50 characters, or a `django-insecure-…` key.
 - Never hardcode secrets, never commit `.env`, and never print the key. Add new settings to `.env.example` with an empty or safe placeholder.
@@ -186,7 +187,7 @@ Rules:
 
 ## Next Steps
 
-- **Production static files:** add `STATIC_ROOT`, `collectstatic`, and `ManifestStaticFilesStorage` so `app.css`/`app.js` are cache-busted. Consider self-hosting the Bootstrap, FilePond, and Leaflet CDN files.
+- **Deploy follow-ups:** switch to `CompressedManifestStaticFilesStorage` for cache-busting, which needs a test-time storage override. Self-host the Bootstrap, FilePond and Leaflet CDN files, and set up an SMTP mailer.
 - **Dark mode:** the tokens are ready. Add a `[data-bs-theme=dark]` block: pine surfaces, lichen text, marigold unchanged.
 - **Self-host the font:** vendor the Bricolage `wdth` woff2 files into `static/` so pages render offline and send no third-party font requests.
 - **Inline voting:** use `fetch` with a server-rendered partial swap for votes and comments, keeping the POST fallback.

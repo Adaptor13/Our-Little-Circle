@@ -146,6 +146,27 @@ class SettingsProcessTests(SimpleTestCase):
         )
 
 
+class DeploymentSettingsTests(SimpleTestCase):
+    """Static/media settings that the PythonAnywhere deployment relies on."""
+
+    def test_whitenoise_sits_right_after_security_middleware(self):
+        middleware = settings.MIDDLEWARE
+        security = middleware.index("django.middleware.security.SecurityMiddleware")
+        whitenoise = middleware.index("whitenoise.middleware.WhiteNoiseMiddleware")
+        self.assertEqual(whitenoise, security + 1)
+        self.assertLess(whitenoise, middleware.index("django.contrib.sessions.middleware.SessionMiddleware"))
+
+    def test_static_and_media_paths(self):
+        self.assertEqual(Path(settings.STATIC_ROOT), PROJECT_DIR / "staticfiles")
+        self.assertEqual(settings.MEDIA_URL, "/media/")
+        self.assertEqual(Path(settings.MEDIA_ROOT), PROJECT_DIR / "media")
+        self.assertIn("whitenoise", settings.STORAGES["staticfiles"]["BACKEND"])
+
+    def test_whitenoise_is_a_pinned_requirement(self):
+        requirements = (PROJECT_DIR / "requirements.txt").read_text(encoding="utf-8").splitlines()
+        self.assertTrue(any(line.startswith("whitenoise==") for line in requirements))
+
+
 class RepositoryHygieneTests(SimpleTestCase):
     def test_settings_has_no_hardcoded_secret(self):
         source = (PROJECT_DIR / "my_little_circle" / "settings.py").read_text(encoding="utf-8")
@@ -156,13 +177,14 @@ class RepositoryHygieneTests(SimpleTestCase):
         example = parse_env_text((PROJECT_DIR / ".env.example").read_text(encoding="utf-8"))
         self.assertEqual(example["DJANGO_SECRET_KEY"], "")
         self.assertEqual(example["GOOGLE_MAPS_EMBED_API_KEY"], "")
+        self.assertEqual(example["DJANGO_EMAIL_HOST_PASSWORD"], "")
         for key in ["DJANGO_DEBUG", "DJANGO_ALLOWED_HOSTS", "SHORT_LINK_TIMEOUT_SECONDS"]:
             self.assertIn(key, example)
 
     def test_gitignore_covers_secrets_and_runtime_artifacts(self):
         ignore = (PROJECT_DIR / ".gitignore").read_text(encoding="utf-8").splitlines()
         for pattern in [".env", "!.env.example", "venv/", ".venv/", "db.sqlite3",
-                        "media/", "__pycache__/", ".vscode/", ".idea/"]:
+                        "media/", "staticfiles/", "__pycache__/", ".vscode/", ".idea/"]:
             self.assertIn(pattern, ignore)
 
     def test_root_gitignore_excludes_the_virtualenv(self):
