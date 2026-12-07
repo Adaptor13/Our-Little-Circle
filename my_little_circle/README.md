@@ -36,7 +36,7 @@ Our Little Circle is a Django web app for planning outings with friends. Members
 - The proposed date is required and can't be in the past. Editing an outing whose date has already passed still works as long as the date isn't changed.
 - The end date must be on or after the proposed date.
 - Images must be JPG, PNG, GIF, or WebP files of 5 MB or less, and Pillow must be able to open them. A gallery holds up to 5 photos, counting photos already on the outing.
-- FilePond checks file type and size in the browser. The server checks everything again in `forms.py`.
+- FilePond checks file type and size in the browser. The server checks everythimyng again in `forms.py`.
 
 ## Tech stack
 
