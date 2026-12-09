@@ -13,7 +13,6 @@ from datetime import date, timedelta
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 
@@ -61,7 +60,7 @@ class Command(BaseCommand):
                     Notification.REMINDER,
                     f"Reminder: {outing.title} is on {when}.",
                     outing=outing,
-                    url=reverse("outing_detail", args=[outing.pk]),
+                    url=outing.get_absolute_url(),
                 )
                 outing.reminder_sent_at = now
                 outing.save(update_fields=["reminder_sent_at"])

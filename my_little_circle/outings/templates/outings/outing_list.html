@@ -91,7 +91,7 @@
 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 g-lg-4">
     {% for outing in outings %}
     <div class="col">
-        <article class="outing-card" aria-labelledby="outing-title-{{ outing.id }}">
+        <article class="outing-card" aria-labelledby="outing-title-{{ outing.public_id }}">
             {% with cover_image=outing.images.all|first %}
                 {% if cover_image %}
                     <div class="outing-card-cover" style="background-image: url('{{ cover_image.thumbnail_url }}');">
@@ -120,8 +120,8 @@
                         {{ outing.proposed_date|date:"D, M j" }}{% if outing.end_date and outing.end_date != outing.proposed_date %} – {{ outing.end_date|date:"D, M j" }}{% endif %}{% if outing.start_time %}, {{ outing.start_time|time:"g:i A" }}{% endif %}
                     </span>
                 </div>
-                <h2 class="outing-card-title" id="outing-title-{{ outing.id }}">
-                    <a href="{% url 'outing_detail' outing.id %}" class="stretched-link">{{ outing.title }}</a>
+                <h2 class="outing-card-title" id="outing-title-{{ outing.public_id }}">
+                    <a href="{% url 'outing_detail' outing.public_id %}" class="stretched-link">{{ outing.title }}</a>
                 </h2>
 
                 {% with loc=outing.map_location %}
@@ -139,7 +139,7 @@
 
                 {% with all_activities=outing.activities.all %}
                     {% if all_activities %}
-                    <details class="ideas" {% if expanded_outing_id == outing.id|stringformat:'s' %}open{% endif %}>
+                    <details class="ideas" {% if expanded_outing_id == outing.public_id|stringformat:'s' %}open{% endif %}>
                         <summary>
                             <span class="d-inline-flex align-items-center gap-2">{% icon "lightbulb" 16 "text-muted" %} Activity ideas ({{ all_activities|length }})</span>
                             {% icon "chevron-down" 16 "chev" %}
@@ -187,8 +187,8 @@
             {% if user.is_authenticated and not outing.archived_at %}
                 {% if outing.owner_id == user.id %}
                     <div class="outing-card-footer">
-                        <a href="{% url 'activity_create' outing.id %}" class="btn btn-outline-primary btn-sm above-link">{% icon "plus" 15 %} Suggest an activity</a>
-                        <button type="button" class="btn btn-outline-secondary btn-sm above-link" data-bs-toggle="modal" data-bs-target="#inviteMemberModal{{ outing.id }}">
+                        <a href="{% url 'activity_create' outing.public_id %}" class="btn btn-outline-primary btn-sm above-link">{% icon "plus" 15 %} Suggest an activity</a>
+                        <button type="button" class="btn btn-outline-secondary btn-sm above-link" data-bs-toggle="modal" data-bs-target="#inviteMemberModal{{ outing.public_id }}">
                             {% icon "user-plus" 15 %} Invite
                         </button>
                         <div class="dropdown ms-auto above-link">
@@ -197,27 +197,27 @@
                                 {% if outing.pending_join_request_count %}<span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle"><span class="visually-hidden">Pending requests</span></span>{% endif %}
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="{% url 'outing_update' outing.id %}">{% icon "edit" 16 %} Edit</a></li>
+                                <li><a class="dropdown-item" href="{% url 'outing_update' outing.public_id %}">{% icon "edit" 16 %} Edit</a></li>
                                 {% if outing.visibility == "public" %}
                                     <li>
-                                        <a class="dropdown-item" href="{% url 'join_request_list' outing.id %}">
+                                        <a class="dropdown-item" href="{% url 'join_request_list' outing.public_id %}">
                                             {% icon "inbox" 16 %} Review join requests
                                             {% if outing.pending_join_request_count %}<span class="count-badge ms-auto">{{ outing.pending_join_request_count }}</span>{% endif %}
                                         </a>
                                     </li>
                                 {% endif %}
                                 <li><hr class="dropdown-divider"></li>
-                                <li><button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#deleteOutingModal{{ outing.id }}">{% icon "trash" 16 %} Delete outing</button></li>
+                                <li><button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#deleteOutingModal{{ outing.public_id }}">{% icon "trash" 16 %} Delete outing</button></li>
                             </ul>
                         </div>
                     </div>
                 {% elif outing.user_is_invited or outing.user_is_approved %}
                     <div class="outing-card-footer">
-                        <a href="{% url 'activity_create' outing.id %}" class="btn btn-outline-primary btn-sm above-link">{% icon "plus" 15 %} Suggest an activity</a>
+                        <a href="{% url 'activity_create' outing.public_id %}" class="btn btn-outline-primary btn-sm above-link">{% icon "plus" 15 %} Suggest an activity</a>
                     </div>
                 {% elif outing.visibility == "public" and not outing.join_requests.all %}
                     <div class="outing-card-footer">
-                        <form method="post" action="{% url 'join_outing' outing.id %}" class="above-link">
+                        <form method="post" action="{% url 'join_outing' outing.public_id %}" class="above-link">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ request.get_full_path }}">
                             <button type="submit" class="btn btn-primary btn-sm" data-busy-text="Sending…">{% icon "user-plus" 15 %} Request to join</button>
@@ -232,11 +232,11 @@
         </article>
 
         {% if user.is_authenticated and outing.owner_id == user.id %}
-            <div class="modal fade" id="deleteOutingModal{{ outing.id }}" tabindex="-1" aria-labelledby="deleteOutingModalLabel{{ outing.id }}" aria-hidden="true">
+            <div class="modal fade" id="deleteOutingModal{{ outing.public_id }}" tabindex="-1" aria-labelledby="deleteOutingModalLabel{{ outing.public_id }}" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h2 class="modal-title fs-5" id="deleteOutingModalLabel{{ outing.id }}">Delete this outing?</h2>
+                            <h2 class="modal-title fs-5" id="deleteOutingModalLabel{{ outing.public_id }}">Delete this outing?</h2>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
@@ -244,7 +244,7 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <form method="post" action="{% url 'outing_delete' outing.id %}" class="m-0">
+                            <form method="post" action="{% url 'outing_delete' outing.public_id %}" class="m-0">
                                 {% csrf_token %}
                                 <button type="submit" class="btn btn-danger" data-busy-text="Deleting…">Delete outing</button>
                             </form>
@@ -253,20 +253,20 @@
                 </div>
             </div>
 
-            <div class="modal fade" id="inviteMemberModal{{ outing.id }}" tabindex="-1" aria-labelledby="inviteMemberModalLabel{{ outing.id }}" aria-hidden="true">
+            <div class="modal fade" id="inviteMemberModal{{ outing.public_id }}" tabindex="-1" aria-labelledby="inviteMemberModalLabel{{ outing.public_id }}" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
-                        <form method="post" action="{% url 'invite_member' outing.id %}">
+                        <form method="post" action="{% url 'invite_member' outing.public_id %}">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ request.get_full_path }}">
                             <div class="modal-header">
-                                <h2 class="modal-title fs-5" id="inviteMemberModalLabel{{ outing.id }}">Invite someone to {{ outing.title }}</h2>
+                                <h2 class="modal-title fs-5" id="inviteMemberModalLabel{{ outing.public_id }}">Invite someone to {{ outing.title }}</h2>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
-                                <label for="inviteUsername{{ outing.id }}" class="form-label">Username</label>
-                                <input type="text" name="username" id="inviteUsername{{ outing.id }}" class="form-control" placeholder="e.g. ben" autocomplete="off" required>
-                                <div class="form-text">They need an account. To pick from your friends instead, <a href="{% url 'invite_member' outing.id %}">open the full invite page</a>.</div>
+                                <label for="inviteUsername{{ outing.public_id }}" class="form-label">Username</label>
+                                <input type="text" name="username" id="inviteUsername{{ outing.public_id }}" class="form-control" placeholder="e.g. ben" autocomplete="off" required>
+                                <div class="form-text">They need an account. To pick from your friends instead, <a href="{% url 'invite_member' outing.public_id %}">open the full invite page</a>.</div>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>

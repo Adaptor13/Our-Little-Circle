@@ -96,7 +96,7 @@ def delete_files_on_commit(files):
 
 
 def outing_url(outing, anchor=""):
-    url = reverse("outing_detail", args=[outing.pk])
+    url = outing.get_absolute_url()
     return f"{url}#{anchor}" if anchor else url
 
 
@@ -107,7 +107,7 @@ def archived_redirect(request, outing):
             request,
             "This outing is archived, so it's read-only. The organizer can unarchive it.",
         )
-        return redirect("outing_detail", outing_id=outing.id)
+        return redirect("outing_detail", public_id=outing.public_id)
     return None
 
 
@@ -248,7 +248,7 @@ def outing_list(request):
     )
 
 
-def outing_detail(request, outing_id):
+def outing_detail(request, public_id):
     activities = annotated_activities(request.user).prefetch_related(
         Prefetch(
             "comments",
@@ -260,7 +260,7 @@ def outing_detail(request, outing_id):
             "images",
             Prefetch("activities", queryset=activities),
         ),
-        pk=outing_id,
+        public_id=public_id,
     )
 
     # Private outings 404 (not 403) so their existence isn't revealed.
@@ -301,15 +301,17 @@ def outing_detail(request, outing_id):
     )
 
 
-def outing_ics(request, outing_id):
+def outing_ics(request, public_id):
     """Download the outing as an all-day iCalendar event (.ics)."""
-    outing = get_object_or_404(Outing.objects.select_related("owner"), pk=outing_id)
+    outing = get_object_or_404(
+        Outing.objects.select_related("owner"), public_id=public_id
+    )
     if not outing.can_view(request.user) or not outing.proposed_date:
         raise Http404
 
     body = build_outing_ics(
         outing,
-        url=request.build_absolute_uri(reverse("outing_detail", args=[outing.id])),
+        url=request.build_absolute_uri(outing.get_absolute_url()),
         host=request.get_host(),
     )
     response = HttpResponse(body, content_type="text/calendar; charset=utf-8")
@@ -336,7 +338,7 @@ def outing_map(request):
             when = f"{start} – {date_format(outing.end_date, 'M j, Y')}"
         points.append(
             {
-                "id": outing.id,
+                "id": str(outing.public_id),
                 "title": outing.title,
                 "when": when,
                 "place": loc.label if loc else "",
@@ -346,7 +348,7 @@ def outing_map(request):
                 "lng": lng,
                 "visibility": outing.visibility,
                 "approximate": outing.coordinates_source == Outing.COORDS_GEOCODED,
-                "url": reverse("outing_detail", args=[outing.id]),
+                "url": outing.get_absolute_url(),
                 "directions_url": (
                     loc.directions_url
                     if loc and loc.directions_url
@@ -379,7 +381,7 @@ def outing_create(request):
                 save_gallery_images(outing, form.cleaned_data["outing_images"])
             messages.success(request, f"“{outing.title}” has been created.")
             warn_if_location_unresolved(request, form)
-            return redirect("outing_detail", outing_id=outing.id)
+            return redirect("outing_detail", public_id=outing.public_id)
     else:
         form = OutingForm()
 
@@ -387,8 +389,8 @@ def outing_create(request):
 
 
 @login_required
-def outing_update(request, outing_id):
-    outing = get_object_or_404(Outing, pk=outing_id, owner=request.user)
+def outing_update(request, public_id):
+    outing = get_object_or_404(Outing, public_id=public_id, owner=request.user)
     old_banner = outing.banner_image.name if outing.banner_image else None
     old_storage = outing.banner_image.storage if outing.banner_image else None
     # Read before binding: form validation writes into the instance.
@@ -419,7 +421,7 @@ def outing_update(request, outing_id):
                     f"{'s were' if cleared != 1 else ' was'} cleared.",
                 )
             warn_if_location_unresolved(request, form)
-            return redirect("outing_detail", outing_id=outing.id)
+            return redirect("outing_detail", public_id=outing.public_id)
     else:
         form = OutingForm(instance=outing)
 
@@ -430,8 +432,8 @@ def outing_update(request, outing_id):
 
 @login_required
 @require_POST
-def outing_delete(request, outing_id):
-    outing = get_object_or_404(Outing, pk=outing_id, owner=request.user)
+def outing_delete(request, public_id):
+    outing = get_object_or_404(Outing, public_id=public_id, owner=request.user)
     title = outing.title
 
     with transaction.atomic():
@@ -445,11 +447,11 @@ def outing_delete(request, outing_id):
 
 @login_required
 @require_POST
-def outing_image_delete(request, outing_id, image_id):
+def outing_image_delete(request, public_id, image_id):
     photo = get_object_or_404(
         OutingImage,
         pk=image_id,
-        outing_id=outing_id,
+        outing__public_id=public_id,
         outing__owner=request.user,
     )
     with transaction.atomic():
@@ -459,7 +461,7 @@ def outing_image_delete(request, outing_id, image_id):
 
     messages.success(request, "Photo removed.")
     return redirect(
-        safe_next(request, reverse("outing_update", args=[outing_id]))
+        safe_next(request, reverse("outing_update", args=[public_id]))
     )
 
 
@@ -467,9 +469,9 @@ def outing_image_delete(request, outing_id, image_id):
 
 
 @login_required
-def activity_create(request, outing_id):
+def activity_create(request, public_id):
     outing = get_object_or_404(
-        Outing.objects.participating(request.user), pk=outing_id
+        Outing.objects.plannable_by(request.user), public_id=public_id
     )
     if response := archived_redirect(request, outing):
         return response
@@ -492,7 +494,7 @@ def activity_create(request, outing_id):
                     url=outing_url(outing, "activities"),
                 )
             messages.success(request, f"Suggested “{activity.name}”.")
-            return redirect("outing_detail", outing_id=outing.id)
+            return redirect("outing_detail", public_id=outing.public_id)
     else:
         form = ActivityForm(outing=outing)
 
@@ -512,18 +514,18 @@ def activity_delete(request, activity_id):
         ),
         pk=activity_id,
     )
-    outing_id = activity.outing_id
+    outing = activity.outing
     activity.delete()
     messages.success(request, "Activity removed.")
-    return redirect("outing_detail", outing_id=outing_id)
+    return redirect("outing_detail", public_id=outing.public_id)
 
 
 @login_required
 @require_POST
 def vote_activity(request, activity_id):
     activity = get_object_or_404(
-        Activity.objects.filter(
-            outing__in=Outing.objects.participating(request.user)
+        Activity.objects.select_related("outing").filter(
+            outing__in=Outing.objects.plannable_by(request.user)
         ),
         pk=activity_id,
     )
@@ -548,7 +550,7 @@ def vote_activity(request, activity_id):
                 ).delete()
             ActivityVote.objects.create(activity=activity, user=request.user)
 
-    query_params = {"expanded": activity.outing_id}
+    query_params = {"expanded": str(outing.public_id)}
     visibility = request.POST.get("visibility")
     if visibility in LIST_FILTERS - {"all"}:
         query_params["visibility"] = visibility
@@ -561,8 +563,8 @@ def vote_activity(request, activity_id):
 
 @login_required
 @require_POST
-def join_outing(request, outing_id):
-    outing = get_object_or_404(Outing, pk=outing_id, visibility=Outing.PUBLIC)
+def join_outing(request, public_id):
+    outing = get_object_or_404(Outing, public_id=public_id, visibility=Outing.PUBLIC)
     fallback = reverse("outing_list")
 
     if outing.is_archived:
@@ -582,7 +584,7 @@ def join_outing(request, outing_id):
                 f"{display_name(request.user)} asked to join {outing.title}.",
                 actor=request.user,
                 outing=outing,
-                url=reverse("join_request_list", args=[outing.id]),
+                url=reverse("join_request_list", args=[outing.public_id]),
             )
             messages.success(request, "Join request sent to the organizer.")
         elif join_request.status == JoinRequest.APPROVED:
@@ -596,8 +598,8 @@ def join_outing(request, outing_id):
 
 
 @login_required
-def join_request_list(request, outing_id):
-    outing = get_object_or_404(Outing, pk=outing_id, owner=request.user)
+def join_request_list(request, public_id):
+    outing = get_object_or_404(Outing, public_id=public_id, owner=request.user)
     join_requests = outing.join_requests.select_related("user").filter(
         status=JoinRequest.PENDING
     )
@@ -610,8 +612,8 @@ def join_request_list(request, outing_id):
 
 @login_required
 @require_POST
-def review_join_request(request, outing_id, join_request_id):
-    outing = get_object_or_404(Outing, pk=outing_id, owner=request.user)
+def review_join_request(request, public_id, join_request_id):
+    outing = get_object_or_404(Outing, public_id=public_id, owner=request.user)
     join_request = get_object_or_404(
         JoinRequest.objects.select_related("user"),
         pk=join_request_id,
@@ -650,12 +652,12 @@ def review_join_request(request, outing_id, join_request_id):
     else:
         messages.error(request, "That button didn't send a valid choice. Reload the page and try again.")
 
-    return redirect("join_request_list", outing_id=outing.id)
+    return redirect("join_request_list", public_id=outing.public_id)
 
 
 @login_required
-def invite_member(request, outing_id):
-    outing = get_object_or_404(Outing, pk=outing_id, owner=request.user)
+def invite_member(request, public_id):
+    outing = get_object_or_404(Outing, public_id=public_id, owner=request.user)
 
     if request.method == "POST":
         form = InviteMemberForm(request.POST, outing=outing, inviter=request.user)
@@ -678,7 +680,7 @@ def invite_member(request, outing_id):
             names = ", ".join(user.username for user in invitees)
             messages.success(request, f"Invited {names}.")
             return redirect(
-                safe_next(request, reverse("outing_detail", args=[outing.id]))
+                safe_next(request, outing.get_absolute_url())
             )
     else:
         form = InviteMemberForm(outing=outing, inviter=request.user)
@@ -693,13 +695,13 @@ def invite_member(request, outing_id):
 
 @login_required
 @require_POST
-def remove_member(request, outing_id, user_id):
-    outing = get_object_or_404(Outing, pk=outing_id, owner=request.user)
+def remove_member(request, public_id, user_id):
+    outing = get_object_or_404(Outing, public_id=public_id, owner=request.user)
     member = get_object_or_404(get_user_model(), pk=user_id)
 
     if member.pk == outing.owner_id:
         messages.error(request, "You can't remove yourself from your own outing.")
-        return redirect("outing_detail", outing_id=outing.id)
+        return redirect("outing_detail", public_id=outing.public_id)
 
     with transaction.atomic():
         outing.invited_members.remove(member)
@@ -709,7 +711,7 @@ def remove_member(request, outing_id, user_id):
         ActivityVote.objects.filter(user=member, activity__outing=outing).delete()
 
     messages.success(request, f"{member.username} was removed from the outing.")
-    return redirect("outing_detail", outing_id=outing.id)
+    return redirect("outing_detail", public_id=outing.public_id)
 
 
 # --- status, archive and gallery (organizer) ----------------------------------
@@ -728,8 +730,8 @@ def notify_status_change(actor, outing):
 
 @login_required
 @require_POST
-def outing_set_status(request, outing_id):
-    outing = get_object_or_404(Outing, pk=outing_id, owner=request.user)
+def outing_set_status(request, public_id):
+    outing = get_object_or_404(Outing, public_id=public_id, owner=request.user)
     status = request.POST.get("status", "")
     error = outing.status_error(status)
     if error:
@@ -742,13 +744,13 @@ def outing_set_status(request, outing_id):
             outing.save(update_fields=["status"])
             notify_status_change(request.user, outing)
         messages.success(request, f"Marked as {outing.get_status_display().lower()}.")
-    return redirect("outing_detail", outing_id=outing.id)
+    return redirect("outing_detail", public_id=outing.public_id)
 
 
 @login_required
 @require_POST
-def outing_archive(request, outing_id):
-    outing = get_object_or_404(Outing, pk=outing_id, owner=request.user)
+def outing_archive(request, public_id):
+    outing = get_object_or_404(Outing, public_id=public_id, owner=request.user)
     action = request.POST.get("action")
     if action == "archive":
         if outing.is_archived:
@@ -768,19 +770,19 @@ def outing_archive(request, outing_id):
         messages.success(request, f"“{outing.title}” is back in your current outings.")
     else:
         messages.error(request, "That button didn't send a valid choice. Reload the page and try again.")
-    return redirect("outing_detail", outing_id=outing.id)
+    return redirect("outing_detail", public_id=outing.public_id)
 
 
 @login_required
 @require_POST
-def outing_gallery_update(request, outing_id):
+def outing_gallery_update(request, public_id):
     """Save captions (alt text) and the order of gallery photos.
 
     Each photo posts ``alt_text-<id>`` and ``position-<id>`` (1-based). Photos
     are sorted by the submitted position, ties and blanks keep their current
     order, then renumbered from 0.
     """
-    outing = get_object_or_404(Outing, pk=outing_id, owner=request.user)
+    outing = get_object_or_404(Outing, public_id=public_id, owner=request.user)
     photos = list(outing.images.all())
     max_caption = OutingImage._meta.get_field("alt_text").max_length
 
@@ -800,7 +802,7 @@ def outing_gallery_update(request, outing_id):
     OutingImage.objects.bulk_update(photos, ["alt_text", "position"])
 
     messages.success(request, "Photo captions and order saved.")
-    return redirect(f"{reverse('outing_update', args=[outing.id])}#gallery")
+    return redirect(f"{reverse('outing_update', args=[outing.public_id])}#gallery")
 
 
 # --- ranked voting and comments ----------------------------------------------
@@ -808,9 +810,11 @@ def outing_gallery_update(request, outing_id):
 
 @login_required
 @require_POST
-def rank_activities(request, outing_id):
+def rank_activities(request, public_id):
     """Replace the user's ranked ballot for an outing (blank ballot = withdraw)."""
-    outing = get_object_or_404(Outing.objects.participating(request.user), pk=outing_id)
+    outing = get_object_or_404(
+        Outing.objects.plannable_by(request.user), public_id=public_id
+    )
     if response := archived_redirect(request, outing):
         return response
     if outing.voting_mode != Outing.VOTE_RANKED:
@@ -841,7 +845,7 @@ def rank_activities(request, outing_id):
 def comment_create(request, activity_id):
     activity = get_object_or_404(
         Activity.objects.select_related("outing").filter(
-            outing__in=Outing.objects.participating(request.user)
+            outing__in=Outing.objects.plannable_by(request.user)
         ),
         pk=activity_id,
     )

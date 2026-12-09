@@ -126,7 +126,7 @@ def build_outing_ics(outing, *, url, host, now=None):
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         "BEGIN:VEVENT",
-        f"UID:outing-{outing.pk}@{uid_host}",
+        f"UID:outing-{outing.public_id}@{uid_host}",
         f"DTSTAMP:{now.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
         *_when_lines(outing),
         f"SUMMARY:{escape_text(outing.title)}",

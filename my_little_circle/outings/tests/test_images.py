@@ -97,7 +97,7 @@ class UploadFlowTests(MediaTestCase):
         photo = outing.images.get()
         thumb = media_path(photo.thumbnail.name)
         with self.captureOnCommitCallbacks(execute=True):
-            self.client.post(reverse("outing_image_delete", args=[outing.pk, photo.pk]))
+            self.client.post(reverse("outing_image_delete", args=[outing.public_id, photo.pk]))
         self.assertFalse(os.path.exists(thumb))
         self.assertFalse(os.path.exists(media_path(f"outing_images/{outing.pk}")))
 
@@ -128,7 +128,7 @@ class GalleryCaptionOrderTests(MediaTestCase):
             OutingImage.objects.create(outing=self.outing, image=make_image(), position=i)
             for i in range(3)
         ]
-        self.url = reverse("outing_gallery_update", args=[self.outing.pk])
+        self.url = reverse("outing_gallery_update", args=[self.outing.public_id])
 
     def test_owner_saves_captions_and_order(self):
         a, b, c = self.photos
@@ -137,14 +137,14 @@ class GalleryCaptionOrderTests(MediaTestCase):
             f"alt_text-{a.pk}": "  Sunset   over the bay ",
             f"position-{a.pk}": "3", f"position-{b.pk}": "1", f"position-{c.pk}": "2",
         })
-        self.assertRedirects(response, f"{reverse('outing_update', args=[self.outing.pk])}#gallery",
+        self.assertRedirects(response, f"{reverse('outing_update', args=[self.outing.public_id])}#gallery",
                              fetch_redirect_response=False)
         self.assertEqual(list(self.outing.images.all()), [b, c, a])
         self.assertEqual([p.position for p in self.outing.images.all()], [0, 1, 2])
         a.refresh_from_db()
         self.assertEqual(a.alt_text, "Sunset over the bay")
 
-        detail = self.client.get(reverse("outing_detail", args=[self.outing.pk]))
+        detail = self.client.get(reverse("outing_detail", args=[self.outing.public_id]))
         self.assertContains(detail, 'alt="Sunset over the bay"')
         self.assertContains(detail, 'data-testid="photo-caption"')
 
@@ -168,6 +168,6 @@ class GalleryCaptionOrderTests(MediaTestCase):
 
     def test_edit_page_shows_caption_inputs(self):
         self.login(self.owner)
-        response = self.client.get(reverse("outing_update", args=[self.outing.pk]))
+        response = self.client.get(reverse("outing_update", args=[self.outing.public_id]))
         self.assertContains(response, f'name="alt_text-{self.photos[0].pk}"')
         self.assertContains(response, 'id="galleryGrid"')

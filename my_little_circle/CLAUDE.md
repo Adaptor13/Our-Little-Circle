@@ -6,7 +6,7 @@ A Django 6.1 social-planning app. Members plan outings with privacy and membersh
 
 ```powershell
 ..\Scripts\python.exe manage.py runserver        # dev server at http://127.0.0.1:8000/
-..\Scripts\python.exe manage.py test             # full suite (305 tests, no internet needed)
+..\Scripts\python.exe manage.py test             # full suite (323 tests, no internet needed)
 ..\Scripts\python.exe manage.py check
 ..\Scripts\python.exe manage.py makemigrations --check --dry-run
 ..\Scripts\python.exe manage.py sync_outing_locations [--resolve-short-links] [--geocode]
@@ -50,6 +50,14 @@ A Django 6.1 social-planning app. Members plan outings with privacy and membersh
 - `outings/static/outings/` holds `css/app.css` (the design system), `js/app.js` (progressive enhancements), and `img/contours*.svg` (generated topographic artwork).
 - `docs/YYYY-MM-DD-*.md` are dated decision logs. Add a new one for significant changes.
 
+## Outing URLs use `public_id` (UUID), never the pk
+
+- `Outing.public_id` is a random `UUIDField(default=uuid.uuid4, editable=False, unique=True)`. Every outing route is `<uuid:public_id>` (`/<uuid>/`, `/outings/<uuid>/invite/`, …). Views look outings up with `public_id=public_id`. Build links with `outing.get_absolute_url()`, `{% url 'outing_detail' outing.public_id %}`, or `reverse(..., args=[outing.public_id])`. **Never put `outing.id`/`outing.pk` in a URL, query string (`?expanded=`), DOM id, map JSON, or `.ics` UID.**
+- The integer `id` stays the primary key, so FKs, admin, and `media/outing_images/<id>/` folders are unchanged.
+- Legacy integer URLs (`/12/`) 404 on purpose. A redirect would let anyone enumerate outings again.
+- Inner ids in outing URLs (`image_id`, `join_request_id`, `user_id`) and the activity, comment, notification and friend routes stay integers. Each is already scoped by an owner, participant or recipient filter.
+- Migrations 0016–0018 add, backfill and then enforce `public_id` (Django's three-step recipe for adding a unique field to existing rows). 0019 rewrites stored `Notification.url` links from integer to UUID, and reverses cleanly. See `docs/2026-12-09-uuid-outing-urls-and-access-control.md`.
+
 ## Permission model (keep it centralised)
 
 Always use these helpers. Don't hand-write `Q(owner=…) | Q(invited_members=…)` in views.
@@ -58,12 +66,13 @@ Always use these helpers. Don't hand-write `Q(owner=…) | Q(invited_members=…
 |---|---|
 | `Outing.objects.visible_to(user)` | public ∪ owned ∪ invited (anonymous users see only public) |
 | `Outing.objects.participating(user)` | owned ∪ invited ∪ approved join request |
-| `outing.can_view(user)` / `outing.is_participant(user)` / `outing.is_owner(user)` | per-instance versions |
+| `Outing.objects.plannable_by(user)` | participating ∩ visible_to: who may suggest, vote, rank, comment |
+| `outing.can_view(user)` / `outing.can_plan(user)` / `outing.is_participant(user)` / `outing.is_owner(user)` | per-instance versions |
 | `outing.participants()` | owner first, then members, deduplicated |
 | `friends_of(user)` / `are_friends(a, b)` | accepted friendships, either direction |
 
 Rules:
-- A private outing the user can't view returns **404**, never 403. Owner-only views use `get_object_or_404(Outing, pk=…, owner=request.user)`. Participant-only views filter through `participating()`.
+- A private outing the user can't view returns **404**, never 403. Owner-only views use `get_object_or_404(Outing, public_id=…, owner=request.user)`. Planning views (activity create, vote, rank, comment) filter through `plannable_by()`, so an approved member of an outing that later turned private is locked out too. `join_outing` accepts only `visibility=PUBLIC`. `test_public_ids.py` holds the direct-URL matrix: add every new outing endpoint to `OUTING_ROUTES`.
 - Every mutation view uses `@login_required` and `@require_POST`, except form views that need GET.
 - Redirects after POST may honour `next`, but only through `safe_next()`. `notification_open` accepts only a stored site-relative URL.
 - **Archived outings are read-only.** Use `archived_redirect(request, outing)` at the top of planning views: activity create, vote, rank, and comment.
@@ -93,8 +102,8 @@ Rules:
 
 - `start_time` is optional. `starts_at` gives an aware datetime in `TIME_ZONE`, using midnight when there's no start time. `reminder_minutes` is chosen from `Outing.REMINDER_CHOICES`.
 - `send_outing_reminders` notifies participants once (`reminder_sent_at`) when `reminder_due()` is true. `OutingForm.save()` resets `reminder_sent_at` when the date, time, or reminder changes.
-- `/<id>/calendar.ics` follows the detail page's `can_view` and 404 rules, also returns 404 when there's no date, and sends `Cache-Control: private, no-store`.
-- `build_outing_ics()` writes RFC 5545 by hand: CRLF line endings, folding at 75 octets, and TEXT escaping.
+- `/<public_id>/calendar.ics` follows the detail page's `can_view` and 404 rules, also returns 404 when there's no date, and sends `Cache-Control: private, no-store`.
+- `build_outing_ics()` writes RFC 5545 by hand (`UID:outing-<public_id>@host`): CRLF line endings, folding at 75 octets, and TEXT escaping.
   - Without a time, the event is all-day (`DTSTART;VALUE=DATE` with an exclusive `DTEND`).
   - With a time, it uses **floating** local time with a 2-hour duration, or runs to midnight after the last day for multi-day outings.
   - It adds `STATUS` and a `VALARM` for the reminder.
@@ -140,6 +149,7 @@ Rules:
 - Files:
   - Existing: `test_models`, `test_forms`, `test_views_access`, `test_flows`, `test_location`, `test_short_links`, `test_calendar`, `test_outing_map`, and `test_settings_env`.
   - New: `test_search_filters`, `test_geocoding`, `test_profiles_friends`, `test_status_reminders`, `test_images`, and `test_engagement` (notifications, comments, and voting modes).
+  - `test_public_ids` (UUID routing and the unauthorized direct-URL matrix) and `test_migrations_public_id` (a `TransactionTestCase` that migrates 0015 → 0019 with `MigrationExecutor` and checks backfilled UUIDs are unique).
   - Don't add an `outings/tests.py`.
 
 ## UI layer (see `docs/2026-12-05-ui-polish-ralph-loop.md`, iteration 4 = frontend-design audit)
@@ -183,7 +193,7 @@ Rules:
 ## Conventions
 
 - Function-based views, Bootstrap 5 markup, and Django messages for feedback (`MESSAGE_TAGS` maps error to `danger`). Templates extend `outings/base.html` and use `{% load outings_extras %}` for `|display_name`.
-- After model changes, run `makemigrations`. Write migrations by hand when Django would prompt (see 0011), and use a data migration for backfills (see 0015, which creates profiles). Back up `db.sqlite3` before migrating.
+- After model changes, run `makemigrations`. Write migrations by hand when Django would prompt (see 0011), and use a data migration for backfills (see 0015, which creates profiles, and 0016–0019 for adding a unique field to existing rows). Back up `db.sqlite3` before migrating.
 
 ## Next Steps
 

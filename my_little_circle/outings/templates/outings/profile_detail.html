@@ -68,7 +68,7 @@
                     <li>
                         <span class="place-icon" aria-hidden="true">{% icon "calendar" 16 %}</span>
                         <div class="min-w-0 flex-grow-1">
-                            <a href="{% url 'outing_detail' outing.id %}" class="link-quiet fw-550 d-block text-truncate">{{ outing.title }}</a>
+                            <a href="{% url 'outing_detail' outing.public_id %}" class="link-quiet fw-550 d-block text-truncate">{{ outing.title }}</a>
                             <span class="small text-muted">{{ outing.proposed_date|date:"D, M j, Y"|default:"Date to be decided" }}</span>
                         </div>
                         <div class="row-actions">

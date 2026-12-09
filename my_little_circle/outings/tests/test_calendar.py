@@ -53,7 +53,7 @@ class BuildIcsTests(MediaTestCase):
     def build(self, outing, **kwargs):
         return build_outing_ics(
             outing,
-            url=f"http://testserver/{outing.pk}/",
+            url=f"http://testserver{outing.get_absolute_url()}",
             host="testserver:8000",
             now=datetime(2026, 12, 5, 9, 30, tzinfo=timezone.utc),
             **kwargs,
@@ -78,14 +78,14 @@ class BuildIcsTests(MediaTestCase):
 
         self.assertEqual(props["VERSION"], "2.0")
         self.assertEqual(props["PRODID"], "-//Our Little Circle//Outings//EN")
-        self.assertEqual(props["UID"], f"outing-{outing.pk}@testserver")
+        self.assertEqual(props["UID"], f"outing-{outing.public_id}@testserver")
         self.assertEqual(props["DTSTAMP"], "20261205T093000Z")
         self.assertEqual(props["DTSTART;VALUE=DATE"], "20270115")
         self.assertEqual(props["DTEND;VALUE=DATE"], "20270116")  # exclusive end
         self.assertEqual(props["SUMMARY"], "Picnic\\, with friends\\; bring snacks")
         self.assertEqual(props["LOCATION"], "Central Park Boathouse\\, New York")
         self.assertEqual(props["GEO"], "40.775000;-73.969300")
-        self.assertEqual(props["URL"], f"http://testserver/{outing.pk}/")
+        self.assertEqual(props["URL"], f"http://testserver{outing.get_absolute_url()}")
         self.assertEqual(props["CLASS"], "PRIVATE")
 
         description = props["DESCRIPTION"]
@@ -93,7 +93,7 @@ class BuildIcsTests(MediaTestCase):
         self.assertIn("Organized by owner", description)
         self.assertIn("Meeting place: Central Park Boathouse\\, New York", description)
         self.assertIn("Directions: https://www.google.com/maps/dir/?api=1", description)
-        self.assertIn(f"Outing page: http://testserver/{outing.pk}/", description)
+        self.assertIn(f"Outing page: http://testserver{outing.get_absolute_url()}", description)
 
     def test_multi_day_event_ends_after_last_day(self):
         outing = self.make_outing(
@@ -129,7 +129,7 @@ class BuildIcsTests(MediaTestCase):
 
 class IcsViewTests(MediaTestCase):
     def url(self, outing):
-        return reverse("outing_ics", args=[outing.id])
+        return reverse("outing_ics", args=[outing.public_id])
 
     def test_download_response(self):
         outing = self.make_outing(visibility=Outing.PUBLIC, title="Beach Day", location="Brighton Pier")
@@ -141,7 +141,7 @@ class IcsViewTests(MediaTestCase):
         props = properties(response.content.decode("utf-8"))
         self.assertEqual(props["SUMMARY"], "Beach Day")
         self.assertEqual(props["LOCATION"], "Brighton Pier")
-        self.assertEqual(props["URL"], f"http://testserver/{outing.id}/")
+        self.assertEqual(props["URL"], f"http://testserver{outing.get_absolute_url()}")
 
     def test_private_outing_permissions(self):
         outing = self.make_outing(title="Secret")
@@ -158,6 +158,6 @@ class IcsViewTests(MediaTestCase):
 
     def test_detail_page_links_to_ics(self):
         outing = self.make_outing(visibility=Outing.PUBLIC)
-        response = self.client.get(reverse("outing_detail", args=[outing.id]))
+        response = self.client.get(reverse("outing_detail", args=[outing.public_id]))
         self.assertContains(response, f'href="{self.url(outing)}"')
         self.assertContains(response, "Add to calendar (.ics)")

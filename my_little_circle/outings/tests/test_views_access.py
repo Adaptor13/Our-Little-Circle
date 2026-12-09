@@ -13,7 +13,7 @@ class DetailAccessTests(MediaTestCase):
         self.public = self.make_outing(title="Open hike", visibility=Outing.PUBLIC)
 
     def url(self, outing):
-        return reverse("outing_detail", args=[outing.id])
+        return reverse("outing_detail", args=[outing.public_id])
 
     def test_anonymous_public_ok_private_404(self):
         self.assertEqual(self.client.get(self.url(self.public)).status_code, 200)
@@ -73,10 +73,10 @@ class LoginRequiredTests(MediaTestCase):
         outing = self.make_outing(visibility=Outing.PUBLIC)
         urls = [
             reverse("outing_create"),
-            reverse("outing_update", args=[outing.id]),
-            reverse("activity_create", args=[outing.id]),
-            reverse("invite_member", args=[outing.id]),
-            reverse("join_request_list", args=[outing.id]),
+            reverse("outing_update", args=[outing.public_id]),
+            reverse("activity_create", args=[outing.public_id]),
+            reverse("invite_member", args=[outing.public_id]),
+            reverse("join_request_list", args=[outing.public_id]),
         ]
         for url in urls:
             response = self.client.get(url)
@@ -93,7 +93,7 @@ class OwnerOnlyTests(MediaTestCase):
     def test_non_owner_gets_404_on_owner_views(self):
         photo = OutingImage.objects.create(outing=self.outing, image="outing_images/x.png")
         request = JoinRequest.objects.create(outing=self.outing, user=self.stranger)
-        o = self.outing.id
+        o = self.outing.public_id
         cases = [
             ("get", reverse("outing_update", args=[o])),
             ("post", reverse("outing_delete", args=[o])),
@@ -107,14 +107,14 @@ class OwnerOnlyTests(MediaTestCase):
             response = getattr(self.client, method)(url, {"action": "approve"})
             self.assertEqual(response.status_code, 404, url)
 
-        self.assertTrue(Outing.objects.filter(pk=o).exists())
+        self.assertTrue(Outing.objects.filter(public_id=o).exists())
         self.assertTrue(OutingImage.objects.filter(pk=photo.pk).exists())
         request.refresh_from_db()
         self.assertEqual(request.status, JoinRequest.PENDING)
 
     def test_post_only_views_reject_get(self):
         activity = Activity.objects.create(outing=self.outing, name="Hike")
-        o = self.outing.id
+        o = self.outing.public_id
         urls = [
             reverse("outing_delete", args=[o]),
             reverse("vote_activity", args=[activity.id]),
@@ -134,7 +134,7 @@ class ParticipantOnlyTests(MediaTestCase):
     def test_stranger_cannot_suggest_or_vote(self):
         self.login(self.stranger)
         self.assertEqual(
-            self.client.get(reverse("activity_create", args=[self.outing.id])).status_code,
+            self.client.get(reverse("activity_create", args=[self.outing.public_id])).status_code,
             404,
         )
         self.assertEqual(
@@ -164,14 +164,14 @@ class ParticipantOnlyTests(MediaTestCase):
     def test_join_private_outing_404(self):
         private = self.make_outing(title="Private")
         self.login(self.stranger)
-        response = self.client.post(reverse("join_outing", args=[private.id]))
+        response = self.client.post(reverse("join_outing", args=[private.public_id]))
         self.assertEqual(response.status_code, 404)
         self.assertFalse(JoinRequest.objects.exists())
 
     def test_open_redirect_is_blocked(self):
         self.login(self.stranger)
         response = self.client.post(
-            reverse("join_outing", args=[self.outing.id]),
+            reverse("join_outing", args=[self.outing.public_id]),
             {"next": "https://evil.example.com/"},
         )
         self.assertEqual(response["Location"], reverse("outing_list"))

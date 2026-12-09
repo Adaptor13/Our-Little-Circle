@@ -7,7 +7,7 @@
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="mb-4">
-            <a href="{% url 'outing_detail' outing.id %}" class="btn btn-ghost btn-sm ps-1 mb-2">{% icon "arrow-left" 16 %} Back to {{ outing.title }}</a>
+            <a href="{% url 'outing_detail' outing.public_id %}" class="btn btn-ghost btn-sm ps-1 mb-2">{% icon "arrow-left" 16 %} Back to {{ outing.title }}</a>
             <h1 class="page-title">Join requests</h1>
             <p class="page-subtitle">People who asked to join <strong>{{ outing.title }}</strong>. Approved members can vote and comment, and everyone is notified of your decision.</p>
         </div>
@@ -22,11 +22,11 @@
                             <span class="small text-muted">@{{ join_request.user.username }}, asked {{ join_request.created_at|timesince }} ago</span>
                         </div>
                         <div class="row-actions">
-                            <form method="post" action="{% url 'review_join_request' outing.id join_request.id %}" class="m-0">
+                            <form method="post" action="{% url 'review_join_request' outing.public_id join_request.id %}" class="m-0">
                                 {% csrf_token %}
                                 <button type="submit" name="action" value="approve" class="btn btn-primary btn-sm">{% icon "check" 15 %} Approve</button>
                             </form>
-                            <form method="post" action="{% url 'review_join_request' outing.id join_request.id %}" class="m-0">
+                            <form method="post" action="{% url 'review_join_request' outing.public_id join_request.id %}" class="m-0">
                                 {% csrf_token %}
                                 <button type="submit" name="action" value="reject" class="btn btn-light btn-sm" data-confirm="Decline {{ join_request.user|display_name }}'s request? They won't be able to ask again.">Decline</button>
                             </form>

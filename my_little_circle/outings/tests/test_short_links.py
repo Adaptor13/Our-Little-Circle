@@ -281,7 +281,7 @@ class SaveTimeResolutionTests(MediaTestCase):
         )
         self.login(self.owner)
         self.client.post(
-            reverse("outing_update", args=[outing.id]), self.form_data(outing, title="Renamed")
+            reverse("outing_update", args=[outing.public_id]), self.form_data(outing, title="Renamed")
         )
         self.blocked_fetch.assert_not_called()
         outing.refresh_from_db()
@@ -292,7 +292,7 @@ class SaveTimeResolutionTests(MediaTestCase):
         self.blocked_fetch.side_effect = None
         self.blocked_fetch.return_value = RESOLVED
         self.login(self.owner)
-        self.client.post(reverse("outing_update", args=[outing.id]), self.form_data(outing))
+        self.client.post(reverse("outing_update", args=[outing.public_id]), self.form_data(outing))
         outing.refresh_from_db()
         self.assertEqual(outing.resolved_location_url, RESOLVED)
 
@@ -303,7 +303,7 @@ class SaveTimeResolutionTests(MediaTestCase):
         )
         self.login(self.owner)
         self.client.post(
-            reverse("outing_update", args=[outing.id]),
+            reverse("outing_update", args=[outing.public_id]),
             self.form_data(outing, location="Golden Gate Park"),
         )
         outing.refresh_from_db()

@@ -28,21 +28,21 @@ class NotificationTests(MediaTestCase):
 
     def test_join_request_and_decision_notify(self):
         self.login(self.friend)
-        self.client.post(reverse("join_outing", args=[self.outing.pk]))
+        self.client.post(reverse("join_outing", args=[self.outing.public_id]))
         note = Notification.objects.get(recipient=self.owner)
         self.assertEqual(note.kind, Notification.JOIN_REQUESTED)
-        self.assertEqual(note.url, reverse("join_request_list", args=[self.outing.pk]))
+        self.assertEqual(note.url, reverse("join_request_list", args=[self.outing.public_id]))
 
         self.login(self.owner)
         request = JoinRequest.objects.get()
-        self.client.post(reverse("review_join_request", args=[self.outing.pk, request.pk]),
+        self.client.post(reverse("review_join_request", args=[self.outing.public_id, request.pk]),
                          {"action": "reject"})
         self.assertEqual(Notification.objects.get(recipient=self.friend).kind, Notification.JOIN_REJECTED)
 
     def test_new_activity_notifies_other_participants(self):
         self.outing.invited_members.add(self.friend)
         self.login(self.friend)
-        self.client.post(reverse("activity_create", args=[self.outing.pk]), {"name": "Swim"})
+        self.client.post(reverse("activity_create", args=[self.outing.public_id]), {"name": "Swim"})
         note = Notification.objects.get()
         self.assertEqual((note.recipient, note.kind), (self.owner, Notification.ACTIVITY_ADDED))
         self.assertIn("Swim", note.message)
@@ -50,7 +50,7 @@ class NotificationTests(MediaTestCase):
     def test_list_open_and_mark_read(self):
         note, = notify([self.friend], Notification.INVITED, "Come along",
                        actor=self.owner, outing=self.outing,
-                       url=reverse("outing_detail", args=[self.outing.pk]))
+                       url=reverse("outing_detail", args=[self.outing.public_id]))
         self.login(self.friend)
         page = self.client.get(reverse("notification_list"))
         self.assertContains(page, "Come along")
@@ -108,7 +108,7 @@ class CommentTests(MediaTestCase):
         self.login(self.friend)
         response = self.client.post(self.url, {"body": "  Bring towels  "})
         self.assertRedirects(
-            response, f"{reverse('outing_detail', args=[self.outing.pk])}#activity-{self.activity.pk}",
+            response, f"{reverse('outing_detail', args=[self.outing.public_id])}#activity-{self.activity.pk}",
             fetch_redirect_response=False,
         )
         comment = ActivityComment.objects.get()
@@ -119,10 +119,10 @@ class CommentTests(MediaTestCase):
         ActivityComment.objects.create(activity=self.activity, author=self.friend, body="Private chat")
         self.login(self.stranger)
         self.assertEqual(self.client.post(self.url, {"body": "hi"}).status_code, 404)
-        detail = self.client.get(reverse("outing_detail", args=[self.outing.pk]))
+        detail = self.client.get(reverse("outing_detail", args=[self.outing.public_id]))
         self.assertNotContains(detail, "Private chat")
         self.login(self.friend)
-        self.assertContains(self.client.get(reverse("outing_detail", args=[self.outing.pk])), "Private chat")
+        self.assertContains(self.client.get(reverse("outing_detail", args=[self.outing.public_id])), "Private chat")
 
     def test_blank_comment_rejected(self):
         self.login(self.friend)
@@ -157,7 +157,7 @@ class VotingModeTests(MediaTestCase):
 
     def rank(self, **ranks):
         data = {f"rank-{getattr(self, name).pk}": value for name, value in ranks.items()}
-        return self.client.post(reverse("rank_activities", args=[self.outing.pk]), data)
+        return self.client.post(reverse("rank_activities", args=[self.outing.public_id]), data)
 
     def test_single_mode_still_one_vote(self):
         self.vote(self.a)
@@ -178,7 +178,7 @@ class VotingModeTests(MediaTestCase):
         self.login(self.owner)
         self.rank(b="1", a="2")
 
-        response = self.client.get(reverse("outing_detail", args=[self.outing.pk]))
+        response = self.client.get(reverse("outing_detail", args=[self.outing.public_id]))
         scores = {a.name: a.score for a in response.context["activity_list"]}
         self.assertEqual(scores, {"A": 3 + 2, "B": 2 + 3, "C": 1, "D": 0})
         self.assertEqual(response.context["leading_ids"], {self.a.pk, self.b.pk})
@@ -215,7 +215,7 @@ class VotingModeTests(MediaTestCase):
     def test_changing_voting_mode_clears_votes(self):
         self.vote(self.a)
         self.login(self.owner)
-        response = self.client.post(reverse("outing_update", args=[self.outing.pk]), {
+        response = self.client.post(reverse("outing_update", args=[self.outing.public_id]), {
             "title": self.outing.title, "proposed_date": self.outing.proposed_date.isoformat(),
             "visibility": Outing.PUBLIC, "voting_mode": Outing.VOTE_RANKED,
         }, follow=True)
@@ -224,6 +224,6 @@ class VotingModeTests(MediaTestCase):
 
     def test_list_card_links_to_ranking(self):
         self.set_mode(Outing.VOTE_RANKED)
-        response = self.client.get(reverse("outing_list"), {"expanded": self.outing.pk})
+        response = self.client.get(reverse("outing_list"), {"expanded": str(self.outing.public_id)})
         self.assertContains(response, "Rank choices")
         self.assertNotContains(response, "Vote for this")

@@ -253,7 +253,7 @@ class OutingFormLocationTests(MediaTestCase):
 
 class LocationViewTests(MediaTestCase):
     def detail(self, outing):
-        return self.client.get(reverse("outing_detail", args=[outing.id]))
+        return self.client.get(reverse("outing_detail", args=[outing.public_id]))
 
     def test_create_and_edit_save_location(self):
         self.login(self.owner)
@@ -265,7 +265,7 @@ class LocationViewTests(MediaTestCase):
         self.assertEqual(outing.location, "Eiffel Tower, Paris")
 
         self.client.post(
-            reverse("outing_update", args=[outing.id]),
+            reverse("outing_update", args=[outing.public_id]),
             outing_form_data(
                 title=outing.title,
                 proposed_date=outing.proposed_date.isoformat(),
@@ -276,7 +276,7 @@ class LocationViewTests(MediaTestCase):
         self.assertEqual(outing.location, EIFFEL_PLACE_URL)
 
         self.client.post(
-            reverse("outing_update", args=[outing.id]),
+            reverse("outing_update", args=[outing.public_id]),
             outing_form_data(
                 title=outing.title,
                 proposed_date=outing.proposed_date.isoformat(),

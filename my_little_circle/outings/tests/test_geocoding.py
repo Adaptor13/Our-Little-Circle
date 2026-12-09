@@ -157,7 +157,7 @@ class GeocodingSyncTests(MediaTestCase):
     def test_editing_other_fields_does_not_geocode_again(self):
         outing = self.make_outing(location="Brighton Pier")
         self.login(self.owner)
-        self.client.post(reverse("outing_update", args=[outing.pk]), {
+        self.client.post(reverse("outing_update", args=[outing.public_id]), {
             "title": "Renamed", "proposed_date": outing.proposed_date.isoformat(),
             "location": "Brighton Pier", "visibility": Outing.PRIVATE,
         })

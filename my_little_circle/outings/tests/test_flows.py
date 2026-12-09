@@ -32,7 +32,7 @@ class OutingMediaFlowTests(MediaTestCase):
         self.login(self.owner)
         response = self.create_outing()
         outing = Outing.objects.get()
-        self.assertRedirects(response, reverse("outing_detail", args=[outing.id]))
+        self.assertRedirects(response, reverse("outing_detail", args=[outing.public_id]))
         self.assertEqual(outing.owner, self.owner)
         self.assertTrue(outing.banner_image.name.startswith("outing_banners/"))
         self.assertTrue(os.path.exists(media_path(outing.banner_image.name)))
@@ -43,7 +43,7 @@ class OutingMediaFlowTests(MediaTestCase):
             self.assertTrue(photo.image.name.startswith(f"outing_images/{outing.id}/"))
             self.assertTrue(os.path.exists(media_path(photo.image.name)))
 
-        detail = self.client.get(reverse("outing_detail", args=[outing.id]))
+        detail = self.client.get(reverse("outing_detail", args=[outing.public_id]))
         self.assertContains(detail, photos[0].image.url)
 
     def test_invalid_create_saves_nothing(self):
@@ -63,7 +63,7 @@ class OutingMediaFlowTests(MediaTestCase):
 
         with self.captureOnCommitCallbacks(execute=True):
             response = self.client.post(
-                reverse("outing_update", args=[outing.id]),
+                reverse("outing_update", args=[outing.public_id]),
                 {
                     "title": "Lake weekend v2",
                     "description": "",
@@ -74,7 +74,7 @@ class OutingMediaFlowTests(MediaTestCase):
                     "outing_images": [make_image("c.png")],
                 },
             )
-        self.assertRedirects(response, reverse("outing_detail", args=[outing.id]))
+        self.assertRedirects(response, reverse("outing_detail", args=[outing.public_id]))
         outing.refresh_from_db()
         self.assertEqual(outing.title, "Lake weekend v2")
         self.assertNotEqual(outing.banner_image.name, old_banner)
@@ -92,7 +92,7 @@ class OutingMediaFlowTests(MediaTestCase):
         old_banner = outing.banner_image.name
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(
-                reverse("outing_update", args=[outing.id]),
+                reverse("outing_update", args=[outing.public_id]),
                 {
                     "title": outing.title,
                     "proposed_date": outing.proposed_date.isoformat(),
@@ -111,7 +111,7 @@ class OutingMediaFlowTests(MediaTestCase):
         path = media_path(photo.image.name)
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(
-                reverse("outing_image_delete", args=[photo.outing_id, photo.id])
+                reverse("outing_image_delete", args=[photo.outing.public_id, photo.id])
             )
         self.assertFalse(OutingImage.objects.filter(pk=photo.pk).exists())
         self.assertFalse(os.path.exists(path))
@@ -125,7 +125,7 @@ class OutingMediaFlowTests(MediaTestCase):
         self.assertEqual(len(paths), 5)
 
         with self.captureOnCommitCallbacks(execute=True):
-            response = self.client.post(reverse("outing_delete", args=[outing.id]))
+            response = self.client.post(reverse("outing_delete", args=[outing.public_id]))
         self.assertRedirects(response, reverse("outing_list"))
         self.assertFalse(Outing.objects.exists())
         for path in paths:
@@ -142,19 +142,19 @@ class MembershipFlowTests(MediaTestCase):
 
     def test_join_approve_then_participate(self):
         self.login(self.friend)
-        self.client.post(reverse("join_outing", args=[self.outing.id]))
+        self.client.post(reverse("join_outing", args=[self.outing.public_id]))
         join_request = JoinRequest.objects.get()
         self.assertEqual(join_request.status, JoinRequest.PENDING)
 
         # A second click does not create a duplicate.
-        self.client.post(reverse("join_outing", args=[self.outing.id]))
+        self.client.post(reverse("join_outing", args=[self.outing.public_id]))
         self.assertEqual(JoinRequest.objects.count(), 1)
 
         self.login(self.owner)
-        pending_page = self.client.get(reverse("join_request_list", args=[self.outing.id]))
+        pending_page = self.client.get(reverse("join_request_list", args=[self.outing.public_id]))
         self.assertContains(pending_page, "friend")
         self.client.post(
-            reverse("review_join_request", args=[self.outing.id, join_request.id]),
+            reverse("review_join_request", args=[self.outing.public_id, join_request.id]),
             {"action": "approve"},
         )
         join_request.refresh_from_db()
@@ -162,10 +162,10 @@ class MembershipFlowTests(MediaTestCase):
 
         self.login(self.friend)
         response = self.client.post(
-            reverse("activity_create", args=[self.outing.id]),
+            reverse("activity_create", args=[self.outing.public_id]),
             {"name": "Sunset swim", "description": ""},
         )
-        self.assertRedirects(response, reverse("outing_detail", args=[self.outing.id]))
+        self.assertRedirects(response, reverse("outing_detail", args=[self.outing.public_id]))
         activity = Activity.objects.get()
         self.assertEqual(activity.suggested_by, self.friend)
 
@@ -176,15 +176,15 @@ class MembershipFlowTests(MediaTestCase):
         join_request = JoinRequest.objects.create(outing=self.outing, user=self.friend)
         self.login(self.owner)
         self.client.post(
-            reverse("review_join_request", args=[self.outing.id, join_request.id]),
+            reverse("review_join_request", args=[self.outing.public_id, join_request.id]),
             {"action": "reject"},
         )
         self.login(self.friend)
         self.assertEqual(
-            self.client.get(reverse("activity_create", args=[self.outing.id])).status_code,
+            self.client.get(reverse("activity_create", args=[self.outing.public_id])).status_code,
             404,
         )
-        self.client.post(reverse("join_outing", args=[self.outing.id]))
+        self.client.post(reverse("join_outing", args=[self.outing.public_id]))
         join_request.refresh_from_db()
         self.assertEqual(join_request.status, JoinRequest.REJECTED)
 
@@ -192,7 +192,7 @@ class MembershipFlowTests(MediaTestCase):
         join_request = JoinRequest.objects.create(outing=self.outing, user=self.friend)
         self.login(self.owner)
         self.client.post(
-            reverse("review_join_request", args=[self.outing.id, join_request.id]),
+            reverse("review_join_request", args=[self.outing.public_id, join_request.id]),
             {"action": "maybe"},
         )
         join_request.refresh_from_db()
@@ -202,16 +202,16 @@ class MembershipFlowTests(MediaTestCase):
         JoinRequest.objects.create(outing=self.outing, user=self.friend)
         self.login(self.owner)
         response = self.client.post(
-            reverse("invite_member", args=[self.outing.id]), {"username": "friend"}
+            reverse("invite_member", args=[self.outing.public_id]), {"username": "friend"}
         )
-        self.assertRedirects(response, reverse("outing_detail", args=[self.outing.id]))
+        self.assertRedirects(response, reverse("outing_detail", args=[self.outing.public_id]))
         self.assertTrue(self.outing.invited_members.filter(pk=self.friend.pk).exists())
         self.assertEqual(JoinRequest.objects.get().status, JoinRequest.APPROVED)
 
     def test_invalid_invite_rerenders_form_with_error(self):
         self.login(self.owner)
         response = self.client.post(
-            reverse("invite_member", args=[self.outing.id]), {"username": "ghost"}
+            reverse("invite_member", args=[self.outing.public_id]), {"username": "ghost"}
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "No account found")
@@ -219,10 +219,10 @@ class MembershipFlowTests(MediaTestCase):
     def test_invited_member_can_view_private_outing(self):
         private = self.make_outing(title="Surprise party")
         self.login(self.owner)
-        self.client.post(reverse("invite_member", args=[private.id]), {"username": "friend"})
+        self.client.post(reverse("invite_member", args=[private.public_id]), {"username": "friend"})
         self.login(self.friend)
         self.assertContains(
-            self.client.get(reverse("outing_detail", args=[private.id])),
+            self.client.get(reverse("outing_detail", args=[private.public_id])),
             "Surprise party",
         )
 
@@ -235,14 +235,14 @@ class MembershipFlowTests(MediaTestCase):
         ActivityVote.objects.create(activity=activity, user=self.friend)
 
         self.login(self.owner)
-        self.client.post(reverse("remove_member", args=[self.outing.id, self.friend.id]))
+        self.client.post(reverse("remove_member", args=[self.outing.public_id, self.friend.id]))
 
         self.assertFalse(self.outing.is_participant(self.friend))
         self.assertFalse(ActivityVote.objects.exists())
 
     def test_owner_cannot_remove_self(self):
         self.login(self.owner)
-        self.client.post(reverse("remove_member", args=[self.outing.id, self.owner.id]))
+        self.client.post(reverse("remove_member", args=[self.outing.public_id, self.owner.id]))
         self.assertTrue(Outing.objects.filter(pk=self.outing.pk).exists())
 
 
@@ -280,7 +280,7 @@ class VotingFlowTests(MediaTestCase):
         self.vote(self.hike)
         self.client.force_login(self.owner)
         self.vote(self.hike)
-        response = self.client.get(reverse("outing_detail", args=[self.outing.id]))
+        response = self.client.get(reverse("outing_detail", args=[self.outing.public_id]))
         hike = next(a for a in response.context["outing"].activities.all() if a.name == "Hike")
         self.assertEqual(hike.vote_count, 2)
         self.assertTrue(hike.user_has_voted)
@@ -289,13 +289,13 @@ class VotingFlowTests(MediaTestCase):
         response = self.vote(self.hike, visibility="mine")
         self.assertEqual(
             response["Location"],
-            f"{reverse('outing_list')}?expanded={self.outing.id}&visibility=mine",
+            f"{reverse('outing_list')}?expanded={self.outing.public_id}&visibility=mine",
         )
         listing = self.client.get(response["Location"])
-        self.assertEqual(listing.context["expanded_outing_id"], str(self.outing.id))
+        self.assertEqual(listing.context["expanded_outing_id"], str(self.outing.public_id))
 
     def test_redirect_to_next_from_detail(self):
-        detail = reverse("outing_detail", args=[self.outing.id])
+        detail = reverse("outing_detail", args=[self.outing.public_id])
         response = self.vote(self.hike, next=detail)
         self.assertEqual(response["Location"], detail)
 

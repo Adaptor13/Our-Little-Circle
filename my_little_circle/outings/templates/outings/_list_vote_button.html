@@ -2,7 +2,7 @@
 {% if user.is_authenticated and not outing.archived_at %}
     {% if outing.owner_id == user.id or outing.user_is_invited or outing.user_is_approved %}
         {% if outing.voting_mode == "ranked" %}
-            <a href="{% url 'outing_detail' outing.id %}#activities" class="btn btn-sm btn-outline-primary">
+            <a href="{% url 'outing_detail' outing.public_id %}#activities" class="btn btn-sm btn-outline-primary">
                 {% if activity.user_rank %}Your #{{ activity.user_rank }}{% else %}Rank choices{% endif %}
             </a>
         {% else %}

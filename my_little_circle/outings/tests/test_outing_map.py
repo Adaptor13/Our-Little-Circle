@@ -155,7 +155,7 @@ class OutingMapViewTests(MediaTestCase):
         point = response.context["points"][0]
         self.assertEqual(point["lat"], 48.8584)
         self.assertEqual(point["lng"], 2.2945)
-        self.assertEqual(point["url"], reverse("outing_detail", args=[self.public.id]))
+        self.assertEqual(point["url"], reverse("outing_detail", args=[self.public.public_id]))
         self.assertTrue(point["directions_url"].startswith("https://www.google.com/maps/dir/?api=1"))
         self.assertEqual(point["place"], "48.8584, 2.2945")
 

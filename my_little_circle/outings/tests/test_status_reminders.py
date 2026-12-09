@@ -18,7 +18,7 @@ class StatusTests(MediaTestCase):
     def setUp(self):
         self.outing = self.make_outing(visibility=Outing.PUBLIC)
         self.outing.invited_members.add(self.friend)
-        self.url = reverse("outing_set_status", args=[self.outing.pk])
+        self.url = reverse("outing_set_status", args=[self.outing.public_id])
 
     def test_owner_confirms_and_members_are_notified(self):
         self.login(self.owner)
@@ -47,17 +47,17 @@ class StatusTests(MediaTestCase):
         self.login(self.owner)
         data = {"title": "Picnic", "proposed_date": self.outing.proposed_date.isoformat(),
                 "visibility": Outing.PUBLIC, "status": Outing.COMPLETED}
-        response = self.client.post(reverse("outing_update", args=[self.outing.pk]), data)
+        response = self.client.post(reverse("outing_update", args=[self.outing.public_id]), data)
         self.assertFormError(response.context["form"], "status",
                              "An outing can only be marked completed once it has started.")
         data["status"] = Outing.CONFIRMED
-        self.client.post(reverse("outing_update", args=[self.outing.pk]), data)
+        self.client.post(reverse("outing_update", args=[self.outing.public_id]), data)
         self.assertEqual(Notification.objects.filter(kind=Notification.STATUS_CHANGED).count(), 1)
 
     def test_detail_shows_status_badge(self):
         self.outing.status = Outing.CONFIRMED
         self.outing.save()
-        self.assertContains(self.client.get(reverse("outing_detail", args=[self.outing.pk])), "Confirmed")
+        self.assertContains(self.client.get(reverse("outing_detail", args=[self.outing.public_id])), "Confirmed")
 
 
 class ArchiveTests(MediaTestCase):
@@ -66,7 +66,7 @@ class ArchiveTests(MediaTestCase):
                                      proposed_date=date.today() - timedelta(days=5))
         self.past.invited_members.add(self.friend)
         self.activity = Activity.objects.create(outing=self.past, name="Hike")
-        self.url = reverse("outing_archive", args=[self.past.pk])
+        self.url = reverse("outing_archive", args=[self.past.public_id])
 
     def test_archive_and_unarchive(self):
         self.login(self.owner)
@@ -80,7 +80,7 @@ class ArchiveTests(MediaTestCase):
     def test_upcoming_planned_outing_cannot_be_archived(self):
         upcoming = self.make_outing()
         self.login(self.owner)
-        self.client.post(reverse("outing_archive", args=[upcoming.pk]), {"action": "archive"})
+        self.client.post(reverse("outing_archive", args=[upcoming.public_id]), {"action": "archive"})
         upcoming.refresh_from_db()
         self.assertFalse(upcoming.is_archived)
 
@@ -90,11 +90,11 @@ class ArchiveTests(MediaTestCase):
         self.login(self.friend)
         self.client.post(reverse("vote_activity", args=[self.activity.pk]))
         self.client.post(reverse("comment_create", args=[self.activity.pk]), {"body": "Hi"})
-        response = self.client.get(reverse("activity_create", args=[self.past.pk]))
-        self.assertRedirects(response, reverse("outing_detail", args=[self.past.pk]))
+        response = self.client.get(reverse("activity_create", args=[self.past.public_id]))
+        self.assertRedirects(response, reverse("outing_detail", args=[self.past.public_id]))
         self.assertFalse(self.activity.votes.exists())
         self.assertFalse(self.activity.comments.exists())
-        detail = self.client.get(reverse("outing_detail", args=[self.past.pk]))
+        detail = self.client.get(reverse("outing_detail", args=[self.past.public_id]))
         self.assertContains(detail, 'data-testid="archived-notice"')
         self.assertNotContains(detail, "Suggest an activity")
 
@@ -102,7 +102,7 @@ class ArchiveTests(MediaTestCase):
         self.past.archived_at = timezone.now()
         self.past.save()
         self.login(self.stranger)
-        self.client.post(reverse("join_outing", args=[self.past.pk]))
+        self.client.post(reverse("join_outing", args=[self.past.public_id]))
         self.assertFalse(self.past.join_requests.exists())
 
     def test_archived_outings_leave_the_map(self):
@@ -159,7 +159,7 @@ class StartTimeAndIcsTests(MediaTestCase):
         outing = Outing.objects.get(title="Dinner")
         self.assertEqual(outing.start_time, time(19, 15))
         self.assertEqual(outing.reminder_minutes, 180)
-        response = self.client.get(reverse("outing_detail", args=[outing.pk]))
+        response = self.client.get(reverse("outing_detail", args=[outing.public_id]))
         self.assertContains(response, "Starts 7:15 PM")
         self.assertContains(response, "3 hours before")
 
@@ -208,7 +208,7 @@ class ReminderTests(MediaTestCase):
         outing = self.make_outing(reminder_minutes=60, reminder_sent_at=timezone.now(),
                                   start_time=time(10, 0))
         self.login(self.owner)
-        self.client.post(reverse("outing_update", args=[outing.pk]), {
+        self.client.post(reverse("outing_update", args=[outing.public_id]), {
             "title": outing.title, "proposed_date": outing.proposed_date.isoformat(),
             "start_time": "11:00", "reminder_minutes": "60", "visibility": Outing.PRIVATE,
         })

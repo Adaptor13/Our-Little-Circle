@@ -32,11 +32,11 @@ class ActivityInline(admin.TabularInline):
 class OutingAdmin(admin.ModelAdmin):
     list_display = ["title", "owner", "visibility", "status", "proposed_date", "start_time", "end_date", "location", "archived_at"]
     list_filter = ["visibility", "status", "voting_mode", ("archived_at", admin.EmptyFieldListFilter), "proposed_date"]
-    search_fields = ["title", "description", "location", "owner__username"]
+    search_fields = ["title", "description", "location", "owner__username", "public_id"]
     filter_horizontal = ["invited_members"]
     inlines = [OutingImageInline, ActivityInline]
     # Derived from `location` on save; editing them by hand would be overwritten.
-    readonly_fields = ["resolved_location_url", "latitude", "longitude", "coordinates_source", "reminder_sent_at"]
+    readonly_fields = ["public_id", "resolved_location_url", "latitude", "longitude", "coordinates_source", "reminder_sent_at"]
 
     def save_model(self, request, obj, form, change):
         location_changed = "location" in form.changed_data or not change

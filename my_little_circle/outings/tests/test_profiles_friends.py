@@ -138,7 +138,7 @@ class InviteFriendsTests(MediaTestCase):
         self.third = User.objects.create_user("third", password="x" * 12)
         Friendship.objects.create(from_user=self.third, to_user=self.owner, status=Friendship.ACCEPTED)
         self.login(self.owner)
-        self.url = reverse("invite_member", args=[self.outing.pk])
+        self.url = reverse("invite_member", args=[self.outing.public_id])
 
     def test_form_offers_friends_who_are_not_members(self):
         self.outing.invited_members.add(self.third)
@@ -148,7 +148,7 @@ class InviteFriendsTests(MediaTestCase):
 
     def test_invite_several_friends_at_once(self):
         response = self.client.post(self.url, {"friends": [self.friend.pk, self.third.pk]})
-        self.assertRedirects(response, reverse("outing_detail", args=[self.outing.pk]))
+        self.assertRedirects(response, reverse("outing_detail", args=[self.outing.public_id]))
         self.assertEqual(set(self.outing.invited_members.all()), {self.friend, self.third})
         self.assertEqual(
             Notification.objects.filter(kind=Notification.INVITED, outing=self.outing).count(), 2

@@ -1,4 +1,5 @@
 import logging
+import uuid
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -9,6 +10,7 @@ from django.contrib.auth import get_user_model
 from django.db import models
 from django.db.models import Exists, F, OuterRef, Q
 from django.db.models.functions import Coalesce
+from django.urls import reverse
 from django.utils import timezone
 
 from .geocoding import geocode, geocoding_enabled
@@ -122,6 +124,14 @@ class OutingQuerySet(models.QuerySet):
             )
         ).distinct()
 
+    def plannable_by(self, user):
+        """Outings a user may plan in (suggest, vote, rank, comment): they must
+        be a participant *and* still able to see the outing."""
+        if not user.is_authenticated:
+            return self.none()
+        visible = Outing.objects.visible_to(user).values("pk")
+        return self.participating(user).filter(pk__in=visible)
+
 
 class Outing(models.Model):
     PRIVATE = "private"
@@ -220,6 +230,9 @@ class Outing(models.Model):
         null=True,
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    # Random, unguessable id used in every public URL. The integer pk stays
+    # the primary key (FKs, media folders) but never appears in URLs.
+    public_id = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -241,6 +254,9 @@ class Outing(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse("outing_detail", args=[self.public_id])
 
     @property
     def map_location(self):
@@ -395,6 +411,10 @@ class Outing(models.Model):
             or self.is_owner(user)
             or self.is_invited(user)
         )
+
+    def can_plan(self, user):
+        """Participant who can still see the outing (see plannable_by)."""
+        return self.can_view(user) and self.is_participant(user)
 
     def participants(self):
         """Owner first, then invited and approved members (deduplicated)."""
