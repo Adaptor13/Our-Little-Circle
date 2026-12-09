@@ -15,9 +15,14 @@ class DetailAccessTests(MediaTestCase):
     def url(self, outing):
         return reverse("outing_detail", args=[outing.public_id])
 
-    def test_anonymous_public_ok_private_404(self):
+    def test_anonymous_public_ok_private_asks_to_log_in(self):
         self.assertEqual(self.client.get(self.url(self.public)).status_code, 200)
-        self.assertEqual(self.client.get(self.url(self.private)).status_code, 404)
+        response = self.client.get(self.url(self.private))
+        self.assertRedirects(
+            response, f"{reverse('login')}?next={self.url(self.private)}",
+            fetch_redirect_response=False,
+        )
+        self.assertNotContains(response, "Secret dinner", status_code=302)
 
     def test_stranger_gets_404_for_private(self):
         self.login(self.stranger)

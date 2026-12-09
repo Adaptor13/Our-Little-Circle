@@ -6,7 +6,7 @@ A Django 6.1 social-planning app. Members plan outings with privacy and membersh
 
 ```powershell
 ..\Scripts\python.exe manage.py runserver        # dev server at http://127.0.0.1:8000/
-..\Scripts\python.exe manage.py test             # full suite (323 tests, no internet needed)
+..\Scripts\python.exe manage.py test             # full suite (347 tests, no internet needed)
 ..\Scripts\python.exe manage.py check
 ..\Scripts\python.exe manage.py makemigrations --check --dry-run
 ..\Scripts\python.exe manage.py sync_outing_locations [--resolve-short-links] [--geocode]
@@ -58,6 +58,15 @@ A Django 6.1 social-planning app. Members plan outings with privacy and membersh
 - Inner ids in outing URLs (`image_id`, `join_request_id`, `user_id`) and the activity, comment, notification and friend routes stay integers. Each is already scoped by an owner, participant or recipient filter.
 - Migrations 0016–0018 add, backfill and then enforce `public_id` (Django's three-step recipe for adding a unique field to existing rows). 0019 rewrites stored `Notification.url` links from integer to UUID, and reverses cleanly. See `docs/2026-12-09-uuid-outing-urls-and-access-control.md`.
 
+## Share links and returning after login
+
+- Participants (owner, invited, approved) see a **Share this outing** card (`_share_link.html`) on the detail page. It holds a read-only field with `share_url` (`request.build_absolute_uri(outing.get_absolute_url())`, so https on PythonAnywhere) and a **Copy link** button. `app.js` hook 7 (`data-copy-target`, `data-copied-text`) uses `navigator.clipboard`, falling back to `execCommand("copy")` and then to selecting the text, and shows "Copied!" plus a `role=status` message. The button is `hidden` until JS runs: without JS, the field is the fallback. Private outings explain that only invited people can open the link.
+- **Anonymous visitors on `outing_detail`** who can't view the outing (private, *or no such outing*) are redirected to `login?next=<path>`. Signed-in users still get 404. Redirecting for unknown ids too means the redirect reveals nothing. Logging in grants nothing: `can_view` runs again, so a stranger lands on a 404 and a public outing shows only "Request to join". `outing_ics` and every other endpoint keep their 404 or login rules.
+- **Returning after auth:** `next` wins, but only if `is_safe_local_url()` (`url_has_allowed_host_and_scheme`, same host, https when secure). Otherwise the session fallback `AUTH_RETURN_SESSION_KEY` applies. It is set by `remember_auth_return()` when an anonymous visitor opens an outing, re-validated, and popped once used. Otherwise the default applies (`LOGIN_REDIRECT_URL` `/`, or the outing list after registering).
+  - `accounts/login/` is `views.CircleLoginView`, which is Django's `LoginView` plus the session fallback. It is routed before `django.contrib.auth.urls`.
+  - `register` honours `next` the same way. Login and register pass `next` to each other's links, and the detail page's Log in and Create account buttons carry `next`.
+- Never redirect to a user-supplied URL without `safe_next()` / `auth_next()` / `is_safe_local_url()`.
+
 ## Permission model (keep it centralised)
 
 Always use these helpers. Don't hand-write `Q(owner=…) | Q(invited_members=…)` in views.
@@ -72,7 +81,7 @@ Always use these helpers. Don't hand-write `Q(owner=…) | Q(invited_members=…
 | `friends_of(user)` / `are_friends(a, b)` | accepted friendships, either direction |
 
 Rules:
-- A private outing the user can't view returns **404**, never 403. Owner-only views use `get_object_or_404(Outing, public_id=…, owner=request.user)`. Planning views (activity create, vote, rank, comment) filter through `plannable_by()`, so an approved member of an outing that later turned private is locked out too. `join_outing` accepts only `visibility=PUBLIC`. `test_public_ids.py` holds the direct-URL matrix: add every new outing endpoint to `OUTING_ROUTES`.
+- A private outing the user can't view returns **404**, never 403. The one exception is that anonymous users on `outing_detail` are sent to log in (see **Share links**). Owner-only views use `get_object_or_404(Outing, public_id=…, owner=request.user)`. Planning views (activity create, vote, rank, comment) filter through `plannable_by()`, so an approved member of an outing that later turned private is locked out too. `join_outing` accepts only `visibility=PUBLIC`. `test_public_ids.py` holds the direct-URL matrix: add every new outing endpoint to `OUTING_ROUTES`.
 - Every mutation view uses `@login_required` and `@require_POST`, except form views that need GET.
 - Redirects after POST may honour `next`, but only through `safe_next()`. `notification_open` accepts only a stored site-relative URL.
 - **Archived outings are read-only.** Use `archived_redirect(request, outing)` at the top of planning views: activity create, vote, rank, and comment.
@@ -149,7 +158,7 @@ Rules:
 - Files:
   - Existing: `test_models`, `test_forms`, `test_views_access`, `test_flows`, `test_location`, `test_short_links`, `test_calendar`, `test_outing_map`, and `test_settings_env`.
   - New: `test_search_filters`, `test_geocoding`, `test_profiles_friends`, `test_status_reminders`, `test_images`, and `test_engagement` (notifications, comments, and voting modes).
-  - `test_public_ids` (UUID routing and the unauthorized direct-URL matrix) and `test_migrations_public_id` (a `TransactionTestCase` that migrates 0015 → 0019 with `MigrationExecutor` and checks backfilled UUIDs are unique).
+  - `test_share_links` (share card, login and register return via `next` and session, access after auth, open-redirect attempts), `test_public_ids` (UUID routing and the unauthorized direct-URL matrix) and `test_migrations_public_id` (a `TransactionTestCase` that migrates 0015 → 0019 with `MigrationExecutor` and checks backfilled UUIDs are unique).
   - Don't add an `outings/tests.py`.
 
 ## UI layer (see `docs/2026-12-05-ui-polish-ralph-loop.md`, iteration 4 = frontend-design audit)
@@ -182,6 +191,7 @@ Rules:
 - **`app.js` hooks (no-JS fallback is mandatory):**
   - `data-busy-text` on submit buttons (they are disabled after submit).
   - `data-confirm="…"` for confirmations.
+  - `data-copy-target="<input id>"` (+ `data-copied-text`, `data-copy-label`, `[data-copy-status]`) for copy-to-clipboard. Render the button `hidden`.
   - `data-autosubmit` on filter controls.
   - `data-autodismiss` on toasts.
   - Gallery `.gallery-thumb` sync on `slid.bs.carousel`.

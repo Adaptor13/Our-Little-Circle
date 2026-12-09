@@ -200,7 +200,7 @@ class UnauthorizedDirectAccessTests(MediaTestCase):
         for name, extra, method in OUTING_ROUTES:
             url = self.url(name, extra)
             response = getattr(self.client, method)(url, MUTATING_POST)
-            if name in ("outing_detail", "outing_ics"):
+            if name == "outing_ics":
                 self.assertEqual(response.status_code, 404, name)
             else:
                 self.assertEqual(response.status_code, 302, f"{method.upper()} {name}")

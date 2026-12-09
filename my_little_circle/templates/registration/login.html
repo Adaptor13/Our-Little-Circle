@@ -38,7 +38,7 @@
                 <button type="submit" class="btn btn-primary w-100 py-2" data-busy-text="Logging in…">Log in</button>
             </form>
         </div>
-        <p class="auth-switch">New here? <a href="{% url 'register' %}" class="fw-semibold">Create an account</a></p>
+        <p class="auth-switch">New here? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="fw-semibold">Create an account</a></p>
     </div>
 </div>
 {% endblock %}

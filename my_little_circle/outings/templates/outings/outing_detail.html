@@ -350,10 +350,12 @@
                 <p class="small text-muted">Log in or create a free account to ask to join, vote, and comment.</p>
                 <div class="d-grid gap-2">
                     <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">Log in</a>
-                    <a href="{% url 'register' %}" class="btn btn-light">Create an account</a>
+                    <a href="{% url 'register' %}?next={{ request.path|urlencode }}" class="btn btn-light">Create an account</a>
                 </div>
             </section>
         {% endif %}
+
+        {% if is_participant %}{% include "outings/_share_link.html" %}{% endif %}
 
         <section class="surface surface-body" aria-labelledby="people-heading">
             <div class="d-flex justify-content-between align-items-center mb-2">

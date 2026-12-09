@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 from django import forms
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
+from django.contrib.auth.views import LoginView, redirect_to_login
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import (
@@ -62,16 +63,47 @@ LIST_FILTERS = {"all", "public", "private", "mine"}
 # --- helpers ----------------------------------------------------------------
 
 
+def is_safe_local_url(request, url):
+    """True for a URL on this site (relative or same host); blocks open redirects."""
+    return bool(url) and url_has_allowed_host_and_scheme(
+        url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    )
+
+
 def safe_next(request, fallback):
     """Return the POSTed/GET ``next`` URL if it is local, else ``fallback``."""
     candidate = request.POST.get("next") or request.GET.get("next")
-    if candidate and url_has_allowed_host_and_scheme(
-        candidate,
-        allowed_hosts={request.get_host()},
-        require_https=request.is_secure(),
-    ):
+    return candidate if is_safe_local_url(request, candidate) else fallback
+
+
+# Session fallback for "come back here after logging in or signing up", set
+# when an anonymous visitor opens an outing link (e.g. shared on social media).
+# The ``next`` parameter wins; this covers visitors who wander to the navbar's
+# Log in / Sign up links, which carry no ``next``.
+AUTH_RETURN_SESSION_KEY = "auth_return_to"
+
+
+def remember_auth_return(request, url):
+    if is_safe_local_url(request, url) and request.session.get(AUTH_RETURN_SESSION_KEY) != url:
+        request.session[AUTH_RETURN_SESSION_KEY] = url
+
+
+def pop_auth_return(request):
+    """The remembered return URL (checked again), cleared once used."""
+    url = request.session.pop(AUTH_RETURN_SESSION_KEY, None)
+    return url if is_safe_local_url(request, url) else None
+
+
+def auth_next(request):
+    """Where to go after logging in or registering: a safe ``next``, else the
+    session fallback, else None."""
+    candidate = request.POST.get("next") or request.GET.get("next")
+    if is_safe_local_url(request, candidate):
         return candidate
-    return fallback
+    url = request.session.get(AUTH_RETURN_SESSION_KEY)
+    return url if is_safe_local_url(request, url) else None
 
 
 def delete_files_on_commit(files):
@@ -210,21 +242,41 @@ def save_gallery_images(outing, images):
 # --- accounts ---------------------------------------------------------------
 
 
+class CircleLoginView(LoginView):
+    """Django's LoginView (which already validates ``next``), plus the session
+    fallback so a visitor who opened a shared outing link returns to it."""
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Carry the destination over to the "Create an account" link.
+        context["next"] = context.get("next") or auth_next(self.request) or ""
+        return context
+
+    def get_success_url(self):
+        url = self.get_redirect_url()  # safe ``next`` or ""
+        remembered = pop_auth_return(self.request)
+        return url or remembered or self.get_default_redirect_url()
+
+
 def register(request):
+    next_url = auth_next(request)
     if request.user.is_authenticated:
-        return redirect("outing_list")
+        return redirect(next_url or "outing_list")
 
     if request.method == "POST":
         form = RegistrationForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
+            pop_auth_return(request)
             messages.success(request, f"Welcome to the circle, {user.username}!")
-            return redirect("outing_list")
+            return redirect(next_url or "outing_list")
     else:
         form = RegistrationForm()
 
-    return render(request, "registration/register.html", {"form": form})
+    return render(
+        request, "registration/register.html", {"form": form, "next": next_url or ""}
+    )
 
 
 # --- outings ----------------------------------------------------------------
@@ -255,17 +307,26 @@ def outing_detail(request, public_id):
             queryset=ActivityComment.objects.select_related("author__profile"),
         )
     )
-    outing = get_object_or_404(
-        Outing.objects.select_related("owner__profile").prefetch_related(
-            "images",
-            Prefetch("activities", queryset=activities),
-        ),
-        public_id=public_id,
+    outing = (
+        Outing.objects.select_related("owner__profile")
+        .prefetch_related("images", Prefetch("activities", queryset=activities))
+        .filter(public_id=public_id)
+        .first()
     )
 
-    # Private outings 404 (not 403) so their existence isn't revealed.
-    if not outing.can_view(request.user):
+    if outing is None or not outing.can_view(request.user):
+        # Anonymous visitors (e.g. from a shared link) are asked to log in and
+        # come back. This happens for *any* well-formed id, existing or not, so
+        # it reveals nothing. Logging in grants nothing by itself: the same
+        # can_view check runs again. Signed-in users get 404 (never 403) so a
+        # private outing's existence isn't revealed.
+        if not request.user.is_authenticated:
+            remember_auth_return(request, request.get_full_path())
+            return redirect_to_login(request.get_full_path())
         raise Http404
+
+    if not request.user.is_authenticated:
+        remember_auth_return(request, request.get_full_path())
 
     is_owner = outing.is_owner(request.user)
     is_participant = outing.is_participant(request.user)
@@ -297,6 +358,8 @@ def outing_detail(request, public_id):
             "pending_count": outing.join_requests.filter(
                 status=JoinRequest.PENDING
             ).count(),
+            # Absolute link for the "Copy link" button (participants only).
+            "share_url": request.build_absolute_uri(outing.get_absolute_url()),
         },
     )
 

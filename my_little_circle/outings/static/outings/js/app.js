@@ -74,4 +74,44 @@
             event.stopImmediatePropagation();
         }
     }, true);
+
+    // 7. Copy-to-clipboard: <button data-copy-target="inputId" data-copied-text="Copied!" hidden>.
+    //    The button stays hidden without JS; the read-only field is the fallback.
+    document.querySelectorAll("[data-copy-target]").forEach((button) => {
+        const field = document.getElementById(button.dataset.copyTarget);
+        if (!field) return;
+        const label = button.querySelector("[data-copy-label]") || button;
+        const status = (button.closest("section") || document).querySelector("[data-copy-status]");
+        const original = label.textContent;
+        let timer;
+        button.hidden = false;
+        field.addEventListener("focus", () => field.select());
+
+        const legacyCopy = () => {
+            field.select();
+            try { return document.execCommand("copy"); } catch (error) { return false; }
+        };
+
+        button.addEventListener("click", async () => {
+            let ok = false;
+            if (navigator.clipboard && window.isSecureContext) {
+                try { await navigator.clipboard.writeText(field.value); ok = true; } catch (error) { ok = false; }
+            }
+            if (!ok) ok = legacyCopy();
+            window.clearTimeout(timer);
+            if (ok) {
+                label.textContent = button.dataset.copiedText || "Copied!";
+                button.classList.add("is-copied");
+                if (status) status.textContent = "Link copied to your clipboard.";
+            } else {
+                field.select();
+                if (status) status.textContent = "Couldn't copy automatically. The link is selected: press Ctrl+C (or ⌘C).";
+            }
+            timer = window.setTimeout(() => {
+                label.textContent = original;
+                button.classList.remove("is-copied");
+                if (status) status.textContent = "";
+            }, 2500);
+        });
+    });
 })();

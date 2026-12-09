@@ -22,6 +22,8 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # Before auth.urls so our login view (session return fallback) wins.
+    path("accounts/login/", views.CircleLoginView.as_view(), name="login"),
     path("accounts/", include("django.contrib.auth.urls")),
     path("accounts/register/", views.register, name="register"),
     path("", include("outings.urls")),
