@@ -2,7 +2,7 @@ from datetime import date
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm, UserCreationForm
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import FileExtensionValidator
 
@@ -15,6 +15,31 @@ ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp"]
 ACCEPT_ATTR = "image/jpeg,image/png,image/gif,image/webp"
 
 validate_image_extension = FileExtensionValidator(ALLOWED_IMAGE_EXTENSIONS)
+
+EMAIL_IN_USE = (
+    "Another account already uses that email address. "
+    "If it's yours, use “Forgot your password?” on the login page."
+)
+
+
+def clean_account_email(value, user=None):
+    """Normalise an account email and make sure no *other* account uses it,
+    ignoring case.
+
+    Password reset emails go to every active account with a matching address,
+    so one address must belong to one account. auth.User has no unique
+    constraint on email, so the forms enforce it. Returns "" for blank input.
+    """
+    User = get_user_model()
+    email = User.objects.normalize_email((value or "").strip())
+    if not email:
+        return ""
+    others = User.objects.filter(email__iexact=email)
+    if user is not None and user.pk:
+        others = others.exclude(pk=user.pk)
+    if others.exists():
+        raise forms.ValidationError(EMAIL_IN_USE)
+    return email
 
 
 def validate_image_size(image):
@@ -249,6 +274,12 @@ class RegistrationForm(UserCreationForm):
             attrs={"class": "form-control", "autocomplete": "username"}
         )
     )
+    email = forms.EmailField(
+        label="Email",
+        max_length=254,
+        help_text="Used to reset your password if you forget it. Never shown to other members.",
+        widget=forms.EmailInput(attrs={"class": "form-control", "autocomplete": "email"}),
+    )
     password1 = forms.CharField(
         label="Password",
         widget=forms.PasswordInput(
@@ -261,6 +292,36 @@ class RegistrationForm(UserCreationForm):
             attrs={"class": "form-control", "autocomplete": "new-password"}
         ),
     )
+
+    class Meta(UserCreationForm.Meta):
+        fields = ("username", "email")
+
+    def clean_email(self):
+        return clean_account_email(self.cleaned_data.get("email"))
+
+
+class CirclePasswordResetForm(PasswordResetForm):
+    """Django's reset form, styled. It never reveals whether an address has
+    an account: the view shows the same "check your inbox" page either way."""
+
+    email = forms.EmailField(
+        label="Email",
+        max_length=254,
+        widget=forms.EmailInput(
+            attrs={"class": "form-control", "autocomplete": "email", "autofocus": True}
+        ),
+    )
+
+
+class CircleSetPasswordForm(SetPasswordForm):
+    """The "choose a new password" step, styled like the register form."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].label = "New password"
+        self.fields["new_password2"].label = "Confirm new password"
+        for field in self.fields.values():
+            field.widget.attrs.update({"class": "form-control", "autocomplete": "new-password"})
 
 
 class InviteMemberForm(forms.Form):
@@ -482,7 +543,10 @@ def parse_ranking(data, activities, max_rank=Outing.MAX_RANK):
 class ProfileForm(forms.ModelForm):
     email = forms.EmailField(
         required=False,
-        help_text="Only used for notification emails. Never shown to other members.",
+        help_text=(
+            "Used to reset your password and, if you opt in, for notification emails. "
+            "Never shown to other members."
+        ),
         widget=forms.EmailInput(attrs={"class": "form-control", "autocomplete": "email"}),
     )
 
@@ -496,9 +560,15 @@ class ProfileForm(forms.ModelForm):
             "email_notifications": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
 
+    # Email sits just above the notification switch that depends on it.
+    field_order = ["display_name", "home_area", "bio", "email", "email_notifications"]
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["email"].initial = self.instance.user.email
+
+    def clean_email(self):
+        return clean_account_email(self.cleaned_data.get("email"), user=self.instance.user)
 
     def clean(self):
         cleaned_data = super().clean()
@@ -527,12 +597,23 @@ class FriendRequestForm(forms.Form):
         self.user = user
 
     def clean_username(self):
-        username = self.cleaned_data["username"].strip()
+        username = self.cleaned_data["username"].strip().lstrip("@")
         User = get_user_model()
-        try:
-            target = User.objects.get(username__iexact=username)
-        except User.DoesNotExist:
-            raise forms.ValidationError("No account found with that username.")
+        # Case doesn't matter, but usernames are case-sensitive in Django, so
+        # "adapter" and "ADAPTER" can both exist: an exact match wins, and an
+        # ambiguous case-insensitive one asks for the exact spelling.
+        active = User.objects.filter(is_active=True)
+        target = active.filter(username=username).first()
+        if target is None:
+            matches = list(active.filter(username__iexact=username)[:2])
+            if not matches:
+                raise forms.ValidationError("No account found with that username.")
+            if len(matches) > 1:
+                raise forms.ValidationError(
+                    "More than one account matches that name in different capitals. "
+                    "Pick the right person from the search results."
+                )
+            target = matches[0]
         if target.pk == self.user.pk:
             raise forms.ValidationError("You can't add yourself.")
         self.cleaned_data["target"] = target

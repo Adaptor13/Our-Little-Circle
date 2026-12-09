@@ -4,7 +4,13 @@ from urllib.parse import urlencode
 from django import forms
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
-from django.contrib.auth.views import LoginView, redirect_to_login
+from django.conf import settings
+from django.contrib.auth.views import (
+    LoginView,
+    PasswordResetConfirmView,
+    PasswordResetView,
+    redirect_to_login,
+)
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import (
@@ -28,6 +34,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
 from .calendar import build_outing_ics, ics_filename
@@ -40,6 +47,8 @@ from .forms import (
     OutingForm,
     ProfileForm,
     RegistrationForm,
+    CirclePasswordResetForm,
+    CircleSetPasswordForm,
     parse_ranking,
 )
 from .models import (
@@ -52,10 +61,17 @@ from .models import (
     Outing,
     OutingImage,
     Profile,
+    MEMBER_SEARCH_MIN_LENGTH,
     display_name,
     friends_of,
+    member_search_filter,
+    search_members,
+    search_terms,
 )
 from .notifications import notify
+from . import qr
+from .mail import emails_print_to_console
+from .sharing import email_share_href, share_message
 
 LIST_FILTERS = {"all", "public", "private", "mine"}
 
@@ -258,6 +274,67 @@ class CircleLoginView(LoginView):
         return url or remembered or self.get_default_redirect_url()
 
 
+class CirclePasswordResetView(PasswordResetView):
+    """Step 1 of "Forgot your password?": ask for the account's email.
+
+    Django's view sends one email per active account with that address and a
+    usable password, and always redirects to the same "check your inbox"
+    page, so the form never reveals whether an address is registered. The
+    email also reminds people of their username, because we log in by
+    username.
+    """
+
+    form_class = CirclePasswordResetForm
+    template_name = "registration/password_reset_form.html"
+    email_template_name = "registration/password_reset_email.txt"
+    subject_template_name = "registration/password_reset_subject.txt"
+    extra_email_context = {"site_name": "Our Little Circle"}
+
+    def get_extra_email_context(self):
+        return {
+            **self.extra_email_context,
+            "reset_hours": settings.PASSWORD_RESET_TIMEOUT // 3600,
+        }
+
+    def form_valid(self, form):
+        # Django's version builds the link scheme from request.is_secure()
+        # alone. Behind a TLS-terminating proxy that can be False, so the link
+        # also uses https whenever SITE_URL does. Failures to send are logged
+        # by Django (django.contrib.auth) and the visitor still sees the same
+        # "check your inbox" page.
+        form.save(
+            use_https=self.request.is_secure() or settings.SITE_URL.startswith("https://"),
+            token_generator=self.token_generator,
+            from_email=self.from_email,
+            email_template_name=self.email_template_name,
+            subject_template_name=self.subject_template_name,
+            request=self.request,
+            html_email_template_name=self.html_email_template_name,
+            extra_email_context=self.get_extra_email_context(),
+        )
+        return super(PasswordResetView, self).form_valid(form)  # Redirect only
+
+
+def password_reset_done(request):
+    """Step 2: "check your inbox". In local dev, say where the email went."""
+    return render(
+        request,
+        "registration/password_reset_done.html",
+        {
+            "emails_to_console": settings.DEBUG and emails_print_to_console(),
+            "reset_hours": settings.PASSWORD_RESET_TIMEOUT // 3600,
+        },
+    )
+
+
+class CirclePasswordResetConfirmView(PasswordResetConfirmView):
+    """Step 3: the link from the email. Bad or used links show a
+    "request a new link" page instead of the form."""
+
+    form_class = CircleSetPasswordForm
+    template_name = "registration/password_reset_confirm.html"
+
+
 def register(request):
     next_url = auth_next(request)
     if request.user.is_authenticated:
@@ -286,6 +363,14 @@ def outing_list(request):
     filter_form = OutingFilterForm(request.GET)
     values = filter_form.values()
     outings = filter_form.filter(get_visible_outings(request.user), request.user)
+    has_advanced_filters = filter_form.has_advanced_filters
+    # Searching, Public/Private or any advanced filter. "Mine" is a view of
+    # your own outings rather than a filter, so its empty state stays "plan one".
+    is_filtered = bool(
+        has_advanced_filters
+        or values.get("q")
+        or values["visibility"] in (Outing.PUBLIC, Outing.PRIVATE)
+    )
 
     return render(
         request,
@@ -293,7 +378,19 @@ def outing_list(request):
         {
             "outings": outings,
             "filter_form": filter_form,
-            "show_advanced_filters": filter_form.has_advanced_filters,
+            "show_advanced_filters": has_advanced_filters,
+            "is_filtered": is_filtered,
+            # Accounts made before emails were required can't reset a
+            # forgotten password until they add one.
+            "needs_email": request.user.is_authenticated and not request.user.email,
+            # The welcome hero is for signed-out visitors browsing, not for
+            # members (they go straight to their outings) and not mid-search,
+            # where it would push the results below the fold.
+            "show_landing_hero": (
+                not request.user.is_authenticated
+                and not is_filtered
+                and values["visibility"] == "all"
+            ),
             "selected_visibility": values["visibility"],
             "expanded_outing_id": request.GET.get("expanded", ""),
         },
@@ -337,6 +434,9 @@ def outing_detail(request, public_id):
     activity_list = list(outing.activities.all())
     top_score = max((activity.score for activity in activity_list), default=0)
     rank_range = range(1, min(Outing.MAX_RANK, len(activity_list)) + 1)
+    # Absolute link for the share card (participants only): copy, QR, apps.
+    share_url = request.build_absolute_uri(outing.get_absolute_url())
+    share_text = share_message(outing)
 
     return render(
         request,
@@ -358,10 +458,53 @@ def outing_detail(request, public_id):
             "pending_count": outing.join_requests.filter(
                 status=JoinRequest.PENDING
             ).count(),
-            # Absolute link for the "Copy link" button (participants only).
-            "share_url": request.build_absolute_uri(outing.get_absolute_url()),
+            "share_url": share_url,
+            "share_text": share_text,
+            "share_email_href": (
+                email_share_href(share_url, outing.title, share_text) if is_participant else ""
+            ),
         },
     )
+
+
+QR_FORMATS = {
+    "svg": ("image/svg+xml", qr.to_svg),
+    "png": ("image/png", qr.to_png),
+}
+
+
+def outing_qr(request, public_id, fmt):
+    """QR code for the outing's share link, as SVG or PNG (?download=1 to save).
+
+    Only participants who can view the outing get it, the same people who see
+    the share card. Everyone else, anonymous visitors included, gets 404 (like
+    the .ics), so it reveals nothing about private outings.
+    """
+    outing = get_object_or_404(Outing, public_id=public_id)
+    if not (outing.can_view(request.user) and outing.is_participant(request.user)):
+        raise Http404
+
+    share_url = request.build_absolute_uri(outing.get_absolute_url())
+    try:
+        matrix = qr.encode(share_url)
+    except qr.QrDataTooLong:
+        # The page swaps in a friendly fallback when the image fails to load.
+        raise Http404
+    content_type, render_qr = QR_FORMATS[fmt]
+    if fmt == "svg":
+        body = render_qr(matrix, title=f"QR code for {outing.title}")
+    else:
+        body = render_qr(matrix)
+
+    response = HttpResponse(body, content_type=content_type)
+    response["Cache-Control"] = "private, no-store"
+    if fmt == "svg":
+        # The SVG is ours, but lock it down in case it's opened directly.
+        response["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
+    if request.GET.get("download"):
+        name = slugify(outing.title)[:60] or "outing"
+        response["Content-Disposition"] = f'attachment; filename="{name}-qr.{fmt}"'
+    return response
 
 
 def outing_ics(request, public_id):
@@ -1001,16 +1144,60 @@ def profile_edit(request):
 
 @login_required
 def friend_list(request):
+    """Friends, pending requests and a search box (``?q=``).
+
+    The search ignores capitals and matches part of a username or name. It
+    filters your friends list and finds other members to add (see
+    ``search_members``); everything it shows is what a profile page already
+    shows to any signed-in member.
+    """
     user = request.user
     pending = Friendship.objects.filter(status=Friendship.PENDING)
+    query = " ".join(request.GET.get("q", "").split())[:80]
+    terms = search_terms(query)
+
+    friends = friends_of(user)
+    if terms:
+        friends = friends.filter(member_search_filter(terms))
+    friend_ids = {friend.pk for friend in friends}
+
+    results = []
+    too_short = bool(terms) and len("".join(terms)) < MEMBER_SEARCH_MIN_LENGTH
+    if terms and not too_short:
+        people = [p for p in search_members(user, query) if p.pk not in friend_ids]
+        # One query for how each result relates to you.
+        relations = {}
+        for friendship in Friendship.objects.involving(user).filter(
+            Q(from_user__in=people) | Q(to_user__in=people)
+        ):
+            other_id = (
+                friendship.to_user_id if friendship.from_user_id == user.pk
+                else friendship.from_user_id
+            )
+            relations[other_id] = friendship
+        for person in people:
+            friendship = relations.get(person.pk)
+            if friendship is None:
+                state = "none"
+            elif friendship.status == Friendship.ACCEPTED:
+                state = "friends"  # Shouldn't happen: friends are listed on the left
+            elif friendship.from_user_id == user.pk:
+                state = "sent"
+            else:
+                state = "received"
+            results.append({"user": person, "state": state})
+
     return render(
         request,
         "outings/friend_list.html",
         {
-            "friends": friends_of(user),
+            "friends": friends,
             "incoming": pending.filter(to_user=user).select_related("from_user__profile"),
             "outgoing": pending.filter(from_user=user).select_related("to_user__profile"),
-            "form": FriendRequestForm(user=user),
+            "query": query,
+            "search_results": results,
+            "search_too_short": too_short,
+            "search_min_length": MEMBER_SEARCH_MIN_LENGTH,
         },
     )
 

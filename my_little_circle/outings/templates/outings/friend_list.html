@@ -11,12 +11,25 @@
     </div>
 </div>
 
+<section class="surface surface-body mb-4 friend-search" aria-labelledby="friend-search-heading" data-testid="friend-search">
+    <h2 class="visually-hidden" id="friend-search-heading">Search friends and members</h2>
+    <form method="get" action="{% url 'friend_list' %}" role="search" data-no-busy>
+        <label for="friendSearch" class="form-label fw-semibold">Find friends</label>
+        <div class="d-flex gap-2">
+            <div class="input-icon flex-grow-1">{% icon "search" 16 %}<input type="search" name="q" id="friendSearch" class="form-control" value="{{ query }}" maxlength="80" placeholder="Name or username" autocomplete="off"></div>
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if query %}<a href="{% url 'friend_list' %}" class="btn btn-ghost">Clear</a>{% endif %}
+        </div>
+    </form>
+</section>
+
 <div class="row g-4">
     <div class="col-lg-7">
         <section class="surface" aria-labelledby="friends-heading">
             <div class="surface-head">
-                <h2 id="friends-heading">{% icon "users" 18 %} Your friends <span class="text-muted fw-normal">· {{ friends|length }}</span></h2>
+                <h2 id="friends-heading">{% icon "users" 18 %} Your friends <span class="count-soft">{{ friends|length }}</span></h2>
             </div>
+            {% if query %}<p class="small text-muted px-4 pt-3 mb-0" data-testid="friends-filter-note">Showing friends matching “{{ query }}”</p>{% endif %}
             <ul class="row-list" data-testid="friends">
                 {% for friend in friends %}
                     <li>
@@ -31,29 +44,59 @@
                         </form>
                     </li>
                 {% empty %}
-                    <li class="row-empty d-block">
-                        <div class="empty-icon">{% icon "user-plus" %}</div>
-                        <strong class="d-block text-body mb-1">No friends yet</strong>
-                        Add someone by their username. Once they accept, you can invite them to outings in one click.
-                    </li>
+                    {% if query %}
+                        <li class="row-empty">None of your friends match “{{ query }}”.</li>
+                    {% else %}
+                        <li class="row-empty d-block">
+                            <div class="empty-icon">{% icon "user-plus" %}</div>
+                            <strong class="d-block text-body mb-1">No friends yet</strong>
+                            Search for someone by name or username above. Once they accept, you can invite them to outings in one click.
+                        </li>
+                    {% endif %}
                 {% endfor %}
             </ul>
         </section>
     </div>
 
     <div class="col-lg-5 d-flex flex-column gap-4">
-        <section class="surface surface-body" aria-labelledby="add-friend-heading">
-            <h2 class="section-title" id="add-friend-heading">Add a friend</h2>
-            <form method="post" action="{% url 'friend_request_send' %}" novalidate>
-                {% csrf_token %}
-                <label for="{{ form.username.id_for_label }}" class="visually-hidden">{{ form.username.label }}</label>
-                <div class="d-flex gap-2">
-                    <div class="input-icon flex-grow-1">{% icon "search" 16 %}{{ form.username }}</div>
-                    <button type="submit" class="btn btn-primary" data-busy-text="Sending…">Send</button>
-                </div>
-                <div class="form-text">Ask them for the username they signed up with.</div>
-            </form>
+        {% if query %}
+        <section class="surface" aria-labelledby="results-heading" data-testid="search-results">
+            <div class="surface-head"><h2 id="results-heading">Other people <span class="count-soft">{{ search_results|length }}</span></h2></div>
+            <ul class="row-list">
+                {% for result in search_results %}
+                    {% with person=result.user %}
+                    <li data-testid="search-result">
+                        {% avatar person "md" %}
+                        <div class="min-w-0">
+                            <a href="{% url 'profile_detail' person.username %}" class="link-quiet fw-550 d-block text-truncate">{{ person|display_name }}</a>
+                            <span class="small text-muted">@{{ person.username }}</span>
+                        </div>
+                        <div class="row-actions">
+                            {% if result.state == "sent" %}
+                                <span class="pill pill-pending">Request sent</span>
+                            {% elif result.state == "friends" %}
+                                <span class="pill pill-member">Friends</span>
+                            {% else %}
+                                <form method="post" action="{% url 'friend_request_send' %}" class="m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="username" value="{{ person.username }}">
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn btn-light btn-sm" data-busy-text="Sending…">{% if result.state == "received" %}Accept request{% else %}{% icon "user-plus" 15 %} Add friend{% endif %}</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </li>
+                    {% endwith %}
+                {% empty %}
+                    {% if search_too_short %}
+                        <li class="row-empty">Type at least {{ search_min_length }} characters to search everyone.</li>
+                    {% else %}
+                        <li class="row-empty">No one else matches “{{ query }}”. Check the spelling, or ask them for their username.</li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
         </section>
+        {% endif %}
 
         <section class="surface" aria-labelledby="incoming-heading">
             <div class="surface-head">

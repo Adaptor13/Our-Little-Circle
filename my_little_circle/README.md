@@ -79,6 +79,9 @@ Open <http://127.0.0.1:8000/>. On macOS or Linux, use `source .venv/bin/activate
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | empty | e.g. `https://circle.example.com` |
 | `GOOGLE_MAPS_EMBED_API_KEY` | empty (key-less embed) | optional |
 | `SHORT_LINK_RESOLUTION_ENABLED` / `SHORT_LINK_TIMEOUT_SECONDS` | `True` / `3` | as needed |
+| `DJANGO_EMAIL_BACKEND` | empty: emails, including password reset links, print in the runserver terminal | `brevo` (HTTPS API, works on PythonAnywhere's free tier) or `smtp` (paid plans) |
+| `BREVO_API_KEY` / `DJANGO_EMAIL_HOST*` | empty | the credentials for the mailer you picked |
+| `DEFAULT_FROM_EMAIL` / `SITE_URL` | empty / `http://127.0.0.1:8000` | a verified sender / `https://<your host>` |
 
 Generate a real secret key with:
 
@@ -97,7 +100,7 @@ While `DJANGO_DEBUG=True`, uploaded media is served from `/media/`. To fill in c
 ## Run the tests
 
 ```powershell
-python manage.py test                  # 305 tests, no internet access needed
+python manage.py test                  # 466 tests, no internet access needed
 python manage.py test outings -v 2     # list each test
 ```
 
@@ -116,7 +119,7 @@ Push branches normally (`git push -u origin main`). Don't use `git push --mirror
 
 ## Deploy to PythonAnywhere
 
-WhiteNoise serves static files once `collectstatic` has run into `staticfiles/`. Uploaded media is served by a `/media/` static mapping in PythonAnywhere's Web tab. In production, set `DJANGO_DEBUG=False`, a strong `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS=<username>.pythonanywhere.com` and `DJANGO_CSRF_TRUSTED_ORIGINS=https://<username>.pythonanywhere.com` in `.env`. The full console and Web-tab walkthrough is in [`docs/2026-12-07-pythonanywhere-deployment-prep.md`](docs/2026-12-07-pythonanywhere-deployment-prep.md).
+WhiteNoise serves static files once `collectstatic` has run into `staticfiles/`. Uploaded media is served by a `/media/` static mapping in PythonAnywhere's Web tab. In production, set `DJANGO_DEBUG=False`, a strong `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS=<username>.pythonanywhere.com` and `DJANGO_CSRF_TRUSTED_ORIGINS=https://<username>.pythonanywhere.com` in `.env`. Password reset emails need a real mailer. **PythonAnywhere's free tier blocks outbound SMTP**, so use `DJANGO_EMAIL_BACKEND=brevo` there, or upgrade and use SMTP. After setting it up, run `python manage.py send_test_email you@example.com` on the server. The step-by-step first-deploy and update guide is [`docs/2026-12-09-pythonanywhere-deployment-update.md`](docs/2026-12-09-pythonanywhere-deployment-update.md).
 
 ## Folder structure
 
@@ -180,4 +183,4 @@ These are ideas, not current features. The items shipped on 2026-12-05 are liste
 - Per-user time zones, and a built-in scheduler for `send_outing_reminders`.
 - Notification pagination and pruning, plus blocking for friend requests.
 - Full-text search once the app moves to PostgreSQL.
-- Production setup: PostgreSQL, object storage for media, hashed (manifest) static files, a configured SMTP mailer, and self-hosted front-end assets and map tiles in place of CDNs.
+- Production setup: PostgreSQL, object storage for media, hashed (manifest) static files, and self-hosted front-end assets and map tiles in place of CDNs.

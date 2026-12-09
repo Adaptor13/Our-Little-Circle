@@ -8,8 +8,8 @@ from uuid import uuid4
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import models
-from django.db.models import Exists, F, OuterRef, Q
-from django.db.models.functions import Coalesce
+from django.db.models import Case, Exists, F, IntegerField, OuterRef, Q, Value, When
+from django.db.models.functions import Coalesce, Lower
 from django.urls import reverse
 from django.utils import timezone
 
@@ -736,6 +736,72 @@ def friends_of(user):
 
 def are_friends(a, b):
     return Friendship.objects.between(a, b).filter(status=Friendship.ACCEPTED).exists()
+
+
+# --- member search (Friends page) -----------------------------------------------
+
+MEMBER_SEARCH_MIN_LENGTH = 2  # Searching everyone needs at least this many characters
+MEMBER_SEARCH_LIMIT = 20
+MEMBER_SEARCH_MAX_TERMS = 5
+
+
+def search_terms(query):
+    """Split a search box value into words, case and extra spaces ignored.
+
+    A leading "@" is dropped so "@Adapter" works like "adapter".
+    """
+    words = (word.lstrip("@") for word in (query or "").split())
+    return [word for word in words if word][:MEMBER_SEARCH_MAX_TERMS]
+
+
+def member_search_filter(terms, prefix=""):
+    """Q matching users where *every* term appears, ignoring case, somewhere
+    in their username, profile display name, first or last name.
+
+    Email addresses are deliberately not searched: they're private. ``prefix``
+    lets the same filter run through a relation.
+    """
+    condition = Q()
+    for term in terms:
+        condition &= (
+            Q(**{f"{prefix}username__icontains": term})
+            | Q(**{f"{prefix}profile__display_name__icontains": term})
+            | Q(**{f"{prefix}first_name__icontains": term})
+            | Q(**{f"{prefix}last_name__icontains": term})
+        )
+    return condition
+
+
+def search_members(viewer, query, limit=MEMBER_SEARCH_LIMIT):
+    """Active members other than ``viewer`` matching ``query`` (see
+    ``member_search_filter``). The exact username comes first, then the same
+    name in other capitals, then usernames that start with the first word, then
+    the rest alphabetically.
+
+    Returns an empty queryset for anonymous viewers or queries shorter than
+    ``MEMBER_SEARCH_MIN_LENGTH`` characters, so one letter can't list everyone.
+    """
+    User = get_user_model()
+    terms = search_terms(query)
+    if not viewer.is_authenticated or len("".join(terms)) < MEMBER_SEARCH_MIN_LENGTH:
+        return User.objects.none()
+    whole = " ".join(terms)
+    return (
+        User.objects.filter(is_active=True)
+        .exclude(pk=viewer.pk)
+        .filter(member_search_filter(terms))
+        .select_related("profile")
+        .annotate(
+            match_rank=Case(
+                When(username=whole, then=Value(0)),
+                When(username__iexact=whole, then=Value(1)),
+                When(username__istartswith=terms[0], then=Value(2)),
+                default=Value(3),
+                output_field=IntegerField(),
+            )
+        )
+        .order_by("match_rank", Lower("username"), "username")[:limit]
+    )
 
 
 # --- notifications -------------------------------------------------------------

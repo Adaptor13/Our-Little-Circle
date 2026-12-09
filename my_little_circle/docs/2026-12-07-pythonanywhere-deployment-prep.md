@@ -1,5 +1,7 @@
 # 2026-12-07 — PythonAnywhere deployment preparation
 
+> **Superseded for deploy steps** by [`2026-12-09-pythonanywhere-deployment-update.md`](2026-12-09-pythonanywhere-deployment-update.md), which adds email for password resets (free-tier SMTP is blocked, so it uses the Brevo HTTPS backend), logging, and the update procedure. The "Free-tier caveats" below said Gmail SMTP works on free accounts; treat that as wrong and follow the new guide.
+
 Goal: make the repository deployable on PythonAnywhere's free tier (`<username>.pythonanywhere.com`) and clean up the local scratch files left behind by the UI polish loop.
 
 ## What changed

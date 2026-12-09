@@ -72,10 +72,13 @@ def env_str(name, default="", environ=None):
     return environ.get(name, default)
 
 
-def env_bool(name, default=False, environ=None):
+def env_bool(name, default=False, environ=None, blank_is_default=False):
+    """True/false from the environment. A blank value means False, unless
+    ``blank_is_default``: use that for settings that default to *on* (TLS,
+    secure cookies), so an empty ``NAME=`` line can't silently weaken them."""
     environ = os.environ if environ is None else environ
     raw = environ.get(name)
-    if raw is None:
+    if raw is None or (blank_is_default and not raw.strip()):
         return default
     value = raw.strip().lower()
     if value in TRUE_VALUES:

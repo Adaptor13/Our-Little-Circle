@@ -4,12 +4,13 @@
 {% block title %}Outings | Our Little Circle{% endblock %}
 
 {% block content %}
-{% if not user.is_authenticated %}
-    <section class="hero mb-4 mb-md-5" aria-labelledby="hero-title">
+{% if show_landing_hero %}
+    <section class="hero hero-band mb-4 mb-lg-5" aria-labelledby="hero-title" data-testid="landing-hero">
+        <div class="hero-texture" aria-hidden="true"></div>
         <div class="hero-copy">
             <h1 id="hero-title">Pick a day, pick a place, bring your people.</h1>
             <p class="lead">Our Little Circle is where friends suggest outings, vote on what to do, and find the meeting spot, so nobody has to scroll back through the group chat.</p>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="hero-actions d-flex flex-wrap gap-2">
                 <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Create an account</a>
                 <a href="{% url 'login' %}" class="btn btn-light btn-lg">Log in</a>
             </div>
@@ -26,18 +27,31 @@
     </section>
 {% endif %}
 
-<div class="page-header">
+<div class="page-header" data-testid="list-header">
     <div>
-        <h1 class="page-title">{% if selected_visibility == "mine" %}My outings{% else %}Outings{% endif %}</h1>
-        <p class="page-subtitle">
-            {% if selected_visibility == "mine" %}Outings you're organizing.{% elif user.is_authenticated %}Everything you've been invited to, plus public outings you can join.{% else %}Public outings you can ask to join.{% endif %}
-        </p>
+        {% if show_landing_hero %}
+            {# The hero holds the page's only h1. #}
+            <h2 class="page-title">Public outings</h2>
+            <p class="page-subtitle">Ask to join any of these. Log in to see outings you've been invited to.</p>
+        {% else %}
+            <h1 class="page-title">{% if selected_visibility == "mine" %}My outings{% else %}Outings{% endif %}</h1>
+            <p class="page-subtitle">
+                {% if selected_visibility == "mine" %}Outings you're organizing.{% elif user.is_authenticated %}Everything you've been invited to, plus public outings you can join.{% else %}Public outings you can ask to join.{% endif %}
+            </p>
+        {% endif %}
     </div>
     {% if user.is_authenticated %}
         {# The header has this action from "sm" up; phones get it here. #}
         <a href="{% url 'outing_create' %}" class="btn btn-primary d-sm-none">{% icon "plus" 18 %} New outing</a>
     {% endif %}
 </div>
+
+{% if needs_email %}
+    <div class="alert alert-info mb-3" role="note" data-testid="add-email-nudge">
+        {% icon "info" %}
+        <div>Add an email address to your profile so you can reset your password if you ever forget it. <a href="{% url 'profile_edit' %}" class="alert-link">Add your email</a></div>
+    </div>
+{% endif %}
 
 <form method="get" class="surface filter-bar mb-3" role="search" aria-label="Search and filter outings" data-testid="outing-filters" data-no-busy>
     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -83,8 +97,8 @@
 
 {% with total=outings|length %}
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <p class="result-meta mb-0" aria-live="polite">{{ total }} outing{{ total|pluralize }}{% if show_advanced_filters or filter_form.q.value %} match your filters{% endif %}</p>
-    {% if show_advanced_filters or filter_form.q.value %}<a href="{% url 'outing_list' %}" class="small">Clear filters</a>{% endif %}
+    <p class="result-meta mb-0" aria-live="polite">{{ total }} outing{{ total|pluralize }}{% if is_filtered %} match your filters{% endif %}</p>
+    {% if is_filtered %}<a href="{% url 'outing_list' %}" class="small">Clear filters</a>{% endif %}
 </div>
 {% endwith %}
 
@@ -281,7 +295,7 @@
     {% empty %}
     <div class="col-12">
         <div class="surface empty-state">
-            {% if show_advanced_filters or filter_form.q.value %}
+            {% if is_filtered %}
                 <span class="empty-icon">{% icon "search" %}</span>
                 <h2>No outings match these filters.</h2>
                 <p>Try a different search term or widen the date range.</p>
@@ -292,6 +306,9 @@
                 {% if user.is_authenticated %}
                     <p>{% if selected_visibility == "mine" %}You haven't organized anything yet.{% else %}Nothing here yet.{% endif %} Start one. It takes less than a minute.</p>
                     <a href="{% url 'outing_create' %}" class="btn btn-primary">{% icon "plus" 18 %} Plan your first outing</a>
+                {% elif show_landing_hero %}
+                    {# The hero above already has the sign-up button. #}
+                    <p class="mb-0">Public outings will show up here as soon as someone shares one.</p>
                 {% else %}
                     <p>Public outings will show up here. Sign up to plan your own.</p>
                     <a href="{% url 'register' %}" class="btn btn-primary">Create an account</a>

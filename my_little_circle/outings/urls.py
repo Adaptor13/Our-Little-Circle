@@ -9,7 +9,19 @@ urlpatterns = [
     path("map/", views.outing_map, name="outing_map"),
     path("<uuid:public_id>/", views.outing_detail, name="outing_detail"),
     path("<uuid:public_id>/calendar.ics", views.outing_ics, name="outing_ics"),
-    path("<uuid:public_id>/edit/", views.outing_update, name="outing_update"),
+    path(
+        "<uuid:public_id>/qr.svg",
+        views.outing_qr,
+        {"fmt": "svg"},
+        name="outing_qr_svg",
+    ),
+    path(
+        "<uuid:public_id>/qr.png",
+        views.outing_qr,
+        {"fmt": "png"},
+        name="outing_qr_png",
+    ),
+    path("<uuid:public_id>/edit/",views.outing_update, name="outing_update"),
     path("<uuid:public_id>/delete/", views.outing_delete, name="outing_delete"),
     path(
         "<uuid:public_id>/images/<int:image_id>/delete/",

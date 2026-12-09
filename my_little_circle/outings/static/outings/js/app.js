@@ -75,6 +75,26 @@
         }
     }, true);
 
+    // Shared by hooks 7 and 8: copy text, preferring the async Clipboard API,
+    // then execCommand on the read-only field. Resolves to true on success.
+    const copyText = async (text, field) => {
+        if (navigator.clipboard && window.isSecureContext) {
+            try { await navigator.clipboard.writeText(text); return true; } catch (error) { /* fall through */ }
+        }
+        if (!field) return false;
+        field.select();
+        try { return document.execCommand("copy"); } catch (error) { return false; }
+    };
+
+    // A status line ([data-copy-status], role=status) that clears itself.
+    const statusTimers = new WeakMap();
+    const announce = (status, message, ms) => {
+        if (!status) return;
+        window.clearTimeout(statusTimers.get(status));
+        status.textContent = message;
+        statusTimers.set(status, window.setTimeout(() => { status.textContent = ""; }, ms));
+    };
+
     // 7. Copy-to-clipboard: <button data-copy-target="inputId" data-copied-text="Copied!" hidden>.
     //    The button stays hidden without JS; the read-only field is the fallback.
     document.querySelectorAll("[data-copy-target]").forEach((button) => {
@@ -87,31 +107,87 @@
         button.hidden = false;
         field.addEventListener("focus", () => field.select());
 
-        const legacyCopy = () => {
-            field.select();
-            try { return document.execCommand("copy"); } catch (error) { return false; }
-        };
-
         button.addEventListener("click", async () => {
-            let ok = false;
-            if (navigator.clipboard && window.isSecureContext) {
-                try { await navigator.clipboard.writeText(field.value); ok = true; } catch (error) { ok = false; }
-            }
-            if (!ok) ok = legacyCopy();
+            const ok = await copyText(field.value, field);
             window.clearTimeout(timer);
             if (ok) {
                 label.textContent = button.dataset.copiedText || "Copied!";
                 button.classList.add("is-copied");
-                if (status) status.textContent = "Link copied to your clipboard.";
+                announce(status, "Link copied to your clipboard.", 2500);
             } else {
                 field.select();
-                if (status) status.textContent = "Couldn't copy automatically. The link is selected: press Ctrl+C (or ⌘C).";
+                announce(status, "Couldn't copy automatically. The link is selected: press Ctrl+C (or ⌘C).", 5000);
             }
             timer = window.setTimeout(() => {
                 label.textContent = original;
                 button.classList.remove("is-copied");
-                if (status) status.textContent = "";
             }, 2500);
         });
+    });
+
+    // 8. Native share sheet: <button data-native-share data-share-title/-text/-url
+    //    data-copy-source="inputId" hidden> plus an optional [data-share-fallback] link.
+    //    Where navigator.share works the button shows and the fallback hides (the
+    //    sheet already lists mail and messaging apps). Cancelling the sheet
+    //    (AbortError) is silent; any other failure copies the link instead and
+    //    says so. Without support (or JS) the button stays hidden and the
+    //    fallback link stays visible.
+    document.querySelectorAll("[data-native-share]").forEach((button) => {
+        const card = button.closest("section") || document;
+        const field = document.getElementById(button.dataset.copySource || "");
+        const status = card.querySelector("[data-copy-status]");
+        const data = {
+            title: button.dataset.shareTitle || document.title,
+            text: button.dataset.shareText || "",
+            url: button.dataset.shareUrl || (field && field.value) || window.location.href,
+        };
+        const supported = () => {
+            if (typeof navigator.share !== "function") return false;
+            if (typeof navigator.canShare !== "function") return true;
+            try { return navigator.canShare(data); } catch (error) { return false; }
+        };
+        if (!supported()) return;
+
+        button.hidden = false;
+        card.querySelectorAll("[data-share-fallback]").forEach((link) => { link.hidden = true; });
+
+        const copyInstead = async (reason) => {
+            const ok = await copyText(data.url, field);
+            if (ok) {
+                announce(status, `${reason} The link was copied instead, so you can paste it anywhere.`, 5000);
+            } else {
+                if (field) field.select();
+                announce(status, `${reason} Copy the link above to share it.`, 6000);
+            }
+        };
+
+        button.addEventListener("click", async () => {
+            if (!supported()) {
+                await copyInstead("Sharing isn't available in this browser.");
+                return;
+            }
+            try {
+                await navigator.share(data);
+            } catch (error) {
+                if (error && error.name === "AbortError") return; // The user closed the sheet.
+                await copyInstead("Couldn't open your device's share sheet.");
+            }
+        });
+    });
+
+    // 9. QR code fallback: if [data-qr-image] can't load, show [data-qr-fallback]
+    //    instead of a broken image, and hide the download links.
+    document.querySelectorAll("[data-qr-image]").forEach((image) => {
+        const container = image.closest(".share-qr") || document;
+        const showFallback = () => {
+            const frame = image.closest(".share-qr-frame") || image;
+            frame.hidden = true;
+            container.querySelectorAll("[data-qr-downloads], [data-qr-hint]").forEach((el) => { el.hidden = true; });
+            const fallback = container.querySelector("[data-qr-fallback]");
+            if (fallback) fallback.hidden = false;
+        };
+        image.addEventListener("error", showFallback);
+        // Already failed before this script ran (lazy images haven't started yet).
+        if (image.complete && image.currentSrc && !image.naturalWidth) showFallback();
     });
 })();

@@ -24,6 +24,16 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     # Before auth.urls so our login view (session return fallback) wins.
     path("accounts/login/", views.CircleLoginView.as_view(), name="login"),
+    # "Forgot your password?": the same URL names as django.contrib.auth.urls,
+    # with our styled forms and pages. password_reset_complete comes from
+    # auth.urls and renders templates/registration/password_reset_complete.html.
+    path("accounts/password_reset/", views.CirclePasswordResetView.as_view(), name="password_reset"),
+    path("accounts/password_reset/done/", views.password_reset_done, name="password_reset_done"),
+    path(
+        "accounts/reset/<uidb64>/<token>/",
+        views.CirclePasswordResetConfirmView.as_view(),
+        name="password_reset_confirm",
+    ),
     path("accounts/", include("django.contrib.auth.urls")),
     path("accounts/register/", views.register, name="register"),
     path("", include("outings.urls")),

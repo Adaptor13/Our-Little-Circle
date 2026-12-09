@@ -298,3 +298,87 @@ This round used the newly installed **frontend-design** skill as the yardstick. 
   - Voting moved the Leading state and the own-vote state together.
   - Saving the edit form showed "Changes saved."
 - `manage.py test`: **302 tests pass.** `check`: clean. `makemigrations --check`: no changes.
+
+## Iteration 5: landing hero depth and signed-in list (Ralph Loop 1: build and structure)
+
+Brief (2026-12-09): make the signed-out hero slightly richer with a texture that stays **inside the hero**, keep the page background solid, and send signed-in members straight to their outings. Yardsticks: the `frontend-design` skill and the `impeccable` skill (its craft floor). `impeccable context` found no PRODUCT.md or DESIGN.md, so the incumbent tokens in `app.css` and CLAUDE.md's UI layer are the design authority.
+
+### Findings (screenshots `l1-before-*`)
+- Signed out, the page had **two `<h1>`s**: the hero headline and the "Outings" page title.
+- The hero sat loose on the fog page. Its only depth was inside the pine panel, so the copy column looked unfinished next to it.
+- The hero showed even while a visitor was searching or filtering, which pushed the results below the fold.
+- The signed-out empty state repeated the hero's primary "Create an account" button.
+- Nothing in the view or tests pinned down who sees the hero. It hung on `{% if not user.is_authenticated %}` alone.
+
+### Design plan (reviewed against the identity rules before coding)
+- **No new colours, no visible gradient.** The hero becomes a lichen band (`--olc-brand-soft`, a 1px lichen border, a 14 px radius) on the solid fog page. The pine panel inside steps down to a 10 px radius.
+- **The one rich element** is the product's own topographic line art continuing out of the pine panel across the band.
+  - It is a fern fill masked by `contours-hero.svg`, so the existing artwork is reused with no new asset.
+  - It is feathered by a radial-gradient **mask**, so it gathers behind the panel and fades out under the headline. The mask is never painted as a fill, so the Iteration 4 rule against decorative gradients still holds.
+- The rule sits inside an `@supports (mask-image)` guard, so a browser without masks shows no texture rather than a solid fern block. `forced-colors` drops it.
+- First draft checked against the defaults: it had no eyebrow, no badge, no stat strip, no shadow and nothing extra in the copy. The texture is the one addition.
+
+### Changes
+- `outing_list` view: new `is_filtered` (search, Public/Private, or any advanced filter; "Mine" is a view, not a filter) and `show_landing_hero` (signed out, not filtering, "All" view).
+- `outing_list.html`:
+  - The hero shows only when `show_landing_hero`, with `data-testid="landing-hero"` and a decorative `.hero-texture` (`aria-hidden`).
+  - Next to the hero, the directory heading is an `<h2>` "Public outings", so the page has exactly one `<h1>`.
+  - Members (and filtered visitors) get the `<h1>` "Outings" / "My outings" header, then the filter bar directly below. The header has `data-testid="list-header"`.
+  - The "match your filters" text and the filtered empty state follow `is_filtered`, so the Public/Private segment counts too.
+  - The signed-out empty state under the hero is text only.
+- `app.css`: `.hero-band`, `.hero-texture` (masked, guarded) and the panel's radius step-down.
+- Tests: new `test_landing.py` covering the signed-out hero, one `h1`, hero order, no duplicate CTA, the hero hidden while searching or filtering, invalid filter values, a typed "Mine" URL signed out, and members (no hero, header straight into filters, "Mine" not counted as filtered, first-outing empty state, hero back after logout).
+- Found along the way: the Friends search hint had been removed from `friend_list.html`, leaving `aria-describedby="friendSearchHelp"` pointing at nothing and one stale test assertion. I dropped the dangling reference and the assertion and kept the removal.
+
+### Verification (screenshots `l1-after-*`)
+Measured in Chromium at 1280 and 390 px for: signed out, signed out searching, signed in "All", and signed in "Mine".
+- Exactly **one `h1`** in every case, with **0 px horizontal overflow**. `body` computes to `rgb(242, 244, 241)` (solid fog). The hero computes to lichen `rgb(230, 239, 230)`.
+- `.hero-texture` renders (`display: block`) and its box sits **inside** the hero's box.
+- Members and filtered visitors have no hero. Their header sits at 107 px (82 px at 390), with a 24 px gap down to the filter bar.
+- No console or page errors.
+- `manage.py test`: all pass.
+
+### Open for Loop 2
+- **Desktop:** the band's padding narrowed the pine panel, so the step descriptions now wrap and leave single words on the last line ("see it.", "join.", "leads.").
+- **Mobile:** "Create an account" and "Log in" wrap onto two rows of different widths.
+- Contrast of the lead and muted text has not yet been measured over the strongest texture under the copy.
+
+## Iteration 6: landing hero polish and edge cases (Ralph Loop 2: impeccable pass)
+
+Yardstick: the `impeccable` craft floor and polish playbook (contrast, spacing rhythm, type, states), plus `frontend-design`'s "remove one accessory" check.
+
+### Findings
+- **Contrast (measured, WCAG 2.x).** The texture can put at most `0.6 opacity × 0.13 stroke alpha ≈ 7.8%` fern over the lichen. Under the copy the mask keeps it near zero, but the worst case still counts. Worst-case background is `rgb(216, 229, 218)`.
+  - Headline in pine: 10.48:1 on plain lichen, **9.48:1** worst case. Passes.
+  - Lead in muted `#5b6a62`: 4.85:1 plain, but **4.38:1** worst case. **Fails** 4.5:1.
+- **Type.** The headline broke as "Pick a day, pick a / place, bring your / people." In the narrowed panel, three step descriptions ended in a single word.
+- **Mobile.** "Create an account" and "Log in" wrapped onto two rows of different widths.
+- **Spacing rhythm** was already right and left alone: hero → header 48 px (24 px below `lg`), header → filter bar 24 px, for every role and width.
+- **States.** These were checked and needed no changes:
+  - signed out, filtered with no matches: no hero, "0 outings match your filters" and Clear filters;
+  - signed in, "Mine": not counted as a filter, first-outing empty state;
+  - signed out with an empty directory: text-only empty state under the hero, covered by a test.
+- **Remove one accessory.** Nothing to remove. The texture is the only addition, and an inner border on the panel (an option in the plan) was not needed.
+- **Pre-existing, out of scope.** At 390 px Chromium on Windows draws a 15 px scrollbar on long pages, which leaves 375 px. The signed-out navbar then wraps "Log in / Sign up" onto a second row. Phones use overlay scrollbars, and the baseline had the same wrap.
+
+### Changes
+- `.hero-band .lead` uses `--olc-text`: **9.19:1** worst case. No new colour was added. The plan named this fallback in advance.
+- Inside the band the grid is `1fr 1fr` with a 2rem gap at `lg`, so the panel is about 40 px wider.
+- `text-wrap: balance` on the hero headline, and `text-wrap: pretty` on the lead and step descriptions.
+- `.hero-actions` buttons go full width below 576 px.
+- Tests:
+  - The texture stays hidden outside the `@supports` mask guard and under `forced-colors`.
+  - The body background stays solid.
+  - The no-match state, and the `hero-actions` hook.
+
+### Verification (screenshots `l2-after-*`)
+- 1280 px: the headline is three balanced lines ("Pick a day, pick / a place, bring / your people."). Three of the four step descriptions fit on one line.
+- 390 px: both buttons span the band at equal width.
+- The contours are visible on inspection in the band's corners and around the panel, and fade out under the copy.
+- For every state measured (signed out, signed out searching, signed out with no match, signed in "All" and "Mine", at 1280 and 390 px):
+  - one `h1`;
+  - 0 px overflow;
+  - solid fog `body`;
+  - the texture inside the hero;
+  - no console errors.
+- `manage.py test`: **409 tests pass.** `makemigrations --check`: no changes.

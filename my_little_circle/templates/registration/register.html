@@ -33,6 +33,15 @@
                     <div class="form-text" id="username-help">Friends use this to invite you. Letters, digits and @ . + - _ only.</div>
                 </div>
                 <div class="mb-3">
+                    <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                    <input type="email" name="{{ form.email.html_name }}" id="{{ form.email.id_for_label }}"
+                           value="{{ form.email.value|default:'' }}" maxlength="254"
+                           class="form-control{% if form.email.errors %} is-invalid{% endif %}"
+                           autocomplete="email" autocapitalize="none" aria-describedby="email-help" required>
+                    {% for error in form.email.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    <div class="form-text" id="email-help">{{ form.email.help_text }}</div>
+                </div>
+                <div class="mb-3">
                     <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
                     <div class="input-group has-validation">
                         <input type="password" name="{{ form.password1.html_name }}" id="{{ form.password1.id_for_label }}"

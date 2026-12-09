@@ -5,4 +5,4 @@ class OutingsConfig(AppConfig):
     name = "outings"
 
     def ready(self):
-        from . import signals  # noqa: F401  (connects the profile signal)
+        from . import checks, mail, signals  # noqa: F401  (registers deploy checks; connects the profile signal)

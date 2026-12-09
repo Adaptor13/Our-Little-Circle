@@ -512,7 +512,47 @@ a { text-underline-offset: .2em; }
 .hero-copy { align-self: center; padding: .5rem 0; }
 .hero h1 { font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem); font-weight: 800; font-stretch: var(--olc-display-stretch); line-height: .98; letter-spacing: -.03em; margin-bottom: 1.1rem; max-width: 14ch; }
 .hero .lead { color: var(--olc-muted); max-width: 36rem; font-size: 1.125rem; margin-bottom: 1.75rem; }
-.hero-panel { background: var(--olc-pine) url("../img/contours-hero.svg") center / cover; color: #e7efe9; border-radius: var(--olc-radius-lg); padding: clamp(1.5rem, 1rem + 2vw, 2.25rem); display: flex; align-items: center; }
+.hero-panel { background: var(--olc-pine) url("../img/contours-hero.svg") center / cover; color: #e7efe9; border-radius: var(--olc-radius); padding: clamp(1.5rem, 1rem + 2vw, 2.25rem); display: flex; align-items: center; }
+
+/* The band: a lichen welcome mat on the solid fog page. The pine panel's
+   contour lines carry on faintly across it (.hero-texture), feathered by a
+   radial *mask* so they gather around the panel and fade out under the
+   headline. The mask is never visible as a gradient fill. */
+.hero-band { position: relative; isolation: isolate; overflow: hidden; background: var(--olc-brand-soft); border: 1px solid #d3e2d5; border-radius: var(--olc-radius-lg); padding: clamp(1.25rem, .75rem + 2.5vw, 2.75rem); }
+.hero-band > :not(.hero-texture) { position: relative; z-index: 1; }
+/* Inside the band the panel gets an equal share, so the step text doesn't
+   wrap into one-word lines; the lead uses body text, because muted text
+   over the faintest contour line dips under 4.5:1 (see the dated doc). */
+@media (min-width: 992px) { .hero-band { grid-template-columns: 1fr 1fr; gap: 2rem; } }
+.hero-band .lead { color: var(--olc-text); }
+.hero h1 { text-wrap: balance; }
+.hero .lead, .hero-steps span { text-wrap: pretty; }
+@media (max-width: 575.98px) { .hero-actions .btn { flex: 1 1 100%; } }
+.hero-texture { display: none; }
+@supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
+    /* Without mask support there is no texture at all, never a solid block. */
+    .hero-texture {
+        display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+        background: var(--olc-brand); opacity: .6;
+        -webkit-mask-image: url("../img/contours-hero.svg"), radial-gradient(ellipse 70% 95% at 80% 55%, #000 30%, transparent 78%);
+        -webkit-mask-size: cover, 100% 100%;
+        -webkit-mask-position: center;
+        -webkit-mask-repeat: no-repeat;
+        -webkit-mask-composite: source-in;
+        mask-image: url("../img/contours-hero.svg"), radial-gradient(ellipse 70% 95% at 80% 55%, #000 30%, transparent 78%);
+        mask-size: cover, 100% 100%;
+        mask-position: center;
+        mask-repeat: no-repeat;
+        mask-composite: intersect;
+    }
+    @media (max-width: 991.98px) {
+        .hero-texture {
+            -webkit-mask-image: url("../img/contours-hero.svg"), radial-gradient(ellipse 110% 60% at 50% 88%, #000 30%, transparent 80%);
+            mask-image: url("../img/contours-hero.svg"), radial-gradient(ellipse 110% 60% at 50% 88%, #000 30%, transparent 80%);
+        }
+    }
+}
+@media (forced-colors: active) { .hero-texture { display: none; } }
 .hero-steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 1.1rem; width: 100%; }
 .hero-steps li { counter-increment: step; display: grid; grid-template-columns: 2.25rem 1fr; column-gap: .9rem; }
 .hero-steps li::before { content: counter(step); grid-row: span 2; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: var(--olc-accent); color: var(--olc-pine); font-weight: 800; display: flex; align-items: center; justify-content: center; }
@@ -566,3 +606,14 @@ a { text-underline-offset: .2em; }
 .share-card .share-copy { white-space: nowrap; }
 .share-card .share-copy.is-copied { background: var(--olc-brand); border-color: var(--olc-brand); color: #fff; }
 .share-card [data-copy-status]:empty { display: none; }
+.share-actions { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .75rem; }
+.share-actions .btn { display: inline-flex; align-items: center; gap: .375rem; }
+.share-qr { margin: .75rem 0; border-top: 1px solid var(--olc-border); padding-top: .625rem; }
+.share-qr summary { display: inline-flex; align-items: center; gap: .375rem; cursor: pointer; font-weight: 600; font-size: .875rem; color: var(--olc-brand); border-radius: 8px; padding: .125rem .25rem; margin-left: -.25rem; }
+.share-qr summary:hover { text-decoration: underline; }
+.share-qr summary:focus-visible { outline: 0; box-shadow: 0 0 0 .2rem rgba(var(--olc-brand-rgb), .25); }
+.share-qr-body { margin-top: .625rem; }
+.share-qr-frame { max-width: 220px; padding: .5rem; margin-bottom: .5rem; background: #fff; border: 1px solid var(--olc-border); border-radius: 8px; }
+.share-qr-frame img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.share-qr-downloads { display: flex; flex-wrap: wrap; gap: .25rem; margin-left: -.5rem; }
+.share-qr-downloads .btn { display: inline-flex; align-items: center; gap: .375rem; }

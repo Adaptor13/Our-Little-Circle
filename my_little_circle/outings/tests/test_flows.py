@@ -304,7 +304,7 @@ class RegistrationFlowTests(MediaTestCase):
     def test_register_logs_in_and_redirects(self):
         response = self.client.post(
             reverse("register"),
-            {"username": "newbie", "password1": PASSWORD, "password2": PASSWORD},
+            {"username": "newbie", "email": "newbie@example.com", "password1": PASSWORD, "password2": PASSWORD},
         )
         self.assertRedirects(response, reverse("outing_list"))
         self.assertTrue(User.objects.filter(username="newbie").exists())

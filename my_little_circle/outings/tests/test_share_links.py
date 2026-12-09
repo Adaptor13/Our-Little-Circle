@@ -124,7 +124,7 @@ class SharedLinkRegistrationTests(MediaTestCase):
         self.private = self.make_outing(title="Secret dinner")
 
     def register(self, username="newbie", next_url=None):
-        data = {"username": username, "password1": "a-Strong-pass-42", "password2": "a-Strong-pass-42"}
+        data = {"username": username, "email": f"{username}@example.com", "password1": "a-Strong-pass-42", "password2": "a-Strong-pass-42"}
         target = reverse("register")
         if next_url is not None:
             data["next"] = next_url
@@ -180,7 +180,7 @@ class SessionFallbackTests(MediaTestCase):
         self.client.get(self.url)
         response = self.client.post(
             reverse("register"),
-            {"username": "newbie", "password1": "a-Strong-pass-42", "password2": "a-Strong-pass-42"},
+            {"username": "newbie", "email": "newbie@example.com", "password1": "a-Strong-pass-42", "password2": "a-Strong-pass-42"},
         )
         self.assertRedirects(response, self.url)
         self.assertNotIn(AUTH_RETURN_SESSION_KEY, self.client.session)
@@ -226,7 +226,7 @@ class OpenRedirectTests(MediaTestCase):
             self.client.logout()
             response = self.client.post(
                 f"{reverse('register')}?next={quote(evil)}",
-                {"username": f"user{i}", "password1": "a-Strong-pass-42",
+                {"username": f"user{i}", "email": f"user{i}@example.com", "password1": "a-Strong-pass-42",
                  "password2": "a-Strong-pass-42", "next": evil},
             )
             self.assertRedirects(response, reverse("outing_list"), msg_prefix=evil)

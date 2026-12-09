@@ -25,6 +25,8 @@ from .helpers import MediaTestCase, make_image
 OUTING_ROUTES = [
     ("outing_detail", (), "get"),
     ("outing_ics", (), "get"),
+    ("outing_qr_svg", (), "get"),
+    ("outing_qr_png", (), "get"),
     ("outing_update", (), "get"),
     ("outing_update", (), "post"),
     ("outing_delete", (), "post"),
@@ -200,7 +202,7 @@ class UnauthorizedDirectAccessTests(MediaTestCase):
         for name, extra, method in OUTING_ROUTES:
             url = self.url(name, extra)
             response = getattr(self.client, method)(url, MUTATING_POST)
-            if name == "outing_ics":
+            if name in {"outing_ics", "outing_qr_svg", "outing_qr_png"}:
                 self.assertEqual(response.status_code, 404, name)
             else:
                 self.assertEqual(response.status_code, 302, f"{method.upper()} {name}")

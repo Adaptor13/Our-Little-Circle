@@ -1,5 +1,6 @@
 {% load outings_extras %}
-{# Share link for participants. Without JS the read-only field is the fallback: select it and copy. #}
+{# Share options for participants: copy link, native share (or an email fallback) and a QR code. #}
+{# Without JS the read-only field, the email link and the QR <details> all still work (app.js hooks 7–9 add the rest). #}
 <section class="surface surface-body share-card" aria-labelledby="share-heading" data-testid="share-link">
     <h2 class="side-title mb-2" id="share-heading">{% icon "link" 16 %} Share this outing</h2>
     <div class="input-group input-group-sm">
@@ -10,6 +11,33 @@
         </button>
     </div>
     <p class="form-text mb-0" data-copy-status role="status" aria-live="polite"></p>
+
+    {# One share action: the device's share sheet (it already lists WhatsApp, Messages, Mail…). #}
+    {# Where there is no share sheet (or no JS), a single email link is the fallback; app.js hook 8 swaps them. #}
+    <div class="share-actions" data-testid="share-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-native-share data-copy-source="shareUrl"
+                data-share-title="{{ outing.title }}" data-share-text="{{ share_text }}" data-share-url="{{ share_url }}" hidden>
+            {% icon "share" 15 %} Share…
+        </button>
+        <a class="btn btn-light btn-sm" href="{{ share_email_href }}" data-share-fallback>{% icon "mail" 15 %} Email link</a>
+    </div>
+
+    <details class="share-qr" data-testid="share-qr">
+        <summary>{% icon "qr" 15 %} Show QR code</summary>
+        <div class="share-qr-body">
+            <div class="share-qr-frame">
+                <img src="{% url 'outing_qr_svg' outing.public_id %}" width="200" height="200" loading="lazy"
+                     alt="QR code for the link to {{ outing.title }}" data-qr-image>
+            </div>
+            <p class="form-text mb-0" data-qr-fallback hidden>Couldn't show the QR code here. Copy the link above instead.</p>
+            <p class="form-text mb-2" data-qr-hint>Scan with a phone camera to open the outing{% if outing.visibility != "public" %}. Only invited people can see it{% endif %}.</p>
+            <div class="share-qr-downloads" data-qr-downloads>
+                <a class="btn btn-ghost btn-sm" href="{% url 'outing_qr_png' outing.public_id %}?download=1" download>{% icon "download" 15 %} Download PNG</a>
+                <a class="btn btn-ghost btn-sm" href="{% url 'outing_qr_svg' outing.public_id %}?download=1" download>{% icon "download" 15 %} Download SVG</a>
+            </div>
+        </div>
+    </details>
+
     <p class="form-text mb-0">
         {% if outing.visibility == "public" %}
             Anyone with the link can see this outing. They'll be asked to log in or sign up to join.

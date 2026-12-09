@@ -33,9 +33,11 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default=["localhost", "127.0.0.
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 if not DEBUG:
+    # PythonAnywhere terminates HTTPS at its proxy; turn on "Force HTTPS" in the
+    # Web tab rather than SECURE_SSL_REDIRECT (see the deployment guide).
     # Sensible production hardening; each can be relaxed via the environment
     # (e.g. when testing a DEBUG=False build over plain http locally).
-    SESSION_COOKIE_SECURE = env_bool("DJANGO_SECURE_COOKIES", default=True)
+    SESSION_COOKIE_SECURE = env_bool("DJANGO_SECURE_COOKIES", default=True, blank_is_default=True)
     CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
     SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", default=False)
     SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -183,19 +185,64 @@ MESSAGE_TAGS = {message_constants.ERROR: "danger"}
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-# Console by default (emails print to the log). `check --deploy` flags that as
-# an error, so production sets DJANGO_EMAIL_BACKEND to the SMTP backend.
-_CONSOLE_MAIL = "django.core.mail.backends.console.EmailBackend"
-_mail_backend = env_str("DJANGO_EMAIL_BACKEND", default=_CONSOLE_MAIL) or _CONSOLE_MAIL
+# DJANGO_EMAIL_BACKEND picks the mailer (a short name or a dotted path):
+#   (empty) / console  emails (and reset links) print, decoded, in the
+#                      runserver terminal. Local dev only: `check --deploy`
+#                      reports outings.E001.
+#   smtp               any SMTP server (Gmail app password, your host...).
+#                      PythonAnywhere's FREE tier has no outbound SMTP.
+#   brevo              Brevo's HTTPS API (outings/mail.py); works on the free
+#                      tier because api.brevo.com is allow-listed.
+MAIL_BACKEND_ALIASES = {
+    "console": "outings.mail.ReadableConsoleEmailBackend",
+    "smtp": "django.core.mail.backends.smtp.EmailBackend",
+    "brevo": "outings.mail.BrevoEmailBackend",
+}
+_mail_backend = env_str("DJANGO_EMAIL_BACKEND") or "console"
+_mail_backend = MAIL_BACKEND_ALIASES.get(_mail_backend.lower(), _mail_backend)
+# Never let a slow or blocked mail server hang a request (Django's SMTP default
+# is no timeout at all).
+EMAIL_TIMEOUT_SECONDS = env_float("DJANGO_EMAIL_TIMEOUT", default=10.0)
 MAILERS = {"default": {"BACKEND": _mail_backend}}
-if _mail_backend == "django.core.mail.backends.smtp.EmailBackend":
+if _mail_backend == MAIL_BACKEND_ALIASES["smtp"]:
+    _use_ssl = env_bool("DJANGO_EMAIL_USE_SSL", default=False, blank_is_default=True)  # port 465
     MAILERS["default"]["OPTIONS"] = {
         "host": env_str("DJANGO_EMAIL_HOST", default="localhost"),
-        "port": int(env_float("DJANGO_EMAIL_PORT", default=587)),
+        "port": int(env_float("DJANGO_EMAIL_PORT", default=465 if _use_ssl else 587)),
         "username": env_str("DJANGO_EMAIL_HOST_USER"),
         "password": env_str("DJANGO_EMAIL_HOST_PASSWORD"),
-        "use_tls": env_bool("DJANGO_EMAIL_USE_TLS", default=True),
+        # STARTTLS (587) and implicit TLS (465) are mutually exclusive.
+        "use_tls": False if _use_ssl else env_bool("DJANGO_EMAIL_USE_TLS", default=True, blank_is_default=True),
+        "use_ssl": _use_ssl,
+        "timeout": EMAIL_TIMEOUT_SECONDS,
     }
+elif _mail_backend == MAIL_BACKEND_ALIASES["brevo"]:
+    MAILERS["default"]["OPTIONS"] = {
+        "api_key": env_str("BREVO_API_KEY"),
+        "timeout": EMAIL_TIMEOUT_SECONDS,
+    }
+
+# Warnings and errors go to stderr, which PythonAnywhere writes to the web app's
+# error log (Web tab > Log files). Without this, DEBUG=False drops 500
+# tracebacks and failed emails (ADMINS is empty, so mail_admins sends nothing).
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "{levelname} {asctime} {name}: {message}", "style": "{"}},
+    "handlers": {"stderr": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "root": {"handlers": ["stderr"], "level": env_str("DJANGO_LOG_LEVEL", default="WARNING") or "WARNING"},
+    "loggers": {
+        # ERROR, not WARNING: every 404 is a django.request warning. 500s, failed
+        # reset emails (django.contrib.auth) and DisallowedHost still log.
+        # runserver's request lines use django.server, which is untouched.
+        "django": {"handlers": ["stderr"], "level": "ERROR", "propagate": False},
+    },
+}
+
+# Password reset links ("Forgot your password?") stop working after this many
+# hours, and as soon as they're used or the password changes. Django's default
+# is 3 days; a day is plenty for an emailed link.
+PASSWORD_RESET_TIMEOUT = max(1, int(env_float("PASSWORD_RESET_TIMEOUT_HOURS", default=24))) * 3600
 
 LOGIN_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "/"
