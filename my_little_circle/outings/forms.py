@@ -1,14 +1,30 @@
 from datetime import date
 
 from django import forms
+from django.db.models import Q
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm, UserCreationForm
+from django.contrib.auth.forms import (
+    AuthenticationForm,
+    PasswordResetForm,
+    SetPasswordForm,
+    UserCreationForm,
+)
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import FileExtensionValidator
 
 from .images import ImageProcessingError, optimise_upload
 from .maps import normalize_location
-from .models import Activity, ActivityComment, JoinRequest, Outing, Profile, friends_of
+from .models import (
+    Activity,
+    ActivityComment,
+    Circle,
+    CircleIdea,
+    JoinRequest,
+    Outing,
+    OutingMessage,
+    Profile,
+    friends_of,
+)
 
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp"]
@@ -109,12 +125,15 @@ class OutingForm(forms.ModelForm):
             "proposed_date",
             "end_date",
             "start_time",
+            "rsvp_deadline",
             "reminder_minutes",
             "location",
             "visibility",
             "status",
             "voting_mode",
             "banner_image",
+            "circle",
+            "auto_invite_circle_members",
         ]
         widgets = {
             "title": forms.TextInput(attrs={"class": "form-control"}),
@@ -135,10 +154,16 @@ class OutingForm(forms.ModelForm):
             "start_time": forms.TimeInput(
                 attrs={"class": "form-control", "type": "time"}, format="%H:%M"
             ),
+            "rsvp_deadline": forms.DateInput(
+                attrs={"class": "form-control", "type": "date"},
+                format="%Y-%m-%d",
+            ),
             "reminder_minutes": forms.Select(attrs={"class": "form-select"}),
             "status": forms.Select(attrs={"class": "form-select"}),
             "voting_mode": forms.Select(attrs={"class": "form-select"}),
             "visibility": forms.Select(attrs={"class": "form-select"}),
+            "circle": forms.Select(attrs={"class": "form-select"}),
+            "auto_invite_circle_members": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "location": forms.TextInput(
                 attrs={
                     "class": "form-control",
@@ -150,9 +175,26 @@ class OutingForm(forms.ModelForm):
             ),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["proposed_date"].required = True
+        # Only circles the editor belongs to, plus the current one (it stays
+        # valid if the organizer has since left that circle).
+        circles = Circle.objects.for_member(user) if user is not None else Circle.objects.none()
+        if self.instance.circle_id:
+            circles = Circle.objects.filter(
+                Q(pk__in=circles.values("pk")) | Q(pk=self.instance.circle_id)
+            )
+        circle_field = self.fields["circle"]
+        circle_field.queryset = circles.order_by("name")
+        circle_field.required = False
+        circle_field.empty_label = "No circle"
+        circle_field.help_text = (
+            "Shows this outing on the circle's page. It doesn't invite anyone by itself."
+        )
+        # A new outing linked to a circle includes later joiners by default.
+        if not self.instance.pk:
+            self.initial.setdefault("auto_invite_circle_members", True)
         self.fields["reminder_minutes"].choices = [("", "No reminder")] + Outing.REMINDER_CHOICES
         # Optional in POSTs (older clients/tests omit them): keep the current value.
         self.fields["status"].required = False
@@ -165,6 +207,9 @@ class OutingForm(forms.ModelForm):
         today = date.today().isoformat()
         if not self.instance.pk:
             self.fields["proposed_date"].widget.attrs["min"] = today
+        # No browser min while a past deadline is kept, or the form couldn't submit.
+        if not self.instance.rsvp_deadline or self.instance.rsvp_deadline >= date.today():
+            self.fields["rsvp_deadline"].widget.attrs["min"] = today
 
         slots = self.instance.remaining_gallery_slots()
         self.fields["outing_images"].max_files = slots
@@ -181,6 +226,9 @@ class OutingForm(forms.ModelForm):
         # A new time means the reminder hasn't been sent for it yet.
         if {"proposed_date", "start_time", "reminder_minutes"} & set(self.changed_data):
             outing.reminder_sent_at = None
+        # A new deadline gets its own "RSVPs close tomorrow" notice.
+        if "rsvp_deadline" in self.changed_data:
+            outing.rsvp_reminder_sent_at = None
         location_changed = "location" in self.changed_data or outing.pk is None
         if outing.needs_location_sync(location_changed):
             self.location_status = outing.sync_location_data()
@@ -196,6 +244,21 @@ class OutingForm(forms.ModelForm):
 
     def clean_status(self):
         return self.cleaned_data.get("status") or self.instance.status or Outing.PLANNED
+
+    #: Rendered next to the checkbox. An unticked checkbox sends nothing, so
+    #: this marker tells "unticked" apart from "not on the page" (keep value).
+    AUTO_INVITE_MARKER = "auto_invite_field_shown"
+
+    def clean_auto_invite_circle_members(self):
+        if self.AUTO_INVITE_MARKER not in self.data:
+            return self.instance.auto_invite_circle_members
+        return self.cleaned_data.get("auto_invite_circle_members", False)
+
+    def clean_circle(self):
+        # Omitted from the POST (older clients, or no circles to offer): keep it.
+        if self.add_prefix("circle") not in self.data:
+            return self.instance.circle if self.instance.pk else None
+        return self.cleaned_data.get("circle")
 
     def clean_voting_mode(self):
         return (
@@ -224,6 +287,12 @@ class OutingForm(forms.ModelForm):
             raise forms.ValidationError("The proposed date cannot be in the past.")
         return proposed_date
 
+    def clean_rsvp_deadline(self):
+        # Like proposed_date: a deadline that has passed can be kept on edit
+        # (the outing stays editable), but a new or changed one can't be past.
+        original = self.instance.rsvp_deadline if self.instance.pk else None
+        return check_rsvp_deadline(self.cleaned_data.get("rsvp_deadline"), original)
+
     def clean(self):
         cleaned_data = super().clean()
         proposed_date = cleaned_data.get("proposed_date")
@@ -233,6 +302,11 @@ class OutingForm(forms.ModelForm):
             self.add_error(
                 "end_date", "The end date cannot be before the proposed date."
             )
+        check_rsvp_before_outing(self, cleaned_data)
+
+        # Only circle outings can auto-include circle members.
+        if not cleaned_data.get("circle"):
+            cleaned_data["auto_invite_circle_members"] = False
 
         status = cleaned_data.get("status")
         if status and proposed_date and "status" in self.changed_data:
@@ -298,6 +372,30 @@ class RegistrationForm(UserCreationForm):
 
     def clean_email(self):
         return clean_account_email(self.cleaned_data.get("email"))
+
+
+class CircleAuthenticationForm(AuthenticationForm):
+    """Log in with a username or an email address (outings.auth_backends)."""
+
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": (
+            "That username or email and password didn’t match. Check them and try again."
+        ),
+    }
+
+    def __init__(self, request=None, *args, **kwargs):
+        super().__init__(request, *args, **kwargs)
+        field = self.fields["username"]
+        field.label = "Username or email"
+        # Emails can be longer than usernames (254 vs 150 characters).
+        field.max_length = 254
+        field.widget.attrs.update({
+            "maxlength": 254,
+            "autocomplete": "username",
+            "autocapitalize": "none",
+            "class": "form-control",
+        })
 
 
 class CirclePasswordResetForm(PasswordResetForm):
@@ -495,6 +593,29 @@ class OutingFilterForm(forms.Form):
         return outings
 
 
+class OutingMessageForm(forms.ModelForm):
+    """One chat line. Also used by the JSON send endpoint (same validation)."""
+
+    class Meta:
+        model = OutingMessage
+        fields = ["body"]
+        labels = {"body": "Message"}
+        error_messages = {"body": {"required": "Write something first."}}
+        widgets = {
+            "body": forms.Textarea(attrs={
+                "class": "form-control", "rows": 2,
+                "maxlength": OutingMessage.MAX_LENGTH,
+                "placeholder": "Running late? Parked outside? Tell the group…",
+            }),
+        }
+
+    def clean_body(self):
+        body = self.cleaned_data["body"].strip()
+        if not body:
+            raise forms.ValidationError("Write something first.")
+        return body
+
+
 class ActivityCommentForm(forms.ModelForm):
     class Meta:
         model = ActivityComment
@@ -598,23 +719,318 @@ class FriendRequestForm(forms.Form):
 
     def clean_username(self):
         username = self.cleaned_data["username"].strip().lstrip("@")
-        User = get_user_model()
-        # Case doesn't matter, but usernames are case-sensitive in Django, so
-        # "adapter" and "ADAPTER" can both exist: an exact match wins, and an
-        # ambiguous case-insensitive one asks for the exact spelling.
-        active = User.objects.filter(is_active=True)
-        target = active.filter(username=username).first()
-        if target is None:
-            matches = list(active.filter(username__iexact=username)[:2])
-            if not matches:
-                raise forms.ValidationError("No account found with that username.")
-            if len(matches) > 1:
-                raise forms.ValidationError(
-                    "More than one account matches that name in different capitals. "
-                    "Pick the right person from the search results."
-                )
-            target = matches[0]
+        target = find_member_by_username(username)
         if target.pk == self.user.pk:
             raise forms.ValidationError("You can't add yourself.")
         self.cleaned_data["target"] = target
         return username
+
+
+def find_member_by_username(username):
+    """The active user called ``username``, ignoring case, or ValidationError.
+
+    Usernames are case-sensitive in Django, so "adapter" and "ADAPTER" can both
+    exist: an exact match wins, and an ambiguous case-insensitive one asks for
+    the exact spelling rather than failing with MultipleObjectsReturned.
+    """
+    active = get_user_model().objects.filter(is_active=True)
+    target = active.filter(username=username).first()
+    if target is not None:
+        return target
+    matches = list(active.filter(username__iexact=username)[:2])
+    if not matches:
+        raise forms.ValidationError("No account found with that username.")
+    if len(matches) > 1:
+        raise forms.ValidationError(
+            "More than one account matches that name in different capitals. "
+            "Pick the right person from the search results."
+        )
+    return matches[0]
+
+
+def member_label(user):
+    """Checkbox label for a person: "Display Name (@username)" or the username."""
+    return (
+        f"{user.profile.name} (@{user.username})"
+        if user.profile.display_name else user.username
+    )
+
+
+def check_date_range(form, cleaned_data):
+    proposed_date = cleaned_data.get("proposed_date")
+    end_date = cleaned_data.get("end_date")
+    if end_date and proposed_date and end_date < proposed_date:
+        form.add_error("end_date", "The end date cannot be before the proposed date.")
+
+
+RSVP_PAST = "The RSVP deadline cannot be in the past."
+RSVP_AFTER_OUTING = "The RSVP deadline must be on or before the outing's date."
+
+
+def check_rsvp_deadline(deadline, original=None):
+    """Field-level check: a new or changed deadline can't be in the past."""
+    if deadline and deadline != original and deadline < date.today():
+        raise forms.ValidationError(RSVP_PAST)
+    return deadline
+
+
+def check_rsvp_before_outing(form, cleaned_data):
+    """Form-level check: RSVPs close on or before the (first) day of the outing."""
+    deadline = cleaned_data.get("rsvp_deadline")
+    proposed_date = cleaned_data.get("proposed_date")
+    if deadline and proposed_date and deadline > proposed_date:
+        form.add_error("rsvp_deadline", RSVP_AFTER_OUTING)
+
+
+# --- Plan the next meetup ------------------------------------------------------
+
+
+class NextMeetupForm(forms.Form):
+    """Roll an outing over into a new one: new date, same people (editable).
+
+    ``members`` offers the source's participants (and, for a circle outing the
+    user still belongs to, the circle's current members). ``activities``
+    offers the source's suggestions to carry over, none ticked by default.
+    """
+
+    title = forms.CharField(
+        max_length=200, widget=forms.TextInput(attrs={"class": "form-control"})
+    )
+    proposed_date = forms.DateField(
+        label="Date",
+        widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
+    )
+    end_date = forms.DateField(
+        label="End date",
+        required=False,
+        widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
+    )
+    start_time = forms.TimeField(
+        label="Start time",
+        required=False,
+        widget=forms.TimeInput(attrs={"class": "form-control", "type": "time"}, format="%H:%M"),
+    )
+    # Starts blank: the old deadline belonged to the old date, never carried over.
+    rsvp_deadline = forms.DateField(
+        label="RSVP by",
+        required=False,
+        widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
+    )
+    keep_location = forms.BooleanField(
+        label="Meet at the same place",
+        required=False,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+    members = forms.ModelMultipleChoiceField(
+        label="Invite",
+        queryset=get_user_model().objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+    )
+    activities = forms.ModelMultipleChoiceField(
+        label="Carry over ideas",
+        queryset=Activity.objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+    )
+
+    def __init__(self, *args, source, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.source, self.user = source, user
+        User = get_user_model()
+        participant_ids = [p.pk for p in source.participants() if p.pk != user.pk]
+        candidate_ids = set(participant_ids)
+        self.circle = None
+        if source.circle_id and source.circle.is_member(user):
+            self.circle = source.circle
+            candidate_ids |= set(
+                source.circle.memberships.exclude(user=user).values_list("user_id", flat=True)
+            )
+        self.fields["members"].queryset = (
+            User.objects.filter(pk__in=candidate_ids, is_active=True)
+            .select_related("profile")
+            .order_by("username")
+        )
+        self.fields["members"].label_from_instance = member_label
+        self.fields["activities"].queryset = source.activities.all()
+        self.fields["proposed_date"].widget.attrs["min"] = date.today().isoformat()
+        self.fields["rsvp_deadline"].widget.attrs["min"] = date.today().isoformat()
+
+        self.initial.setdefault("title", source.title)
+        self.initial.setdefault("start_time", source.start_time)
+        self.initial.setdefault("keep_location", bool(source.location))
+        self.initial.setdefault("members", participant_ids)
+        if not source.location:
+            self.fields["keep_location"].disabled = True
+
+    def clean_title(self):
+        title = self.cleaned_data["title"].strip()
+        if not title:
+            raise forms.ValidationError("Give the meetup a name.")
+        return title
+
+    def clean_proposed_date(self):
+        proposed_date = self.cleaned_data["proposed_date"]
+        if proposed_date < date.today():
+            raise forms.ValidationError("The proposed date cannot be in the past.")
+        return proposed_date
+
+    def clean_rsvp_deadline(self):
+        return check_rsvp_deadline(self.cleaned_data.get("rsvp_deadline"))
+
+    def clean(self):
+        cleaned_data = super().clean()
+        check_date_range(self, cleaned_data)
+        check_rsvp_before_outing(self, cleaned_data)
+        return cleaned_data
+
+
+# --- circles -------------------------------------------------------------------
+
+
+class CircleForm(forms.ModelForm):
+    class Meta:
+        model = Circle
+        fields = ["name", "description"]
+        labels = {"name": "Circle name", "description": "What's this group about?"}
+        widgets = {
+            "name": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "e.g. Sunday hikers"}
+            ),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+        }
+
+    def clean_name(self):
+        name = " ".join(self.cleaned_data["name"].split())
+        if not name:
+            raise forms.ValidationError("Give the circle a name.")
+        return name
+
+
+class CircleMemberForm(forms.Form):
+    """Invite people to a circle by ticking friends and/or by username.
+
+    ``cleaned_data["new_members"]`` lists everyone to invite (deduplicated).
+    Current members and people with a pending invitation are left out;
+    anyone who declined, was cancelled or left can be invited again.
+    """
+
+    username = forms.CharField(
+        label="Member's username",
+        required=False,
+        max_length=150,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Their username"}),
+    )
+    friends = forms.ModelMultipleChoiceField(
+        label="Invite friends",
+        queryset=get_user_model().objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+    )
+
+    def __init__(self, *args, circle, adder, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.circle = circle
+        member_ids = circle.memberships.values("user_id")
+        pending_ids = circle.invitations.pending().values("user_id")
+        self.fields["friends"].queryset = (
+            friends_of(adder).exclude(pk__in=member_ids).exclude(pk__in=pending_ids)
+        )
+        self.fields["friends"].label_from_instance = member_label
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip().lstrip("@")
+        if not username:
+            return ""
+        person = find_member_by_username(username)
+        if self.circle.memberships.filter(user=person).exists():
+            raise forms.ValidationError("That person is already in this circle.")
+        if self.circle.invitations.pending().filter(user=person).exists():
+            raise forms.ValidationError(
+                "That person already has an invitation waiting. They need to accept it."
+            )
+        self.cleaned_data["named_user"] = person
+        return username
+
+    def clean(self):
+        cleaned_data = super().clean()
+        people = list(cleaned_data.get("friends") or [])
+        named = cleaned_data.get("named_user")
+        if named and named not in people:
+            people.append(named)
+        if not people and not self.errors:
+            raise forms.ValidationError("Enter a username or pick at least one friend.")
+        cleaned_data["new_members"] = people
+        return cleaned_data
+
+
+class CircleIdeaForm(forms.ModelForm):
+    class Meta:
+        model = CircleIdea
+        fields = ["title", "notes"]
+        labels = {"title": "Idea", "notes": "Notes"}
+        widgets = {
+            "title": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "e.g. Night market food crawl"}
+            ),
+            "notes": forms.Textarea(attrs={"class": "form-control", "rows": 2}),
+        }
+
+    def __init__(self, *args, circle, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.circle = circle
+
+    def clean_title(self):
+        title = " ".join(self.cleaned_data["title"].split())
+        if not title:
+            raise forms.ValidationError("Write the idea first.")
+        if self.circle.ideas.filter(title__iexact=title, done_at__isnull=True).exists():
+            raise forms.ValidationError("That idea is already on the list.")
+        return title
+
+
+class CircleOutingOptionsForm(forms.Form):
+    """Extra choices when planning an outing from a circle (prefix "circle")."""
+
+    members = forms.ModelMultipleChoiceField(
+        label="Invite circle members",
+        queryset=get_user_model().objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+    )
+    ideas = forms.ModelMultipleChoiceField(
+        label="Add ideas from the bucket list as activities",
+        queryset=CircleIdea.objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+    )
+    mark_ideas_done = forms.BooleanField(
+        label="Tick the chosen ideas off the bucket list",
+        required=False,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+    auto_invite = forms.BooleanField(
+        label="Auto-include new circle members",
+        help_text=(
+            "People who join the circle later are invited while this outing is upcoming. "
+            "Untick it for a smaller sub-group outing."
+        ),
+        required=False,
+        initial=True,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+
+    def __init__(self, *args, circle, user, **kwargs):
+        kwargs.setdefault("prefix", "circle")
+        super().__init__(*args, **kwargs)
+        others = (
+            get_user_model()
+            .objects.filter(circle_memberships__circle=circle, is_active=True)
+            .exclude(pk=user.pk)
+            .select_related("profile")
+            .order_by("username")
+        )
+        self.fields["members"].queryset = others
+        self.fields["members"].label_from_instance = member_label
+        self.fields["ideas"].queryset = circle.ideas.filter(done_at__isnull=True)
+        self.initial.setdefault("members", [u.pk for u in others])

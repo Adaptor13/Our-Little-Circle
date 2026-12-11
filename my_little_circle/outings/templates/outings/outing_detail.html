@@ -15,6 +15,17 @@
     </div>
 {% endif %}
 
+{% if suggest_next %}
+    <section class="next-callout mb-4" data-testid="plan-next-callout" aria-label="Plan the next meetup">
+        <span class="place-icon" aria-hidden="true">{% icon "calendar" 18 %}</span>
+        <div class="next-callout-text">
+            <strong>{% if outing.status == "completed" %}That's a wrap.{% else %}This one's behind you.{% endif %} Keep the group going?</strong>
+            <span class="small">Start the next meetup with the same people. Votes and photos start fresh.</span>
+        </div>
+        <a href="{% url 'outing_plan_next' outing.public_id %}" class="btn btn-primary btn-sm">{% icon "plus" 16 %} Plan the next meetup</a>
+    </section>
+{% endif %}
+
 <div class="row g-4">
     <div class="col-lg-8 d-flex flex-column gap-4">
         <article class="surface overflow-hidden">
@@ -36,6 +47,7 @@
                         <span class="pill pill-private" data-testid="privacy-badge">{% icon "lock" %} Private</span>
                     {% endif %}
                     {% include "outings/_status_badge.html" %}
+                    {% if circle %}<a href="{{ circle.get_absolute_url }}" class="pill pill-member text-decoration-none" data-testid="circle-chip">{% icon "users" %} {{ circle.name }}</a>{% endif %}
                 </div>
                 <h1 class="page-title mb-2">{{ outing.title }}</h1>
                 <p class="d-flex align-items-center gap-2 text-muted mb-4">
@@ -44,6 +56,13 @@
                         {% if user.is_authenticated %}<a href="{% url 'profile_detail' outing.owner.username %}" class="link-quiet fw-550">{{ outing.owner|display_name }}</a>{% else %}<span class="fw-550 text-body">{{ outing.owner|display_name }}</span>{% endif %}
                     </span>
                 </p>
+
+                {% if previous_outing or follow_ups %}
+                    <p class="lineage" data-testid="outing-lineage">
+                        {% if previous_outing %}<span>Follows on from <a href="{{ previous_outing.get_absolute_url }}">{{ previous_outing.title }}</a>{% if previous_outing.proposed_date %} ({{ previous_outing.proposed_date|date:"M j" }}){% endif %}</span>{% endif %}
+                        {% for next in follow_ups %}<span>Next meetup: <a href="{{ next.get_absolute_url }}">{{ next.title }}</a>{% if next.proposed_date %} ({{ next.proposed_date|date:"M j" }}){% endif %}</span>{% endfor %}
+                    </p>
+                {% endif %}
 
                 <dl class="facts">
                     <div class="fact">
@@ -66,6 +85,17 @@
                             {% else %}<span class="text-muted">None</span>{% endif %}
                         </dd>
                     </div>
+                    {% if outing.rsvp_deadline %}
+                        <div class="fact" data-testid="rsvp-deadline">
+                            {% if outing.rsvp_closed %}
+                                <dt>{% icon "inbox" 16 %} RSVPs closed</dt>
+                                <dd>{{ outing.rsvp_deadline|date:"D, M j" }}</dd>
+                            {% else %}
+                                <dt>{% icon "inbox" 16 %} RSVP by</dt>
+                                <dd>{{ outing.rsvp_deadline|date:"D, M j" }}</dd>
+                            {% endif %}
+                        </div>
+                    {% endif %}
                 </dl>
                 {% if outing.proposed_date %}
                     <a href="{% url 'outing_ics' outing.public_id %}" class="btn btn-light btn-sm mt-3" download data-testid="ics-link">
@@ -79,7 +109,7 @@
                         <a href="{% url 'outing_update' outing.public_id %}" class="btn btn-primary btn-sm">{% icon "edit" 15 %} Edit</a>
                         <a href="{% url 'invite_member' outing.public_id %}" class="btn btn-light btn-sm">{% icon "user-plus" 15 %} Invite</a>
                         <a href="#organizer-tools" class="btn btn-light btn-sm">{% icon "settings" 15 %} More tools{% if pending_count %} <span class="count-badge">{{ pending_count }}</span>{% endif %}</a>
-                    {% elif user.is_authenticated and not is_participant and outing.visibility == "public" and not outing.archived_at and not user_join_request %}
+                    {% elif user.is_authenticated and not is_participant and outing.accepts_join_requests and not user_join_request %}
                         <form method="post" action="{% url 'join_outing' outing.public_id %}" class="d-grid m-0">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{% url 'outing_detail' outing.public_id %}">
@@ -251,6 +281,37 @@
                 </div>
             {% endif %}
         </section>
+
+        {% if can_chat %}
+            {# Participant-only chat. Works as plain POST + redirect; app.js hook 10 adds polling and in-place sending. #}
+            <section class="surface chat" id="chat" aria-labelledby="chat-heading" data-testid="outing-chat"
+                     data-chat data-poll-url="{% url 'outing_chat_messages' outing.public_id %}"
+                     data-last-id="{{ chat_last_id }}" data-poll-seconds="{{ chat_poll_seconds }}">
+                <div class="surface-body pb-0">
+                    <h2 class="section-title mb-1 d-flex flex-wrap align-items-center gap-2" id="chat-heading">Outing chat{% if chat_unread_count %} <span class="pill pill-chat" data-testid="chat-unread">{{ chat_unread_count }} new since your last visit</span>{% endif %}</h2>
+                    <p class="text-muted small mb-0">Only people going can see this. Handy for “running 10 minutes late” or “I’m parked outside”.</p>
+                </div>
+                {% if chat_has_older %}
+                    <div class="chat-older" data-chat-older-wrap>
+                        <span class="small text-muted" data-chat-older-note>Showing the latest {{ chat_page_size }} messages.</span>
+                        <button type="button" class="btn btn-ghost btn-sm" data-chat-older hidden>{% icon "chevron-down" 15 "chev-up" %} Load older messages</button>
+                    </div>
+                {% endif %}
+                <ol class="chat-log" data-chat-log tabindex="0" aria-label="Chat messages" aria-live="polite" aria-relevant="additions">{% for message in chat_messages %}{% include "outings/_chat_message.html" %}{% endfor %}</ol>
+                <p class="chat-empty small text-muted" data-chat-empty{% if chat_messages %} hidden{% endif %}>No messages yet. Say hi, or tell everyone how you’re getting there.</p>
+                {% if chat_can_post %}
+                    <form method="post" action="{% url 'outing_chat_send' outing.public_id %}" class="chat-form" data-chat-form data-no-busy>
+                        {% csrf_token %}
+                        <label class="visually-hidden" for="{{ chat_form.body.id_for_label }}">Message everyone going</label>
+                        {{ chat_form.body }}
+                        <button type="submit" class="btn btn-primary btn-sm">{% icon "message" 15 %} Send</button>
+                    </form>
+                    <p class="chat-status small" data-chat-status role="status" aria-live="polite"></p>
+                {% else %}
+                    <p class="chat-readonly small text-muted" data-testid="chat-readonly">This outing is archived, so its chat is read-only.</p>
+                {% endif %}
+            </section>
+        {% endif %}
     </div>
 
     <aside class="col-lg-4">
@@ -261,6 +322,7 @@
                 <div class="d-grid gap-2">
                     <a href="{% url 'outing_update' outing.public_id %}" class="btn btn-primary">{% icon "edit" 16 %} Edit outing &amp; photos</a>
                     <a href="{% url 'invite_member' outing.public_id %}" class="btn btn-light">{% icon "user-plus" 16 %} Invite people</a>
+                    <a href="{% url 'outing_plan_next' outing.public_id %}" class="btn btn-light" data-testid="plan-next-link">{% icon "calendar" 16 %} Plan the next meetup</a>
                     {% if outing.visibility == "public" %}
                         <a href="{% url 'join_request_list' outing.public_id %}" class="btn btn-light">
                             {% icon "inbox" 16 %} Join requests
@@ -282,6 +344,10 @@
                     </div>
                     <div class="form-text">Everyone going is notified of changes.</div>
                 </form>
+
+                {% if outing.rsvp_closed and outing.visibility == "public" %}
+                    <p class="small text-muted mt-3 mb-0" data-testid="rsvp-closed-owner">RSVPs closed on {{ outing.rsvp_deadline|date:"M j" }}, so the Request to join button is hidden. You can still invite people and review requests.</p>
+                {% endif %}
 
                 <div class="tool-footer">
                     {% if outing.archived_at %}
@@ -325,6 +391,7 @@
             <section class="surface surface-body rsvp-card">
                 <span class="pill pill-member">{% icon "check" %} You're going</span>
                 <p class="small text-muted mt-2 mb-0">Vote on ideas and join the conversation below. You'll be notified about changes.</p>
+                <a href="{% url 'outing_plan_next' outing.public_id %}" class="btn btn-light btn-sm mt-3" data-testid="plan-next-link">{% icon "calendar" 15 %} Plan the next meetup</a>
             </section>
         {% elif user.is_authenticated and outing.visibility == "public" and not outing.archived_at %}
             <section class="surface surface-body rsvp-card">
@@ -334,6 +401,9 @@
                 {% elif user_join_request.status == "rejected" %}
                     <span class="pill pill-muted">{% icon "x" %} Request declined</span>
                     <p class="small text-muted mt-2 mb-0">The organizer declined your request for this outing.</p>
+                {% elif outing.rsvp_closed %}
+                    <span class="pill pill-muted" data-testid="rsvp-closed">{% icon "clock" %} RSVPs closed</span>
+                    <p class="small text-muted mt-2 mb-0">Join requests closed on {{ outing.rsvp_deadline|date:"M j" }}. Ask {{ outing.owner|display_name }} if you’d still like to come.</p>
                 {% else %}
                     <h2 class="section-title mb-1">Want to come along?</h2>
                     <p class="small text-muted">Ask to join, then vote on activities and chat with the group.</p>
@@ -342,12 +412,17 @@
                         <input type="hidden" name="next" value="{% url 'outing_detail' outing.public_id %}">
                         <button type="submit" class="btn btn-primary" data-busy-text="Sending…">{% icon "user-plus" 16 %} Request to join</button>
                     </form>
+                    {% if outing.rsvp_deadline %}<p class="small text-muted mt-2 mb-0" data-testid="rsvp-by-note">RSVP by {{ outing.rsvp_deadline|date:"D, M j" }}.</p>{% endif %}
                 {% endif %}
             </section>
         {% elif not user.is_authenticated %}
             <section class="surface surface-body rsvp-card">
                 <h2 class="section-title mb-1">Join the planning</h2>
-                <p class="small text-muted">Log in or create a free account to ask to join, vote, and comment.</p>
+                {% if outing.visibility == "public" and outing.rsvp_closed %}
+                    <p class="small text-muted">RSVPs for this outing closed on {{ outing.rsvp_deadline|date:"M j" }}. Log in if you’ve been invited.</p>
+                {% else %}
+                    <p class="small text-muted">Log in or create a free account to ask to join, vote, and comment.</p>
+                {% endif %}
                 <div class="d-grid gap-2">
                     <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">Log in</a>
                     <a href="{% url 'register' %}?next={{ request.path|urlencode }}" class="btn btn-light">Create an account</a>
@@ -362,6 +437,9 @@
                 <h2 class="side-title mb-0" id="people-heading">Who's going <span class="count-soft">{{ participants|length }}</span></h2>
                 {% if is_owner %}<a href="{% url 'invite_member' outing.public_id %}" class="small fw-550 text-decoration-none">Invite</a>{% endif %}
             </div>
+            {% if circle and outing.auto_invite_circle_members %}
+                <p class="small text-muted mb-2" data-testid="auto-invite-note">New members of {{ circle.name }} are invited automatically while this outing is upcoming.</p>
+            {% endif %}
             <ul class="people-list">
                 {% for member in participants %}
                     <li>

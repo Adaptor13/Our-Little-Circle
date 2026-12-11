@@ -1,0 +1,22 @@
+{% load i18n outings_extras %}{# One chat line. Rendered on the page and inside the JSON (chat.serialize_message). Needs message, outing, is_owner, user. #}
+{# Messaging layout: your own messages sit on the right without an avatar or name; everyone else's sit on the left with both. #}
+<li class="chat-message{% if message.author_id == user.id %} is-mine{% endif %}" id="chat-message-{{ message.id }}" data-message-id="{{ message.id }}">
+    {% if message.author_id != user.id %}{% avatar message.author "xs" %}{% endif %}
+    <div class="chat-stack">
+        <div class="chat-meta">
+            {% if message.author_id == user.id %}
+                <span class="visually-hidden">{% translate "You" %}</span>
+            {% else %}
+                <a href="{% url 'profile_detail' message.author.username %}" class="chat-author link-quiet">{{ message.author|display_name }}</a>
+            {% endif %}
+            <time datetime="{{ message.created_at|date:'c' }}" title="{{ message.created_at|date:'M j, Y, g:i A' }}">{{ message.created_at|date:"M j, g:i A" }}</time>
+            {% if message.author_id == user.id or is_owner %}
+                <form method="post" action="{% url 'outing_chat_delete' outing.public_id message.id %}" class="chat-delete m-0" data-chat-delete data-no-busy>
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-sm btn-icon" aria-label="{% translate "Delete this message" %}" title="{% translate "Delete message" %}" data-confirm="{% translate "Delete this message?" %}">{% icon "trash" 14 %}</button>
+                </form>
+            {% endif %}
+        </div>
+        <div class="chat-body">{{ message.body|linebreaksbr }}</div>
+    </div>
+</li>

@@ -7,6 +7,11 @@ Run it every few minutes from cron or Windows Task Scheduler:
 An outing's reminder is due once ``starts_at - reminder`` has passed and the
 outing hasn't started yet. Each reminder is sent once (``reminder_sent_at``);
 editing the date, start time or reminder resets it.
+
+It also sends "RSVPs close tomorrow" for open public outings whose
+``rsvp_deadline`` is tomorrow: to the organizer (with the number of requests
+waiting) and to everyone going (so they can share the link in time). Sent once
+per deadline (``rsvp_reminder_sent_at``, reset when the deadline changes).
 """
 
 from datetime import date, timedelta
@@ -16,7 +21,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.formats import date_format
 
-from outings.models import Notification, Outing
+from outings.models import JoinRequest, Notification, Outing
 from outings.notifications import notify
 
 # The longest reminder is a week, so nothing further out can be due.
@@ -64,5 +69,53 @@ class Command(BaseCommand):
                 )
                 outing.reminder_sent_at = now
                 outing.save(update_fields=["reminder_sent_at"])
+        rsvp_sent = self.send_rsvp_closing(now, today, dry_run)
         verb = "would send" if dry_run else "sent"
-        self.stdout.write(self.style.SUCCESS(f"Done. Reminders {verb}: {sent}."))
+        self.stdout.write(
+            self.style.SUCCESS(f"Done. Reminders {verb}: {sent}. RSVP notices {verb}: {rsvp_sent}.")
+        )
+
+    def send_rsvp_closing(self, now, today, dry_run):
+        """Notify about public outings whose RSVPs close tomorrow (once each)."""
+        tomorrow = today + timedelta(days=1)
+        candidates = (
+            Outing.objects.active()
+            .exclude(status=Outing.COMPLETED)
+            .filter(
+                visibility=Outing.PUBLIC,
+                rsvp_deadline=tomorrow,
+                rsvp_reminder_sent_at__isnull=True,
+            )
+            .select_related("owner")
+        )
+        sent = 0
+        for outing in candidates:
+            sent += 1
+            if dry_run:
+                self.stdout.write(f"Would send RSVP notice: {outing.title} (#{outing.pk})")
+                continue
+            day = date_format(outing.rsvp_deadline, "D j M")
+            pending = outing.join_requests.filter(status=JoinRequest.PENDING).count()
+            with transaction.atomic():
+                notify(
+                    [outing.owner],
+                    Notification.RSVP_CLOSING,
+                    f"RSVPs for {outing.title} close tomorrow ({day})."
+                    + (
+                        f" {pending} join request{'s' if pending != 1 else ''} waiting for you."
+                        if pending else ""
+                    ),
+                    outing=outing,
+                    url=outing.get_absolute_url(),
+                )
+                notify(
+                    [p for p in outing.participants() if p.pk != outing.owner_id],
+                    Notification.RSVP_CLOSING,
+                    f"RSVPs for {outing.title} close tomorrow ({day}). "
+                    "Share the link if anyone else wants to come.",
+                    outing=outing,
+                    url=outing.get_absolute_url(),
+                )
+                outing.rsvp_reminder_sent_at = now
+                outing.save(update_fields=["rsvp_reminder_sent_at"])
+        return sent

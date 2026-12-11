@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import chat_views, circle_views, views
 
 urlpatterns = [
     # Outings
@@ -35,6 +35,19 @@ urlpatterns = [
     ),
     path("<uuid:public_id>/status/", views.outing_set_status, name="outing_set_status"),
     path("<uuid:public_id>/archive/", views.outing_archive, name="outing_archive"),
+    path("<uuid:public_id>/plan-next/", views.outing_plan_next, name="outing_plan_next"),
+    # Participant-only chat (JSON + polling; see chat_views.py)
+    path(
+        "<uuid:public_id>/chat/messages/",
+        chat_views.chat_messages,
+        name="outing_chat_messages",
+    ),
+    path("<uuid:public_id>/chat/send/", chat_views.chat_send, name="outing_chat_send"),
+    path(
+        "<uuid:public_id>/chat/<int:message_id>/delete/",
+        chat_views.chat_delete,
+        name="outing_chat_delete",
+    ),
     # Activities and voting
     path(
         "outings/<uuid:public_id>/activities/add/",
@@ -99,6 +112,57 @@ urlpatterns = [
         name="friend_request_respond",
     ),
     path("friends/<int:user_id>/remove/", views.friend_remove, name="friend_remove"),
+    # Circles (members only; see circle_views.py)
+    path("circles/", circle_views.circle_list, name="circle_list"),
+    path("circles/new/", circle_views.circle_create, name="circle_create"),
+    path("circles/<uuid:public_id>/", circle_views.circle_detail, name="circle_detail"),
+    path("circles/<uuid:public_id>/edit/", circle_views.circle_update, name="circle_update"),
+    path("circles/<uuid:public_id>/delete/", circle_views.circle_delete, name="circle_delete"),
+    path(
+        "circles/<uuid:public_id>/members/add/",
+        circle_views.circle_add_members,
+        name="circle_add_members",
+    ),
+    path(
+        "circles/<uuid:public_id>/invitation/accept/",
+        circle_views.circle_invite_accept,
+        name="circle_invite_accept",
+    ),
+    path(
+        "circles/<uuid:public_id>/invitation/decline/",
+        circle_views.circle_invite_decline,
+        name="circle_invite_decline",
+    ),
+    path(
+        "circles/<uuid:public_id>/invitations/<int:user_id>/cancel/",
+        circle_views.circle_invite_cancel,
+        name="circle_invite_cancel",
+    ),
+    path(
+        "circles/<uuid:public_id>/members/<int:user_id>/remove/",
+        circle_views.circle_remove_member,
+        name="circle_remove_member",
+    ),
+    path(
+        "circles/<uuid:public_id>/ideas/add/",
+        circle_views.circle_idea_create,
+        name="circle_idea_create",
+    ),
+    path(
+        "circles/<uuid:public_id>/ideas/<int:idea_id>/toggle/",
+        circle_views.circle_idea_toggle,
+        name="circle_idea_toggle",
+    ),
+    path(
+        "circles/<uuid:public_id>/ideas/<int:idea_id>/delete/",
+        circle_views.circle_idea_delete,
+        name="circle_idea_delete",
+    ),
+    path(
+        "circles/<uuid:public_id>/outings/new/",
+        circle_views.circle_outing_create,
+        name="circle_outing_create",
+    ),
     # Notifications
     path("notifications/", views.notification_list, name="notification_list"),
     path(

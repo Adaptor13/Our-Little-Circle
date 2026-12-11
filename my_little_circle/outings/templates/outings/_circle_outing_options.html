@@ -1,0 +1,50 @@
+{% load outings_extras %}
+<section class="form-section surface" data-testid="circle-options">
+    <header class="form-section-head"><div><h2>Your circle</h2><p>Everyone you tick is invited when you create the outing.</p></div></header>
+    <div class="form-section-body">
+        {% if options.non_field_errors %}<div class="text-danger small mb-2">{{ options.non_field_errors|join:" " }}</div>{% endif %}
+        <fieldset class="field mb-4">
+            <legend class="form-label fs-6">{{ options.members.label }}</legend>
+            {% if options.fields.members.queryset.exists %}
+                <div class="check-cards">
+                    {% for checkbox in options.members %}
+                        <label class="check-card" for="{{ checkbox.id_for_label }}">
+                            {{ checkbox.tag }}
+                            <span class="text-truncate">{{ checkbox.choice_label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">It's just you in this circle so far. You can invite people after creating the outing.</p>
+            {% endif %}
+            {{ options.members.errors }}
+        </fieldset>
+
+        <div class="form-check mb-4" data-testid="auto-invite-option">
+            {{ options.auto_invite }}
+            <label class="form-check-label" for="{{ options.auto_invite.id_for_label }}">{{ options.auto_invite.label }}</label>
+            <div class="form-text">{{ options.auto_invite.help_text }}</div>
+        </div>
+
+        <fieldset class="field">
+            <legend class="form-label fs-6">{{ options.ideas.label }}</legend>
+            {% if options.fields.ideas.queryset.exists %}
+                <div class="check-cards">
+                    {% for checkbox in options.ideas %}
+                        <label class="check-card" for="{{ checkbox.id_for_label }}">
+                            {{ checkbox.tag }}
+                            <span class="text-truncate">{{ checkbox.choice_label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ options.ideas.errors }}
+                <div class="form-check mt-3">
+                    {{ options.mark_ideas_done }}
+                    <label class="form-check-label" for="{{ options.mark_ideas_done.id_for_label }}">{{ options.mark_ideas_done.label }}</label>
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">The bucket list is empty. Ideas added on the circle page show up here.</p>
+            {% endif %}
+        </fieldset>
+    </div>
+</section>

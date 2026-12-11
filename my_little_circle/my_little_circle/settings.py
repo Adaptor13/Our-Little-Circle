@@ -62,6 +62,9 @@ MIDDLEWARE = [
     # Serves collected static files in production (must sit right after SecurityMiddleware).
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    # Picks the UI language: the django_language cookie set by /i18n/setlang/,
+    # then Accept-Language, then LANGUAGE_CODE. After sessions, before Common.
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -123,7 +126,17 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "en"
+
+# The header's language switcher offers exactly these. Catalogs live in
+# locale/<lang>/LC_MESSAGES/django.po; build the .mo files with
+# `manage.py compile_translations` (pure Python, no GNU gettext needed).
+LANGUAGES = [
+    ("en", "English"),
+    ("ms", "Bahasa Melayu"),
+    ("zh-hans", "简体中文"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 # Outing start times and reminders are interpreted in this zone, e.g. Asia/Kuala_Lumpur.
 TIME_ZONE = env_str("DJANGO_TIME_ZONE", default="UTC") or "UTC"
@@ -243,6 +256,14 @@ LOGGING = {
 # hours, and as soon as they're used or the password changes. Django's default
 # is 3 days; a day is plenty for an emailed link.
 PASSWORD_RESET_TIMEOUT = max(1, int(env_float("PASSWORD_RESET_TIMEOUT_HOURS", default=24))) * 3600
+
+# Username *or* email login (outings/auth_backends.py). ModelBackend stays
+# second so sessions created before this backend existed stay valid (Django
+# drops a session whose stored backend isn't listed).
+AUTHENTICATION_BACKENDS = [
+    "outings.auth_backends.UsernameOrEmailBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
 
 LOGIN_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "/"

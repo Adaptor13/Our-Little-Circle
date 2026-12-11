@@ -4,11 +4,16 @@ from .models import (
     Activity,
     ActivityComment,
     ActivityVote,
+    Circle,
+    CircleIdea,
+    CircleInvitation,
+    CircleMembership,
     Friendship,
     JoinRequest,
     Notification,
     Outing,
     OutingImage,
+    OutingMessage,
     Profile,
 )
 
@@ -30,13 +35,14 @@ class ActivityInline(admin.TabularInline):
 
 @admin.register(Outing)
 class OutingAdmin(admin.ModelAdmin):
-    list_display = ["title", "owner", "visibility", "status", "proposed_date", "start_time", "end_date", "location", "archived_at"]
+    list_display = ["title", "owner", "visibility", "status", "proposed_date", "start_time", "end_date", "rsvp_deadline", "location", "archived_at"]
     list_filter = ["visibility", "status", "voting_mode", ("archived_at", admin.EmptyFieldListFilter), "proposed_date"]
     search_fields = ["title", "description", "location", "owner__username", "public_id"]
     filter_horizontal = ["invited_members"]
+    raw_id_fields = ["circle"]
     inlines = [OutingImageInline, ActivityInline]
     # Derived from `location` on save; editing them by hand would be overwritten.
-    readonly_fields = ["public_id", "resolved_location_url", "latitude", "longitude", "coordinates_source", "reminder_sent_at"]
+    readonly_fields = ["public_id", "previous_outing", "resolved_location_url", "latitude", "longitude", "coordinates_source", "reminder_sent_at", "rsvp_reminder_sent_at"]
 
     def save_model(self, request, obj, form, change):
         location_changed = "location" in form.changed_data or not change
@@ -72,6 +78,21 @@ class ActivityCommentAdmin(admin.ModelAdmin):
     search_fields = ["body", "author__username", "activity__name"]
 
 
+@admin.register(OutingMessage)
+class OutingMessageAdmin(admin.ModelAdmin):
+    list_display = ["author", "outing", "created_at"]
+    search_fields = ["body", "author__username", "outing__title"]
+    raw_id_fields = ["outing", "author"]
+
+
+@admin.register(CircleInvitation)
+class CircleInvitationAdmin(admin.ModelAdmin):
+    list_display = ["user", "circle", "status", "invited_by", "invited_at", "responded_at"]
+    list_filter = ["status"]
+    search_fields = ["user__username", "circle__name"]
+    raw_id_fields = ["circle", "user", "invited_by"]
+
+
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
     list_display = ["user", "display_name", "home_area", "email_notifications"]
@@ -100,3 +121,26 @@ class JoinRequestAdmin(admin.ModelAdmin):
 @admin.register(OutingImage)
 class OutingImageAdmin(admin.ModelAdmin):
     list_display = ["outing", "image", "alt_text", "position"]
+
+
+class CircleMembershipInline(admin.TabularInline):
+    model = CircleMembership
+    fk_name = "circle"
+    extra = 0
+    raw_id_fields = ["user", "added_by"]
+
+
+class CircleIdeaInline(admin.TabularInline):
+    model = CircleIdea
+    extra = 0
+    fields = ["title", "notes", "suggested_by", "done_at"]
+    raw_id_fields = ["suggested_by"]
+
+
+@admin.register(Circle)
+class CircleAdmin(admin.ModelAdmin):
+    list_display = ["name", "owner", "created_at"]
+    search_fields = ["name", "owner__username", "public_id"]
+    readonly_fields = ["public_id"]
+    raw_id_fields = ["owner"]
+    inlines = [CircleMembershipInline, CircleIdeaInline]

@@ -41,8 +41,10 @@ from .calendar import build_outing_ics, ics_filename
 from .forms import (
     ActivityCommentForm,
     ActivityForm,
+    CircleAuthenticationForm,
     FriendRequestForm,
     InviteMemberForm,
+    NextMeetupForm,
     OutingFilterForm,
     OutingForm,
     ProfileForm,
@@ -68,12 +70,15 @@ from .models import (
     search_members,
     search_terms,
 )
+from .chat import annotate_unread_chat, chat_context
+from .meetups import plan_next_outing
 from .notifications import notify
 from . import qr
 from .mail import emails_print_to_console
 from .sharing import email_share_href, share_message
 
 LIST_FILTERS = {"all", "public", "private", "mine"}
+LOGIN_BACKEND = "outings.auth_backends.UsernameOrEmailBackend"
 
 
 # --- helpers ----------------------------------------------------------------
@@ -225,6 +230,8 @@ def get_visible_outings(user):
                 queryset=JoinRequest.objects.filter(user=user),
             )
         )
+        # Unread chat badge on the cards (participants only; see chat.py).
+        outings = annotate_unread_chat(outings, user)
     return outings
 
 
@@ -260,7 +267,10 @@ def save_gallery_images(outing, images):
 
 class CircleLoginView(LoginView):
     """Django's LoginView (which already validates ``next``), plus the session
-    fallback so a visitor who opened a shared outing link returns to it."""
+    fallback so a visitor who opened a shared outing link returns to it.
+    Accepts a username or an email address (outings.auth_backends)."""
+
+    authentication_form = CircleAuthenticationForm
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -344,7 +354,8 @@ def register(request):
         form = RegistrationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
+            # Two backends are configured, so name the one that logged them in.
+            login(request, user, backend=LOGIN_BACKEND)
             pop_auth_return(request)
             messages.success(request, f"Welcome to the circle, {user.username}!")
             return redirect(next_url or "outing_list")
@@ -405,7 +416,7 @@ def outing_detail(request, public_id):
         )
     )
     outing = (
-        Outing.objects.select_related("owner__profile")
+        Outing.objects.select_related("owner__profile", "circle", "previous_outing")
         .prefetch_related("images", Prefetch("activities", queryset=activities))
         .filter(public_id=public_id)
         .first()
@@ -438,6 +449,20 @@ def outing_detail(request, public_id):
     share_url = request.build_absolute_uri(outing.get_absolute_url())
     share_text = share_message(outing)
 
+    # Lineage and circle context, never revealing what the viewer can't see.
+    previous = outing.previous_outing
+    previous_outing = previous if previous and previous.can_view(request.user) else None
+    follow_ups = (
+        Outing.objects.visible_to(request.user)
+        .filter(previous_outing=outing)
+        .order_by("proposed_date", "created_at")
+    )
+    circle = outing.circle if outing.circle and outing.circle.is_member(request.user) else None
+    # The participant-only chat (chat_views.py): same plannable_by rule as the
+    # JSON endpoints, so the card never shows to someone the API would 404.
+    can_chat = outing.can_plan(request.user)
+    chat = chat_context(outing, request.user) if can_chat else {}
+
     return render(
         request,
         "outings/outing_detail.html",
@@ -460,9 +485,18 @@ def outing_detail(request, public_id):
             ).count(),
             "share_url": share_url,
             "share_text": share_text,
+            "previous_outing": previous_outing,
+            "follow_ups": follow_ups,
+            "circle": circle,
+            # Finished outings nudge participants to keep the group going.
+            "suggest_next": is_participant and (
+                outing.is_past or outing.is_archived or outing.status == Outing.COMPLETED
+            ),
             "share_email_href": (
                 email_share_href(share_url, outing.title, share_text) if is_participant else ""
             ),
+            "can_chat": can_chat,
+            **chat,
         },
     )
 
@@ -578,7 +612,7 @@ def outing_map(request):
 @login_required
 def outing_create(request):
     if request.method == "POST":
-        form = OutingForm(request.POST, request.FILES)
+        form = OutingForm(request.POST, request.FILES, user=request.user)
         if form.is_valid():
             with transaction.atomic():
                 outing = form.save(commit=False)
@@ -589,7 +623,7 @@ def outing_create(request):
             warn_if_location_unresolved(request, form)
             return redirect("outing_detail", public_id=outing.public_id)
     else:
-        form = OutingForm()
+        form = OutingForm(user=request.user)
 
     return render(request, "outings/outing_form.html", {"form": form})
 
@@ -603,7 +637,7 @@ def outing_update(request, public_id):
     old_status, old_voting_mode = outing.status, outing.voting_mode
 
     if request.method == "POST":
-        form = OutingForm(request.POST, request.FILES, instance=outing)
+        form = OutingForm(request.POST, request.FILES, instance=outing, user=request.user)
         if form.is_valid():
             with transaction.atomic():
                 outing = form.save()
@@ -629,7 +663,7 @@ def outing_update(request, public_id):
             warn_if_location_unresolved(request, form)
             return redirect("outing_detail", public_id=outing.public_id)
     else:
-        form = OutingForm(instance=outing)
+        form = OutingForm(instance=outing, user=request.user)
 
     return render(
         request, "outings/outing_form.html", {"form": form, "outing": outing}
@@ -668,6 +702,36 @@ def outing_image_delete(request, public_id, image_id):
     messages.success(request, "Photo removed.")
     return redirect(
         safe_next(request, reverse("outing_update", args=[public_id]))
+    )
+
+
+@login_required
+def outing_plan_next(request, public_id):
+    """Roll an outing over into the next meetup with the same people.
+
+    Any participant who can still see the outing may do it (it becomes their
+    outing), including after it's past or archived: that's the point.
+    """
+    source = get_object_or_404(
+        Outing.objects.plannable_by(request.user).select_related("circle"),
+        public_id=public_id,
+    )
+    if request.method == "POST":
+        form = NextMeetupForm(request.POST, source=source, user=request.user)
+        if form.is_valid():
+            outing = plan_next_outing(source, request.user, form.cleaned_data)
+            invited = outing.invited_members.count()
+            messages.success(
+                request,
+                f"“{outing.title}” is on the calendar"
+                + (f" and {invited} {'person was' if invited == 1 else 'people were'} invited." if invited else "."),
+            )
+            return redirect("outing_detail", public_id=outing.public_id)
+    else:
+        form = NextMeetupForm(source=source, user=request.user)
+
+    return render(
+        request, "outings/outing_plan_next.html", {"form": form, "source": source}
     )
 
 
@@ -779,6 +843,15 @@ def join_outing(request, public_id):
         messages.info(request, "You already own this outing.")
     elif outing.is_invited(request.user):
         messages.info(request, "You're already invited to this outing.")
+    elif outing.rsvp_closed and not outing.join_requests.filter(user=request.user).exists():
+        # Past the RSVP deadline: no new self-service requests. Existing ones
+        # fall through to the status messages below; the organizer can still
+        # invite people and review pending requests.
+        messages.warning(
+            request,
+            f"RSVPs for this outing closed on {date_format(outing.rsvp_deadline, 'M j, Y')}. "
+            "Ask the organizer if you'd still like to come.",
+        )
     else:
         join_request, created = JoinRequest.objects.get_or_create(
             outing=outing, user=request.user
@@ -838,6 +911,9 @@ def review_join_request(request, public_id, join_request_id):
             join_request.status = new_status
             join_request.save(update_fields=["status"])
             approved = new_status == JoinRequest.APPROVED
+            if approved:
+                # Approving is a direct decision: lift any earlier removal.
+                outing.excluded_members.remove(join_request.user)
             notify(
                 [join_request.user],
                 Notification.JOIN_APPROVED if approved else Notification.JOIN_REJECTED,
@@ -871,6 +947,8 @@ def invite_member(request, public_id):
             invitees = form.cleaned_data["invitees"]
             with transaction.atomic():
                 outing.invited_members.add(*invitees)
+                # A direct invitation overrides an earlier manual removal.
+                outing.excluded_members.remove(*invitees)
                 # An invitation settles any pending request from the same person.
                 outing.join_requests.filter(
                     user__in=invitees, status=JoinRequest.PENDING
@@ -911,6 +989,8 @@ def remove_member(request, public_id, user_id):
 
     with transaction.atomic():
         outing.invited_members.remove(member)
+        # Stays removed: circle auto-invites skip them until re-invited directly.
+        outing.excluded_members.add(member)
         outing.join_requests.filter(
             user=member, status=JoinRequest.APPROVED
         ).delete()

@@ -1,0 +1,74 @@
+{% extends "outings/base.html" %}
+{% load outings_extras %}
+
+{% block title %}Your circles | Our Little Circle{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9 col-xl-8">
+        <div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <h1 class="page-title">Your circles</h1>
+                <p class="page-subtitle mb-0">Lasting groups for the people you keep meeting up with: one place for members, ideas, and every outing.</p>
+            </div>
+            <a href="{% url 'circle_create' %}" class="btn btn-primary">{% icon "plus" 16 %} New circle</a>
+        </div>
+
+        {% if invitations %}
+            <section class="surface overflow-hidden mb-4 invite-panel" id="invites" aria-labelledby="invites-heading" data-testid="circle-invitations">
+                <div class="surface-head"><h2 id="invites-heading">{% icon "mail" 18 %} Invitations <span class="count-soft">{{ invitations|length }}</span></h2></div>
+                <ul class="row-list">
+                    {% for invitation in invitations %}
+                        <li>
+                            <span class="place-icon" aria-hidden="true">{% icon "users" 16 %}</span>
+                            <div class="min-w-0 flex-grow-1">
+                                <span class="fw-550 d-block text-truncate">{{ invitation.circle.name }}</span>
+                                <span class="small text-muted">{% if invitation.invited_by %}{{ invitation.invited_by|display_name }} invited you{% else %}You're invited{% endif %}. {{ invitation.member_count }} member{{ invitation.member_count|pluralize }} so far.</span>
+                                {% if invitation.circle.description %}<span class="small text-muted d-block text-truncate">{{ invitation.circle.description }}</span>{% endif %}
+                            </div>
+                            <div class="row-actions">
+                                <form method="post" action="{% url 'circle_invite_decline' invitation.circle.public_id %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-ghost btn-sm">Decline</button>
+                                </form>
+                                <form method="post" action="{% url 'circle_invite_accept' invitation.circle.public_id %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary btn-sm" data-busy-text="Joining…">{% icon "check" 15 %} Accept</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        <div class="surface overflow-hidden">
+            <ul class="row-list" data-testid="circle-list">
+                {% for circle in circles %}
+                    <li>
+                        <span class="place-icon" aria-hidden="true">{% icon "users" 16 %}</span>
+                        <div class="min-w-0 flex-grow-1">
+                            <a href="{{ circle.get_absolute_url }}" class="link-quiet fw-550 d-block text-truncate">{{ circle.name }}</a>
+                            <span class="small text-muted">
+                                {{ circle.member_count }} member{{ circle.member_count|pluralize }}{% if circle.upcoming_outings %}, next up: {{ circle.upcoming_outings.0.title }} on {{ circle.upcoming_outings.0.proposed_date|date:"M j" }}{% else %}, nothing planned yet{% endif %}
+                            </span>
+                        </div>
+                        <div class="row-actions">
+                            {% if circle.owner_id == user.pk %}<span class="pill pill-member">Organizer</span>{% endif %}
+                        </div>
+                    </li>
+                {% empty %}
+                    <li class="d-block">
+                        <div class="empty-state">
+                            <div class="empty-icon">{% icon "users" %}</div>
+                            <h2>No circles yet</h2>
+                            <p>Start one for your regular crew. Then plan meetups with everyone invited in one go, and keep a shared bucket list of things to do.</p>
+                            <a href="{% url 'circle_create' %}" class="btn btn-light">{% icon "plus" 16 %} Start a circle</a>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

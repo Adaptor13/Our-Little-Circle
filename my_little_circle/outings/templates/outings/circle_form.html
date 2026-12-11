@@ -1,0 +1,36 @@
+{% extends "outings/base.html" %}
+{% load outings_extras %}
+
+{% block title %}{% if circle %}Edit {{ circle.name }}{% else %}New circle{% endif %} | Our Little Circle{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-7">
+        <div class="mb-4">
+            <a href="{% if circle %}{{ circle.get_absolute_url }}{% else %}{% url 'circle_list' %}{% endif %}" class="btn btn-ghost btn-sm ps-1 mb-2">{% icon "arrow-left" 16 %} {% if circle %}Back to {{ circle.name }}{% else %}Your circles{% endif %}</a>
+            <h1 class="page-title">{% if circle %}Edit circle{% else %}New circle{% endif %}</h1>
+            <p class="page-subtitle">Circles are private: only members can see them.</p>
+        </div>
+
+        <form method="post" novalidate class="surface">
+            {% csrf_token %}
+            <div class="form-section-body">
+                <div class="field mb-3">
+                    <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
+                    {{ form.name }}
+                    {{ form.name.errors }}
+                </div>
+                <div class="field">
+                    <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }} <span class="optional">(optional)</span></label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 px-4 py-3 border-top">
+                <a href="{% if circle %}{{ circle.get_absolute_url }}{% else %}{% url 'circle_list' %}{% endif %}" class="btn btn-light">Cancel</a>
+                <button type="submit" class="btn btn-primary" data-busy-text="Saving…">{% if circle %}{% icon "check" 16 %} Save changes{% else %}{% icon "plus" 16 %} Create circle{% endif %}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

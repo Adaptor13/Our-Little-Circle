@@ -1,0 +1,10 @@
+{% load outings_extras %}{# RSVP deadline pill for lists. Expects: outing. Hidden once the outing is past or archived (nothing to RSVP to). #}
+{% if outing.rsvp_deadline and not outing.is_past and not outing.archived_at %}
+    {% if outing.rsvp_closed %}
+        <span class="pill pill-muted" data-testid="rsvp-badge" data-rsvp="closed">{% icon "inbox" %} RSVPs closed</span>
+    {% elif outing.rsvp_closes_soon %}
+        <span class="pill pill-pending" data-testid="rsvp-badge" data-rsvp="soon">{% icon "clock" %} RSVP by {% if outing.rsvp_days_left == 0 %}today{% else %}tomorrow{% endif %}</span>
+    {% else %}
+        <span class="pill pill-planned" data-testid="rsvp-badge" data-rsvp="open">{% icon "inbox" %} RSVP by {{ outing.rsvp_deadline|date:"M j" }}</span>
+    {% endif %}
+{% endif %}

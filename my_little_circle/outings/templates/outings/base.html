@@ -1,5 +1,5 @@
-{% load static outings_extras %}<!doctype html>
-<html lang="en">
+{% load static i18n outings_extras %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,11 +15,11 @@
     {% block extra_head %}{% endblock %}
 </head>
 <body class="min-vh-100 d-flex flex-column">
-    <a class="visually-hidden-focusable btn btn-primary position-absolute m-2" style="z-index: 2000" href="#main">Skip to content</a>
+    <a class="visually-hidden-focusable btn btn-primary position-absolute m-2" style="z-index: 2000" href="#main">{% translate "Skip to content" %}</a>
 
     {% with url_name=request.resolver_match.url_name %}
     <header class="app-nav">
-        <nav class="navbar navbar-expand-md" aria-label="Main">
+        <nav class="navbar navbar-expand-lg" aria-label="{% translate "Main" %}">
             <div class="container">
                 <a class="brand me-3" href="{% url 'outing_list' %}">
                     <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
@@ -29,70 +29,101 @@
                     <span>Our Little Circle</span>
                 </a>
 
-                <div class="d-flex align-items-center gap-1 ms-auto order-md-last">
+                <div class="nav-tools d-flex align-items-center gap-1 ms-auto order-lg-last{% if user.is_authenticated %} is-signed-in{% endif %}">
+                    {% get_available_languages as LANGUAGES %}{% get_language_info_list for LANGUAGES as site_languages %}
+                    <div class="dropdown lang-switcher" data-testid="language-switcher">
+                        {% get_language_info for LANGUAGE_CODE as current_language %}
+                        <button class="btn btn-ghost btn-sm lang-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                aria-label="{% translate "Language" %}: {{ current_language.name_local }}" title="{% translate "Language" %}">
+                            {% icon "globe" 18 %}
+                            <span class="lang-name" lang="{{ current_language.code }}">{{ current_language.name_local }}</span>
+                            {% icon "chevron-down" 14 "text-muted lang-chevron" %}
+                        </button>
+                        {# One POST form; each language is a submit button, so it works without JS too. #}
+                        <form method="post" action="{% url 'set_language' %}" class="dropdown-menu dropdown-menu-end lang-menu">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% language_return_path %}">
+                            <h6 class="dropdown-header">{% translate "Language" %}</h6>
+                            {% for language in site_languages %}
+                                <button type="submit" name="language" value="{{ language.code }}" lang="{{ language.code }}"
+                                        class="dropdown-item{% if language.code == LANGUAGE_CODE %} active{% endif %}"
+                                        {% if language.code == LANGUAGE_CODE %}aria-current="true"{% endif %} data-testid="language-option-{{ language.code }}">
+                                    <span>{{ language.name_local }}</span>
+                                    {% if language.code == LANGUAGE_CODE %}{% icon "check" 16 "ms-auto" %}{% endif %}
+                                </button>
+                            {% endfor %}
+                        </form>
+                    </div>
                     {% if user.is_authenticated %}
                         <a href="{% url 'outing_create' %}" class="btn btn-primary btn-sm d-none d-sm-inline-flex me-1">
-                            {% icon "plus" 16 %} New outing
+                            {% icon "plus" 16 %} {% translate "New outing" %}
                         </a>
                         {% with unread=unread_notification_count %}
                             <a class="btn btn-ghost btn-icon nav-bell" href="{% url 'notification_list' %}"
                                data-testid="nav-notifications" data-unread-count="{{ unread }}"
-                               aria-label="Notifications{% if unread %}, {{ unread }} unread{% endif %}">
+                               aria-label="{% translate "Notifications" %}{% if unread %}, {% blocktranslate with n=unread %}{{ n }} unread{% endblocktranslate %}{% endif %}">
                                 {% icon "bell" 20 %}
                                 {% if unread %}<span class="count" aria-hidden="true">{% if unread > 9 %}9+{% else %}{{ unread }}{% endif %}</span>{% endif %}
                             </a>
                         {% endwith %}
                         <div class="dropdown">
-                            <button class="account-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu for {{ user|display_name }}">
+                            <button class="account-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% blocktranslate with name=user|display_name %}Account menu for {{ name }}{% endblocktranslate %}">
                                 {% avatar user "sm" %}
-                                <span class="d-none d-lg-inline">{{ user|display_name }}</span>
-                                {% icon "chevron-down" 14 "text-muted d-none d-lg-inline" %}
+                                <span class="d-none d-xl-inline">{{ user|display_name }}</span>
+                                {% icon "chevron-down" 14 "text-muted d-none d-xl-inline" %}
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><h6 class="dropdown-header">Signed in as <strong>@{{ user.username }}</strong></h6></li>
-                                <li><a class="dropdown-item" href="{% url 'profile_detail' user.username %}">{% icon "user" 16 %} Your profile</a></li>
-                                <li><a class="dropdown-item" href="{% url 'friend_list' %}">{% icon "users" 16 %} Friends</a></li>
-                                <li><a class="dropdown-item" href="{% url 'profile_edit' %}">{% icon "edit" 16 %} Edit profile</a></li>
+                                <li><h6 class="dropdown-header">{% blocktranslate with username=user.username %}Signed in as <strong>@{{ username }}</strong>{% endblocktranslate %}</h6></li>
+                                <li><a class="dropdown-item" href="{% url 'profile_detail' user.username %}">{% icon "user" 16 %} {% translate "Your profile" %}</a></li>
+                                <li><a class="dropdown-item" href="{% url 'friend_list' %}">{% icon "users" 16 %} {% translate "Friends" %}</a></li>
+                                <li><a class="dropdown-item" href="{% url 'profile_edit' %}">{% icon "edit" 16 %} {% translate "Edit profile" %}</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form method="post" action="{% url 'logout' %}" class="m-0">
                                         {% csrf_token %}
-                                        <button type="submit" class="dropdown-item">{% icon "logout" 16 %} Log out</button>
+                                        <button type="submit" class="dropdown-item">{% icon "logout" 16 %} {% translate "Log out" %}</button>
                                     </form>
                                 </li>
                             </ul>
                         </div>
                     {% else %}
-                        <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Log in</a>
-                        <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Sign up</a>
+                        {# Phones: Log in (and below 360 px Sign up) move into the menu so the bar stays one row. #}
+                        <a href="{% url 'login' %}" class="btn btn-ghost btn-sm d-none d-sm-inline-flex">{% translate "Log in" %}</a>
+                        <a href="{% url 'register' %}" class="btn btn-primary btn-sm nav-signup">{% translate "Sign up" %}</a>
                     {% endif %}
                     <button class="navbar-toggler border-0 ms-1 px-2" type="button"
                             data-bs-toggle="collapse" data-bs-target="#mainNavigation"
-                            aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+                            aria-controls="mainNavigation" aria-expanded="false" aria-label="{% translate "Toggle navigation" %}">
                         <span class="navbar-toggler-icon"></span>
                     </button>
                 </div>
 
                 <div class="collapse navbar-collapse" id="mainNavigation">
-                    <div class="navbar-nav gap-md-1">
+                    <div class="navbar-nav gap-lg-1">
                         <a class="nav-link{% if url_name == 'outing_list' and request.GET.visibility != 'mine' %} active{% endif %}"
                            href="{% url 'outing_list' %}"{% if url_name == 'outing_list' and request.GET.visibility != 'mine' %} aria-current="page"{% endif %}>
-                            {% icon "compass" 17 %} Outings
+                            {% icon "compass" 17 %} {% translate "Outings" %}
                         </a>
                         {% if user.is_authenticated %}
                             <a class="nav-link{% if url_name == 'outing_list' and request.GET.visibility == 'mine' %} active{% endif %}"
                                href="{% url 'outing_list' %}?visibility=mine"{% if request.GET.visibility == 'mine' %} aria-current="page"{% endif %}>
-                                {% icon "star" 17 %} My outings
+                                {% icon "star" 17 %} {% translate "My outings" %}
                             </a>
                         {% endif %}
                         <a class="nav-link{% if url_name == 'outing_map' %} active{% endif %}" href="{% url 'outing_map' %}"{% if url_name == 'outing_map' %} aria-current="page"{% endif %}>
-                            {% icon "map" 17 %} Map
+                            {% icon "map" 17 %} {% translate "Map" %}
                         </a>
                         {% if user.is_authenticated %}
-                            <a class="nav-link{% if url_name == 'friend_list' %} active{% endif %}" href="{% url 'friend_list' %}"{% if url_name == 'friend_list' %} aria-current="page"{% endif %}>
-                                {% icon "users" 17 %} Friends
+                            <a class="nav-link{% if url_name|slice:':7' == 'circle_' %} active{% endif %}" href="{% url 'circle_list' %}"{% if url_name|slice:':7' == 'circle_' %} aria-current="page"{% endif %}>
+                                {% icon "circles" 17 %} {% translate "Circles" %}
                             </a>
-                            <a class="nav-link d-sm-none" href="{% url 'outing_create' %}">{% icon "plus" 17 %} New outing</a>
+                            <a class="nav-link{% if url_name == 'friend_list' %} active{% endif %}" href="{% url 'friend_list' %}"{% if url_name == 'friend_list' %} aria-current="page"{% endif %}>
+                                {% icon "users" 17 %} {% translate "Friends" %}
+                            </a>
+                            <a class="nav-link d-sm-none" href="{% url 'outing_create' %}">{% icon "plus" 17 %} {% translate "New outing" %}</a>
+                        {% else %}
+                            <a class="nav-link d-sm-none" href="{% url 'login' %}">{% icon "user" 17 %} {% translate "Log in" %}</a>
+                            <a class="nav-link nav-signup-menu" href="{% url 'register' %}">{% icon "plus" 17 %} {% translate "Sign up" %}</a>
                         {% endif %}
                     </div>
                 </div>
@@ -108,7 +139,7 @@
                      {% if message.tags == 'success' or message.tags == 'info' %}data-autodismiss{% endif %}>
                     {% if message.tags == 'success' %}{% icon "check-circle" %}{% elif message.tags == 'danger' or message.tags == 'warning' %}{% icon "alert" %}{% else %}{% icon "info" %}{% endif %}
                     <div class="flex-grow-1 pe-3">{{ message }}</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% translate "Close" %}"></button>
                 </div>
             {% endfor %}
         </div>
@@ -121,10 +152,10 @@
     <footer class="app-footer py-4 mt-auto">
         <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
             <span>© {% now "Y" %} Our Little Circle</span>
-            <nav class="d-flex gap-3" aria-label="Footer">
-                <a href="{% url 'outing_list' %}">Outings</a>
-                <a href="{% url 'outing_map' %}">Map</a>
-                {% if user.is_authenticated %}<a href="{% url 'notification_list' %}">Notifications</a>{% endif %}
+            <nav class="d-flex gap-3" aria-label="{% translate "Footer" %}">
+                <a href="{% url 'outing_list' %}">{% translate "Outings" %}</a>
+                <a href="{% url 'outing_map' %}">{% translate "Map" %}</a>
+                {% if user.is_authenticated %}<a href="{% url 'notification_list' %}">{% translate "Notifications" %}</a>{% endif %}
             </nav>
         </div>
     </footer>

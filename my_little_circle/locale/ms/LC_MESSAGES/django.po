@@ -1,0 +1,166 @@
+# Malay translations for Our Little Circle.
+# Hand-maintained (no GNU gettext needed). After editing, run:
+#     manage.py compile_translations
+# test_i18n checks that every template string is here and the .mo is current.
+msgid ""
+msgstr ""
+"Project-Id-Version: Our Little Circle\n"
+"Language: ms\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Skip to content"
+msgstr "Langkau ke kandungan"
+
+msgid "Main"
+msgstr "Utama"
+
+msgid "Language"
+msgstr "Bahasa"
+
+msgid "New outing"
+msgstr "Acara baharu"
+
+msgid "Notifications"
+msgstr "Pemberitahuan"
+
+msgid "%(n)s unread"
+msgstr "%(n)s belum dibaca"
+
+msgid "Account menu for %(name)s"
+msgstr "Menu akaun untuk %(name)s"
+
+msgid "Signed in as <strong>@%(username)s</strong>"
+msgstr "Log masuk sebagai <strong>@%(username)s</strong>"
+
+msgid "Your profile"
+msgstr "Profil anda"
+
+msgid "Friends"
+msgstr "Rakan"
+
+msgid "Edit profile"
+msgstr "Sunting profil"
+
+msgid "Log out"
+msgstr "Log keluar"
+
+msgid "Log in"
+msgstr "Log masuk"
+
+msgid "Sign up"
+msgstr "Daftar"
+
+msgid "Toggle navigation"
+msgstr "Togol navigasi"
+
+msgid "Outings"
+msgstr "Acara"
+
+msgid "My outings"
+msgstr "Acara saya"
+
+msgid "Map"
+msgstr "Peta"
+
+msgid "Circles"
+msgstr "Bulatan"
+
+msgid "Close"
+msgstr "Tutup"
+
+msgid "Footer"
+msgstr "Kaki halaman"
+
+msgid "Show"
+msgstr "Tunjuk"
+
+msgid "Hide"
+msgstr "Sembunyi"
+
+msgid "Show password"
+msgstr "Tunjukkan kata laluan"
+
+msgid "Hide password"
+msgstr "Sembunyikan kata laluan"
+
+msgid "Welcome back"
+msgstr "Selamat kembali"
+
+msgid "Log in to see your outings and your circle."
+msgstr "Log masuk untuk melihat acara dan bulatan anda."
+
+msgid "That username or email and password didn’t match. Check them and try again."
+msgstr "Nama pengguna atau e-mel dan kata laluan itu tidak sepadan. Semak dan cuba lagi."
+
+msgid "Log in to continue."
+msgstr "Log masuk untuk teruskan."
+
+msgid "Username or email"
+msgstr "Nama pengguna atau e-mel"
+
+msgid "Password"
+msgstr "Kata laluan"
+
+msgid "Forgot your password?"
+msgstr "Lupa kata laluan?"
+
+msgid "Logging in…"
+msgstr "Sedang log masuk…"
+
+msgid "New here?"
+msgstr "Baru di sini?"
+
+msgid "Create an account"
+msgstr "Cipta akaun"
+
+msgid "Create account"
+msgstr "Cipta akaun"
+
+msgid "Create your account"
+msgstr "Cipta akaun anda"
+
+msgid "Plan outings, invite friends, and vote on what to do."
+msgstr "Rancang acara, jemput rakan dan undi apa yang hendak dibuat."
+
+msgid "Please fix the highlighted field below."
+msgid_plural "Please fix the highlighted fields below."
+msgstr[0] "Sila betulkan medan yang ditanda di bawah."
+
+msgid "Create an account and we’ll take you straight back."
+msgstr "Cipta akaun dan kami akan bawa anda terus kembali."
+
+msgid "Username"
+msgstr "Nama pengguna"
+
+msgid "Friends use this to invite you. Letters, digits and @ . + - _ only."
+msgstr "Rakan menggunakan ini untuk menjemput anda. Huruf, digit dan @ . + - _ sahaja."
+
+msgid "Email"
+msgstr "E-mel"
+
+msgid "At least 8 characters. Avoid common words or only numbers."
+msgstr "Sekurang-kurangnya 8 aksara. Elakkan perkataan biasa atau nombor sahaja."
+
+msgid "Confirm password"
+msgstr "Sahkan kata laluan"
+
+msgid "Creating account…"
+msgstr "Sedang mencipta akaun…"
+
+msgid "Already have an account?"
+msgstr "Sudah ada akaun?"
+
+msgid "You"
+msgstr "Anda"
+
+msgid "Delete this message"
+msgstr "Padam mesej ini"
+
+msgid "Delete message"
+msgstr "Padam mesej"
+
+msgid "Delete this message?"
+msgstr "Padam mesej ini?"

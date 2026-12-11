@@ -190,4 +190,211 @@
         // Already failed before this script ran (lazy images haven't started yet).
         if (image.complete && image.currentSrc && !image.naturalWidth) showFallback();
     });
+
+    // 10. Outing chat: <section data-chat data-poll-url data-last-id data-poll-seconds>.
+    //     Polls "?after=<last id>&oldest=<first shown id>" while the tab is
+    //     visible (paused when hidden, immediate catch-up when it comes back);
+    //     the reply's live_ids drop messages deleted in another tab. "Load older
+    //     messages" fetches "?before=<first shown id>" and keeps the scroll
+    //     position. Sends/deletes happen in place via fetch with Accept:
+    //     application/json (a 429 shows the rate-limit message). Message markup
+    //     comes from the server (escaped there), so nothing here builds HTML
+    //     from user text. Without JS the forms POST and redirect back to #chat.
+    document.querySelectorAll("[data-chat]").forEach((chat) => {
+        const log = chat.querySelector("[data-chat-log]");
+        const empty = chat.querySelector("[data-chat-empty]");
+        const form = chat.querySelector("[data-chat-form]");
+        const status = chat.querySelector("[data-chat-status]");
+        const pollUrl = chat.dataset.pollUrl;
+        if (!log || !pollUrl) return;
+        const interval = Math.max(10, Number(chat.dataset.pollSeconds) || 25) * 1000;
+        let lastId = Number(chat.dataset.lastId) || 0;
+        let timer = null;
+        let busy = false;
+        let stopped = false;
+
+        const say = (text, isError) => {
+            if (!status) return;
+            status.textContent = text || "";
+            status.classList.toggle("is-error", Boolean(isError));
+        };
+        const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+        const scrollToEnd = () => { log.scrollTop = log.scrollHeight; };
+        const syncEmpty = () => { if (empty) empty.hidden = log.children.length > 0; };
+        const shown = (id) => log.querySelector(`[data-message-id="${Number(id)}"]`);
+        const toFragment = (messages) => {
+            const template = document.createElement("template");
+            messages.forEach((message) => {
+                if (message && message.html && !shown(message.id)) template.innerHTML += message.html.trim();
+            });
+            return template.content;
+        };
+        const append = (message) => { log.append(toFragment([message])); };
+        const firstShownId = () => {
+            const first = log.querySelector("[data-message-id]");
+            return first ? Number(first.dataset.messageId) : 0;
+        };
+        // Drop messages deleted elsewhere: only inside [live_from, last_id], the
+        // range the server vouched for (newer ones may be our own fresh sends).
+        const prune = (data) => {
+            if (!Array.isArray(data.live_ids)) return;
+            const live = new Set(data.live_ids.map(Number));
+            const from = Number(data.live_from) || 0;
+            const to = Number(data.last_id) || 0;
+            log.querySelectorAll("[data-message-id]").forEach((item) => {
+                const id = Number(item.dataset.messageId);
+                if (id >= from && id <= to && !live.has(id)) item.remove();
+            });
+        };
+        const post = (target) => fetch(target.action, {
+            method: "POST",
+            body: new FormData(target), // includes csrfmiddlewaretoken
+            headers: { Accept: "application/json" },
+            credentials: "same-origin",
+        });
+        const schedule = (delay) => {
+            window.clearTimeout(timer);
+            if (!stopped && !document.hidden) timer = window.setTimeout(poll, delay);
+        };
+
+        async function poll() {
+            if (busy || stopped || document.hidden) return;
+            busy = true;
+            window.clearTimeout(timer);
+            let again = false;
+            try {
+                const oldest = firstShownId();
+                const query = `?after=${lastId}` + (oldest ? `&oldest=${oldest}` : "");
+                const response = await fetch(pollUrl + query, {
+                    headers: { Accept: "application/json" },
+                    credentials: "same-origin",
+                    cache: "no-store",
+                });
+                if (response.status === 404 || response.status === 403) {
+                    stopped = true; // removed from the outing, or logged out
+                    say("This chat isn't available any more. Reload the page.", true);
+                } else if (response.ok) {
+                    const data = await response.json();
+                    const stick = nearBottom();
+                    log.append(toFragment(data.messages));
+                    prune(data);
+                    lastId = Math.max(lastId, Number(data.last_id) || 0);
+                    syncEmpty();
+                    if (data.messages.length && stick) scrollToEnd();
+                    again = Boolean(data.has_more);
+                }
+            } catch (error) {
+                // Offline or a network blip: try again on the next tick.
+            } finally {
+                busy = false;
+            }
+            schedule(again ? 0 : interval);
+        }
+
+        if (form) {
+            const field = form.querySelector("textarea");
+            const button = form.querySelector("[type=submit]");
+            form.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                if (!field.value.trim()) {
+                    say("Write something first.", true);
+                    field.focus();
+                    return;
+                }
+                button.disabled = true;
+                try {
+                    const response = await post(form);
+                    const data = await response.json().catch(() => ({}));
+                    if (response.ok) {
+                        append(data.message);
+                        syncEmpty();
+                        scrollToEnd();
+                        field.value = "";
+                        say("");
+                        poll(); // pick up anything others sent meanwhile
+                    } else {
+                        say(data.error || "That message couldn't be sent. Try again.", true);
+                    }
+                } catch (error) {
+                    say("You seem to be offline, so the message wasn't sent.", true);
+                } finally {
+                    button.disabled = false;
+                    field.focus();
+                }
+            });
+            // Ctrl/Cmd+Enter sends; plain Enter keeps adding lines.
+            field.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+                    event.preventDefault();
+                    form.requestSubmit();
+                }
+            });
+        }
+
+        // Delete buttons (hook 6 asks for confirmation on click first).
+        log.addEventListener("submit", async (event) => {
+            const target = event.target.closest("[data-chat-delete]");
+            if (!target) return;
+            event.preventDefault();
+            const item = target.closest("[data-message-id]");
+            try {
+                const response = await post(target);
+                if (response.ok || response.status === 404) { // 404: already gone
+                    if (item) item.remove();
+                    syncEmpty();
+                    say("Message deleted.");
+                } else {
+                    say("That message couldn't be deleted.", true);
+                }
+            } catch (error) {
+                say("You seem to be offline, so the message wasn't deleted.", true);
+            }
+        });
+
+        // "Load older messages": the server-rendered note stays for no-JS.
+        const olderWrap = chat.querySelector("[data-chat-older-wrap]");
+        const olderButton = chat.querySelector("[data-chat-older]");
+        if (olderWrap && olderButton) {
+            olderWrap.classList.add("has-js");
+            olderButton.hidden = false;
+            olderButton.addEventListener("click", async () => {
+                const before = firstShownId();
+                if (!before) return;
+                olderButton.disabled = true;
+                try {
+                    const response = await fetch(`${pollUrl}?before=${before}`, {
+                        headers: { Accept: "application/json" },
+                        credentials: "same-origin",
+                        cache: "no-store",
+                    });
+                    if (!response.ok) throw new Error(String(response.status));
+                    const data = await response.json();
+                    // Keep what the reader was looking at in place.
+                    const previousHeight = log.scrollHeight;
+                    const previousTop = log.scrollTop;
+                    log.prepend(toFragment(data.messages));
+                    log.scrollTop = previousTop + (log.scrollHeight - previousHeight);
+                    if (!data.has_older) {
+                        // Same-height line instead of removing the row, so nothing jumps.
+                        const note = olderWrap.querySelector("[data-chat-older-note]");
+                        if (note) note.textContent = "This is the start of the chat.";
+                        olderWrap.classList.remove("has-js");
+                        olderButton.remove();
+                    }
+                    say("");
+                } catch (error) {
+                    say("Older messages couldn't be loaded. Try again.", true);
+                } finally {
+                    olderButton.disabled = false;
+                }
+            });
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) window.clearTimeout(timer);
+            else poll();
+        });
+        scrollToEnd();
+        schedule(interval);
+    });
 })();

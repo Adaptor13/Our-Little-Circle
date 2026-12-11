@@ -1,0 +1,166 @@
+# Simplified Chinese translations for Our Little Circle.
+# Hand-maintained (no GNU gettext needed). After editing, run:
+#     manage.py compile_translations
+# test_i18n checks that every template string is here and the .mo is current.
+msgid ""
+msgstr ""
+"Project-Id-Version: Our Little Circle\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Skip to content"
+msgstr "跳到主要内容"
+
+msgid "Main"
+msgstr "主导航"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "New outing"
+msgstr "新建出游"
+
+msgid "Notifications"
+msgstr "通知"
+
+msgid "%(n)s unread"
+msgstr "%(n)s 条未读"
+
+msgid "Account menu for %(name)s"
+msgstr "%(name)s 的账户菜单"
+
+msgid "Signed in as <strong>@%(username)s</strong>"
+msgstr "已登录为 <strong>@%(username)s</strong>"
+
+msgid "Your profile"
+msgstr "个人资料"
+
+msgid "Friends"
+msgstr "好友"
+
+msgid "Edit profile"
+msgstr "编辑资料"
+
+msgid "Log out"
+msgstr "退出登录"
+
+msgid "Log in"
+msgstr "登录"
+
+msgid "Sign up"
+msgstr "注册"
+
+msgid "Toggle navigation"
+msgstr "切换导航"
+
+msgid "Outings"
+msgstr "出游"
+
+msgid "My outings"
+msgstr "我的出游"
+
+msgid "Map"
+msgstr "地图"
+
+msgid "Circles"
+msgstr "圈子"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Footer"
+msgstr "页脚"
+
+msgid "Show"
+msgstr "显示"
+
+msgid "Hide"
+msgstr "隐藏"
+
+msgid "Show password"
+msgstr "显示密码"
+
+msgid "Hide password"
+msgstr "隐藏密码"
+
+msgid "Welcome back"
+msgstr "欢迎回来"
+
+msgid "Log in to see your outings and your circle."
+msgstr "登录查看你的出游和圈子。"
+
+msgid "That username or email and password didn’t match. Check them and try again."
+msgstr "用户名或邮箱与密码不匹配。请检查后重试。"
+
+msgid "Log in to continue."
+msgstr "请登录以继续。"
+
+msgid "Username or email"
+msgstr "用户名或邮箱"
+
+msgid "Password"
+msgstr "密码"
+
+msgid "Forgot your password?"
+msgstr "忘记密码？"
+
+msgid "Logging in…"
+msgstr "正在登录…"
+
+msgid "New here?"
+msgstr "第一次来？"
+
+msgid "Create an account"
+msgstr "创建账户"
+
+msgid "Create account"
+msgstr "创建账户"
+
+msgid "Create your account"
+msgstr "创建你的账户"
+
+msgid "Plan outings, invite friends, and vote on what to do."
+msgstr "计划出游、邀请好友，一起投票决定做什么。"
+
+msgid "Please fix the highlighted field below."
+msgid_plural "Please fix the highlighted fields below."
+msgstr[0] "请修正下面标出的字段。"
+
+msgid "Create an account and we’ll take you straight back."
+msgstr "创建账户后，我们会直接带你回来。"
+
+msgid "Username"
+msgstr "用户名"
+
+msgid "Friends use this to invite you. Letters, digits and @ . + - _ only."
+msgstr "好友通过它邀请你。只能使用字母、数字和 @ . + - _。"
+
+msgid "Email"
+msgstr "邮箱"
+
+msgid "At least 8 characters. Avoid common words or only numbers."
+msgstr "至少 8 个字符。避免常见词或纯数字。"
+
+msgid "Confirm password"
+msgstr "确认密码"
+
+msgid "Creating account…"
+msgstr "正在创建账户…"
+
+msgid "Already have an account?"
+msgstr "已有账户？"
+
+msgid "You"
+msgstr "你"
+
+msgid "Delete this message"
+msgstr "删除这条消息"
+
+msgid "Delete message"
+msgstr "删除消息"
+
+msgid "Delete this message?"
+msgstr "删除这条消息？"

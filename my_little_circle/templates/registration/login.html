@@ -1,47 +1,49 @@
 {% extends "outings/base.html" %}
-{% load outings_extras %}
+{% load i18n outings_extras %}
 
-{% block title %}Log in | Our Little Circle{% endblock %}
+{% block title %}{% translate "Log in" %} | Our Little Circle{% endblock %}
 
 {% block content %}
 <div class="auth-shell">
     <div class="auth-card">
-        {% include "registration/_auth_brand.html" with heading="Welcome back" subheading="Log in to see your outings and your circle." %}
+        {% include "registration/_auth_brand.html" with heading=_("Welcome back") subheading=_("Log in to see your outings and your circle.") %}
         <div class="surface surface-body">
             {% if form.errors %}
                 <div class="alert alert-danger" role="alert">
                     {% icon "alert" %}
-                    <div>That username and password didn’t match. Check them and try again.</div>
+                    <div data-testid="login-error">{% translate "That username or email and password didn’t match. Check them and try again." %}</div>
                 </div>
             {% endif %}
             {% if next and not form.errors %}
-                <div class="alert alert-info">{% icon "info" %}<div>Log in to continue.</div></div>
+                <div class="alert alert-info">{% icon "info" %}<div>{% translate "Log in to continue." %}</div></div>
             {% endif %}
 
             <form method="post">
                 {% csrf_token %}
                 <div class="mb-3">
-                    <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+                    <label for="{{ form.username.id_for_label }}" class="form-label">{% translate "Username or email" %}</label>
                     <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
-                           value="{{ form.username.value|default:'' }}"
-                           class="form-control{% if form.errors %} is-invalid{% endif %}" autocomplete="username" autocapitalize="none" required autofocus>
+                           value="{{ form.username.value|default:'' }}" maxlength="254"
+                           class="form-control{% if form.errors %} is-invalid{% endif %}" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus
+                           aria-describedby="login-help">
+                 
                 </div>
                 <div class="mb-4">
                     <div class="d-flex justify-content-between align-items-baseline">
-                        <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
-                        <a href="{% url 'password_reset' %}" class="small" data-testid="forgot-password">Forgot your password?</a>
+                        <label for="{{ form.password.id_for_label }}" class="form-label">{% translate "Password" %}</label>
+                        <a href="{% url 'password_reset' %}" class="small" data-testid="forgot-password">{% translate "Forgot your password?" %}</a>
                     </div>
                     <div class="input-group">
                         <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}"
                                class="form-control{% if form.errors %} is-invalid{% endif %}" autocomplete="current-password" required>
-                        <button class="btn btn-outline-secondary" type="button" data-toggle-password="{{ form.password.id_for_label }}" aria-label="Show password">Show</button>
+                        <button class="btn btn-outline-secondary" type="button" data-toggle-password="{{ form.password.id_for_label }}" aria-label="{% translate "Show password" %}">{% translate "Show" %}</button>
                     </div>
                 </div>
                 <input type="hidden" name="next" value="{{ next }}">
-                <button type="submit" class="btn btn-primary w-100 py-2" data-busy-text="Logging in…">Log in</button>
+                <button type="submit" class="btn btn-primary w-100 py-2" data-busy-text="{% translate "Logging in…" %}">{% translate "Log in" %}</button>
             </form>
         </div>
-        <p class="auth-switch">New here? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="fw-semibold">Create an account</a></p>
+        <p class="auth-switch">{% translate "New here?" %} <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="fw-semibold">{% translate "Create an account" %}</a></p>
     </div>
 </div>
 {% endblock %}

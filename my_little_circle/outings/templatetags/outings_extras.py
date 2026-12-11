@@ -35,6 +35,8 @@ ICONS = {
     "pin": '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
     "lock": '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     "globe": '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/>',
+    # Two interlocking rings, echoing the brand mark: the Circles nav icon.
+    "circles": '<circle cx="9" cy="12" r="6.5"/><circle cx="15" cy="12" r="6.5"/>',
     "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
     "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
     "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
@@ -123,3 +125,25 @@ def mod(value, divisor):
         return int(value) % int(divisor)
     except (TypeError, ValueError, ZeroDivisionError):
         return 0
+
+
+@register.simple_tag(takes_context=True)
+def language_return_path(context):
+    """Where the language switcher sends you back: this page, query kept.
+
+    A ``next`` parameter is kept only when it points at this site, so the
+    switcher never echoes an external URL into the page. (``set_language``
+    would refuse to redirect there anyway; this keeps the HTML clean too.)
+    """
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    request = context.get("request")
+    if request is None:
+        return "/"
+    query = request.GET.copy()
+    if "next" in query and not url_has_allowed_host_and_scheme(
+        query.get("next"), allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        del query["next"]
+    encoded = query.urlencode()
+    return f"{request.path}?{encoded}" if encoded else request.path

@@ -137,6 +137,9 @@
                 <h2 class="outing-card-title" id="outing-title-{{ outing.public_id }}">
                     <a href="{% url 'outing_detail' outing.public_id %}" class="stretched-link">{{ outing.title }}</a>
                 </h2>
+                {% if outing.rsvp_deadline or outing.unread_chat_count %}
+                    <div class="card-badges">{% include "outings/_rsvp_badge.html" %}{% include "outings/_unread_chat_badge.html" %}</div>
+                {% endif %}
 
                 {% with loc=outing.map_location %}
                     {% if loc %}
@@ -229,7 +232,7 @@
                     <div class="outing-card-footer">
                         <a href="{% url 'activity_create' outing.public_id %}" class="btn btn-outline-primary btn-sm above-link">{% icon "plus" 15 %} Suggest an activity</a>
                     </div>
-                {% elif outing.visibility == "public" and not outing.join_requests.all %}
+                {% elif outing.accepts_join_requests and not outing.join_requests.all %}
                     <div class="outing-card-footer">
                         <form method="post" action="{% url 'join_outing' outing.public_id %}" class="above-link">
                             {% csrf_token %}
@@ -238,7 +241,7 @@
                         </form>
                     </div>
                 {% endif %}
-            {% elif not user.is_authenticated and outing.visibility == "public" %}
+            {% elif not user.is_authenticated and outing.accepts_join_requests %}
                 <div class="outing-card-footer small text-muted">
                     <span class="above-link"><a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Log in</a> or <a href="{% url 'register' %}">sign up</a> to ask to join.</span>
                 </div>

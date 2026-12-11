@@ -16,6 +16,7 @@ from outings.models import (
     Notification,
     Outing,
     OutingImage,
+    OutingMessage,
 )
 
 from .helpers import MediaTestCase, make_image
@@ -34,6 +35,8 @@ OUTING_ROUTES = [
     ("outing_gallery_update", (), "post"),
     ("outing_set_status", (), "post"),
     ("outing_archive", (), "post"),
+    ("outing_plan_next", (), "get"),
+    ("outing_plan_next", (), "post"),
     ("activity_create", (), "get"),
     ("activity_create", (), "post"),
     ("rank_activities", (), "post"),
@@ -43,7 +46,16 @@ OUTING_ROUTES = [
     ("invite_member", (), "get"),
     ("invite_member", (), "post"),
     ("remove_member", ("member",), "post"),
+    ("outing_chat_messages", (), "get"),
+    ("outing_chat_send", (), "post"),
+    ("outing_chat_delete", ("message",), "post"),
 ]
+
+# Chat endpoints answer anonymous visitors with 404 too (no login redirect).
+ANONYMOUS_404_ROUTES = {
+    "outing_ics", "outing_qr_svg", "outing_qr_png",
+    "outing_chat_messages", "outing_chat_send", "outing_chat_delete",
+}
 
 # Data that would change something if a view accepted it.
 MUTATING_POST = {
@@ -158,12 +170,16 @@ class UnauthorizedDirectAccessTests(MediaTestCase):
         self.photo = OutingImage.objects.create(outing=self.outing, image=make_image())
         self.activity = Activity.objects.create(outing=self.outing, name="Tapas")
         self.join_request = JoinRequest.objects.create(outing=self.outing, user=self.stranger)
+        self.chat_message = OutingMessage.objects.create(
+            outing=self.outing, author=self.owner, body="Secret meeting point"
+        )
 
     def url(self, name, extra):
         values = {
             "image": self.photo.pk,
             "request": self.join_request.pk,
             "member": self.friend.pk,
+            "message": self.chat_message.pk,
         }
         return reverse(name, args=[self.outing.public_id, *(values[e] for e in extra)])
 
@@ -180,6 +196,9 @@ class UnauthorizedDirectAccessTests(MediaTestCase):
         self.join_request.refresh_from_db()
         self.assertEqual(self.join_request.status, JoinRequest.PENDING)
         self.assertFalse(ActivityVote.objects.exists())
+        self.assertEqual(
+            list(OutingMessage.objects.values_list("body", flat=True)), ["Secret meeting point"]
+        )
 
     def test_stranger_gets_404_everywhere_on_private_outing(self):
         self.login(self.stranger)
@@ -202,7 +221,7 @@ class UnauthorizedDirectAccessTests(MediaTestCase):
         for name, extra, method in OUTING_ROUTES:
             url = self.url(name, extra)
             response = getattr(self.client, method)(url, MUTATING_POST)
-            if name in {"outing_ics", "outing_qr_svg", "outing_qr_png"}:
+            if name in ANONYMOUS_404_ROUTES:
                 self.assertEqual(response.status_code, 404, name)
             else:
                 self.assertEqual(response.status_code, 302, f"{method.upper()} {name}")

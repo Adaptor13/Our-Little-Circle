@@ -1,18 +1,21 @@
 {% extends "outings/base.html" %}
 {% load outings_extras %}
 
-{% block title %}{% if outing %}Edit {{ outing.title }}{% else %}New outing{% endif %} | Our Little Circle{% endblock %}
+{% block title %}{% if outing %}Edit {{ outing.title }}{% elif for_circle %}Plan a meetup for {{ for_circle.name }}{% else %}New outing{% endif %} | Our Little Circle{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-12 col-lg-9 col-xl-8">
         <div class="mb-4">
-            <a href="{% if outing %}{% url 'outing_detail' outing.public_id %}{% else %}{% url 'outing_list' %}{% endif %}" class="btn btn-ghost btn-sm ps-1 mb-2">
-                {% icon "arrow-left" 16 %} {% if outing %}Back to outing{% else %}All outings{% endif %}
+            <a href="{% if outing %}{% url 'outing_detail' outing.public_id %}{% elif for_circle %}{{ for_circle.get_absolute_url }}{% else %}{% url 'outing_list' %}{% endif %}" class="btn btn-ghost btn-sm ps-1 mb-2">
+                {% icon "arrow-left" 16 %} {% if outing %}Back to outing{% elif for_circle %}Back to {{ for_circle.name }}{% else %}All outings{% endif %}
             </a>
             {% if outing %}
                 <h1 class="page-title">Edit outing</h1>
                 <p class="page-subtitle">{{ outing.title }}</p>
+            {% elif for_circle %}
+                <h1 class="page-title">Plan a meetup</h1>
+                <p class="page-subtitle" data-testid="circle-plan-subtitle">For <strong>{{ for_circle.name }}</strong>. Pick who's invited and which bucket-list ideas to put to a vote.</p>
             {% else %}
                 <h1 class="page-title">New outing</h1>
                 <p class="page-subtitle">Set the basics now. Friends can suggest and vote on activities once it's created.</p>
@@ -77,6 +80,12 @@
                             {{ form.reminder_minutes.errors }}
                             <div class="form-text">Everyone going gets a notification, and the calendar file gets an alarm.</div>
                         </div>
+                        <div class="col-sm-6 field">
+                            <label for="{{ form.rsvp_deadline.id_for_label }}" class="form-label">RSVP by <span class="optional">(optional)</span></label>
+                            {{ form.rsvp_deadline }}
+                            {{ form.rsvp_deadline.errors }}
+                            <div class="form-text">Public outings stop taking join requests after this day. You can still invite people.</div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -133,9 +142,30 @@
                             {{ form.voting_mode.errors }}
                             {% if outing %}<div class="form-text">Changing the voting style clears existing votes.</div>{% endif %}
                         </div>
+                        {% if not for_circle and form.fields.circle.queryset.exists %}
+                            <div class="col-12 field">
+                                <label for="{{ form.circle.id_for_label }}" class="form-label">Circle <span class="optional">(optional)</span></label>
+                                {{ form.circle }}
+                                {{ form.circle.errors }}
+                                <div class="form-text">{{ form.circle.help_text }}</div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check" data-testid="auto-invite-option">
+                                    <input type="hidden" name="auto_invite_field_shown" value="1">
+                                    {{ form.auto_invite_circle_members }}
+                                    <label class="form-check-label" for="{{ form.auto_invite_circle_members.id_for_label }}">Auto-include new circle members</label>
+                                    <div class="form-text">If a circle is picked, people who join it later are invited while this outing is upcoming. Untick for a smaller sub-group.</div>
+                                    {{ form.auto_invite_circle_members.errors }}
+                                </div>
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
             </section>
+
+            {% if circle_options_form %}
+                {% include "outings/_circle_outing_options.html" with options=circle_options_form %}
+            {% endif %}
 
             <section class="form-section surface">
                 <header class="form-section-head"><div><h2>Photos</h2><p>We shrink big photos and strip their location data before saving.</p></div></header>
@@ -172,7 +202,7 @@
             </section>
 
             <div class="form-actions">
-                <a href="{% if outing %}{% url 'outing_detail' outing.public_id %}{% else %}{% url 'outing_list' %}{% endif %}" class="btn btn-light">Cancel</a>
+                <a href="{% if outing %}{% url 'outing_detail' outing.public_id %}{% elif cancel_url %}{{ cancel_url }}{% else %}{% url 'outing_list' %}{% endif %}" class="btn btn-light">Cancel</a>
                 <button type="submit" class="btn btn-primary" data-busy-text="{% if outing %}Saving…{% else %}Creating…{% endif %}">{% if outing %}{% icon "check" 16 %} Save changes{% else %}{% icon "plus" 16 %} Create outing{% endif %}</button>
             </div>
         </form>

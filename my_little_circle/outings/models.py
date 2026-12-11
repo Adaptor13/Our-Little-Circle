@@ -187,6 +187,17 @@ class Outing(models.Model):
         blank=True,
         help_text="Optional. Leave blank for an all-day outing.",
     )
+    # Last day people can ask to join (inclusive, site time zone). Optional;
+    # see rsvp_closed. Organizer invites and request reviews ignore it.
+    rsvp_deadline = models.DateField(
+        "RSVP by",
+        null=True,
+        blank=True,
+        help_text="Optional. Join requests close after this day. You can still invite people.",
+    )
+    # Set by send_outing_reminders when the "RSVPs close tomorrow" notice goes
+    # out; OutingForm.save() resets it when the deadline changes.
+    rsvp_reminder_sent_at = models.DateTimeField(null=True, blank=True)
     reminder_minutes = models.PositiveIntegerField(
         "reminder",
         null=True,
@@ -249,6 +260,38 @@ class Outing(models.Model):
         blank=True,
         related_name="invited_outings",
     )
+    # Optional group this outing belongs to. Context only: being in the circle
+    # never grants access to the outing (invited_members does that).
+    circle = models.ForeignKey(
+        "Circle",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="outings",
+    )
+    # Opt-out for circle outings: people who join the circle later are invited
+    # too, while the outing is upcoming. See meetups.auto_invite_new_circle_members.
+    auto_invite_circle_members = models.BooleanField(
+        "auto-include new circle members",
+        default=False,
+        help_text="Invite people who join the circle later (while this outing is upcoming).",
+    )
+    # People the organizer removed by hand. Auto-invites skip them until they
+    # are invited directly again (invite_member / an approved join request).
+    excluded_members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        related_name="excluded_outings",
+    )
+    # Set by "Plan the next meetup": the outing this one rolled over from.
+    previous_outing = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="follow_ups",
+    )
 
     objects = OutingQuerySet.as_manager()
 
@@ -278,6 +321,30 @@ class Outing(models.Model):
     @property
     def is_past(self):
         return bool(self.last_day and self.last_day < date.today())
+
+    @property
+    def rsvp_closed(self):
+        """True once the RSVP deadline day has passed (the day itself is open)."""
+        return bool(self.rsvp_deadline and self.rsvp_deadline < date.today())
+
+    @property
+    def rsvp_days_left(self):
+        """Days until the deadline (0 = today, negative = closed), or None."""
+        return (self.rsvp_deadline - date.today()).days if self.rsvp_deadline else None
+
+    @property
+    def rsvp_closes_soon(self):
+        """Open, and the deadline is today or tomorrow (shown in marigold)."""
+        return self.rsvp_days_left in (0, 1)
+
+    @property
+    def accepts_join_requests(self):
+        """Self-service "Request to join" is offered: public, active, RSVP open."""
+        return (
+            self.visibility == self.PUBLIC
+            and not self.is_archived
+            and not self.rsvp_closed
+        )
 
     @property
     def starts_at(self):
@@ -621,6 +688,256 @@ class ActivityComment(models.Model):
         return f"{self.author} on {self.activity}"
 
 
+class OutingMessage(models.Model):
+    """A line in an outing's participant-only chat (logistics: "running late").
+
+    Only people in ``Outing.objects.plannable_by(user)`` may read or post.
+    Clients poll with ``?after=<id>``: ids only grow, so the integer pk is the
+    cursor (it never appears in outing URLs, only in the chat's own routes,
+    which are scoped by the outing's public_id and the participant check).
+    """
+
+    MAX_LENGTH = 1000
+
+    outing = models.ForeignKey(
+        Outing,
+        on_delete=models.CASCADE,
+        related_name="chat_messages",
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="outing_messages",
+    )
+    body = models.TextField(max_length=MAX_LENGTH)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        indexes = [
+            models.Index(fields=["outing", "id"], name="outing_msg_cursor_idx"),
+            # The per-user send rate limit counts recent messages by author.
+            models.Index(fields=["author", "created_at"], name="outing_msg_rate_idx"),
+        ]
+
+    def __str__(self):
+        return f"{self.author} in {self.outing}"
+
+
+class OutingChatRead(models.Model):
+    """How far a participant has read an outing's chat (a message id cursor).
+
+    Moves forward only: set when they open the outing page or a poll returns
+    newer messages. Unread = messages from others with ``id > last_read_id``.
+    """
+
+    outing = models.ForeignKey(
+        Outing, on_delete=models.CASCADE, related_name="chat_reads"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="outing_chat_reads",
+    )
+    last_read_id = models.PositiveBigIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["outing", "user"], name="one_chat_read_per_user")
+        ]
+
+    def __str__(self):
+        return f"{self.user} read {self.outing} up to {self.last_read_id}"
+
+
+# --- circles -------------------------------------------------------------------
+
+
+class CircleQuerySet(models.QuerySet):
+    def for_member(self, user):
+        """Circles ``user`` belongs to (owners always have a membership row)."""
+        if not user.is_authenticated:
+            return self.none()
+        # A subquery (not a join) so later annotations such as
+        # Count("memberships") still see every member.
+        return self.filter(
+            pk__in=CircleMembership.objects.filter(user=user).values("circle_id")
+        )
+
+
+class Circle(models.Model):
+    """A lasting friend group above outings: members plus a bucket list.
+
+    Circles are always private (members only). Membership is context and a
+    shortcut for invitations: it never grants access to an outing by itself.
+    """
+
+    name = models.CharField(max_length=100)
+    description = models.TextField(blank=True, max_length=1000)
+    public_id = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="owned_circles",
+    )
+    members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        through="CircleMembership",
+        through_fields=("circle", "user"),
+        related_name="circles",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = CircleQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["name", "id"]
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse("circle_detail", args=[self.public_id])
+
+    def is_owner(self, user):
+        return user.is_authenticated and self.owner_id == user.pk
+
+    def is_member(self, user):
+        return (
+            user.is_authenticated
+            and self.memberships.filter(user=user).exists()
+        )
+
+    def member_list(self):
+        """Owner first, then the other members by username."""
+        others = (
+            get_user_model()
+            .objects.filter(circle_memberships__circle=self)
+            .exclude(pk=self.owner_id)
+            .select_related("profile")
+            .order_by("username")
+        )
+        return [self.owner, *others]
+
+
+class CircleMembership(models.Model):
+    circle = models.ForeignKey(
+        Circle, on_delete=models.CASCADE, related_name="memberships"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="circle_memberships",
+    )
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["circle", "user"], name="one_membership_per_user_per_circle"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user} in {self.circle}"
+
+
+class CircleInvitationQuerySet(models.QuerySet):
+    def pending(self):
+        return self.filter(status=CircleInvitation.PENDING)
+
+
+class CircleInvitation(models.Model):
+    """An owner's invitation to join a circle; membership needs consent.
+
+    One row per (circle, user), like JoinRequest. Re-inviting someone who
+    declined, was cancelled, or left resets the row to pending. A pending
+    invitation grants nothing: only a CircleMembership (made on accept) does,
+    so ``Circle.objects.for_member`` and the 404 rules don't change.
+    """
+
+    PENDING = "pending"
+    ACCEPTED = "accepted"
+    DECLINED = "declined"
+    CANCELLED = "cancelled"
+    STATUS_CHOICES = [
+        (PENDING, "Pending"),
+        (ACCEPTED, "Accepted"),
+        (DECLINED, "Declined"),
+        (CANCELLED, "Cancelled"),
+    ]
+
+    circle = models.ForeignKey(Circle, on_delete=models.CASCADE, related_name="invitations")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="circle_invitations",
+    )
+    invited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING)
+    # Not auto_now_add: re-inviting resets it.
+    invited_at = models.DateTimeField(default=timezone.now)
+    responded_at = models.DateTimeField(null=True, blank=True)
+
+    objects = CircleInvitationQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-invited_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["circle", "user"], name="one_invitation_per_user_per_circle"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user} invited to {self.circle} ({self.status})"
+
+    @property
+    def is_pending(self):
+        return self.status == self.PENDING
+
+
+class CircleIdea(models.Model):
+    """A bucket-list / hangout idea shared by a circle."""
+
+    circle = models.ForeignKey(Circle, on_delete=models.CASCADE, related_name="ideas")
+    title = models.CharField(max_length=200)
+    notes = models.TextField(blank=True, max_length=1000)
+    suggested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="circle_ideas",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    done_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def is_done(self):
+        return self.done_at is not None
+
+
 # --- people ------------------------------------------------------------------
 
 
@@ -828,6 +1145,10 @@ class Notification(models.Model):
     REMINDER = "reminder"
     FRIEND_REQUEST = "friend_request"
     FRIEND_ACCEPTED = "friend_accepted"
+    CIRCLE_ADDED = "circle_added"  # legacy: force-added members (before invitations)
+    CIRCLE_INVITED = "circle_invited"
+    CIRCLE_JOINED = "circle_joined"
+    RSVP_CLOSING = "rsvp_closing"
     KIND_CHOICES = [
         (INVITED, "Invitation"),
         (JOIN_REQUESTED, "Join request"),
@@ -839,6 +1160,10 @@ class Notification(models.Model):
         (REMINDER, "Reminder"),
         (FRIEND_REQUEST, "Friend request"),
         (FRIEND_ACCEPTED, "Friend request accepted"),
+        (CIRCLE_ADDED, "Added to a circle"),
+        (CIRCLE_INVITED, "Circle invitation"),
+        (CIRCLE_JOINED, "Joined your circle"),
+        (RSVP_CLOSING, "RSVPs closing"),
     ]
 
     recipient = models.ForeignKey(

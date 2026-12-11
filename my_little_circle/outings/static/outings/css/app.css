@@ -175,6 +175,8 @@ a { text-underline-offset: .2em; }
 .brand { display: inline-flex; align-items: center; gap: .55rem; font-weight: 800; font-stretch: var(--olc-display-stretch); color: var(--olc-ink); text-decoration: none; letter-spacing: -.01em; font-size: 1.3rem; }
 .brand:hover { color: var(--olc-brand); }
 .brand-mark { width: 30px; height: 30px; flex-shrink: 0; }
+/* Labels never break mid-phrase; the nav collapses (below lg) before it would need to. */
+.brand, .app-nav .nav-link, .nav-tools .btn { white-space: nowrap; }
 .app-nav .nav-link {
     color: var(--olc-muted); font-weight: 550; border-radius: var(--olc-radius-sm);
     padding: .45rem .75rem !important; display: inline-flex; align-items: center; gap: .4rem;
@@ -200,7 +202,18 @@ a { text-underline-offset: .2em; }
 .dropdown-item .icon { color: var(--olc-subtle); }
 .dropdown-item.text-danger .icon { color: inherit; }
 .dropdown-header { font-size: .8125rem; }
-@media (max-width: 767.98px) {
+/* Signed-out phones: Sign up lives in the bar from 380 px, in the menu below that. */
+.nav-signup-menu { display: none !important; }
+@media (max-width: 379.98px) {
+    .nav-signup { display: none !important; }
+    .nav-signup-menu { display: flex !important; }
+    .app-nav .brand { margin-right: .5rem !important; }
+}
+/* lg–xl: brand, five links and the tools only just fit, so links get tighter side padding. */
+@media (min-width: 992px) and (max-width: 1399.98px) {
+    .app-nav .nav-link { padding-left: .5rem !important; padding-right: .5rem !important; }
+}
+@media (max-width: 991.98px) {
     .app-nav .navbar-collapse { padding: .75rem 0 .25rem; }
     .app-nav .nav-link { display: flex; }
 }
@@ -617,3 +630,73 @@ a { text-underline-offset: .2em; }
 .share-qr-frame img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .share-qr-downloads { display: flex; flex-wrap: wrap; gap: .25rem; margin-left: -.5rem; }
 .share-qr-downloads .btn { display: inline-flex; align-items: center; gap: .375rem; }
+
+/* --- Next meetup and circles ---------------------------------------------- */
+/* Marigold = "what matters now": a finished outing nudging the group onward. */
+.next-callout { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: 1rem 1.25rem; background: var(--olc-accent-soft); border: 1px solid #f1dc9f; border-radius: var(--olc-radius-lg); color: var(--olc-accent-ink); }
+.next-callout-text { flex: 1 1 16rem; min-width: 0; }
+.next-callout-text strong { display: block; color: var(--olc-pine); }
+.lineage { display: flex; flex-wrap: wrap; gap: .35rem .75rem; font-size: .875rem; color: var(--olc-muted); margin: -.5rem 0 1rem; }
+.lineage a { color: inherit; font-weight: 550; }
+.lineage a:hover { color: var(--olc-brand); }
+
+/* --- Outing chat (participants only; polling in app.js hook 10) ------------ */
+.chat-older { margin: .75rem 1.25rem 0; }
+.chat-log { list-style: none; margin: .75rem 1.25rem 0; padding: 0; max-height: 26rem; overflow-y: auto; overscroll-behavior: contain; }
+.chat-log:focus-visible { outline: 0; box-shadow: 0 0 0 .2rem rgba(var(--olc-brand-rgb), .25); border-radius: var(--olc-radius); }
+/* Messaging layout: others on the left (avatar + name), yours on the right in lichen.
+   Rows are separated by space, not rules; the corner nearest the speaker is tucked in. */
+.chat-message { display: flex; align-items: flex-start; gap: .5rem; margin-top: .75rem; }
+.chat-message:first-child { margin-top: 0; }
+.chat-message > .avatar { flex-shrink: 0; margin-top: .1rem; }
+.chat-message.is-mine { justify-content: flex-end; }
+.chat-stack { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-width: min(78%, 34rem); }
+.chat-message.is-mine .chat-stack { align-items: flex-end; }
+.chat-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .5rem; min-height: 1.5rem; padding: 0 .2rem; font-size: .8125rem; color: var(--olc-muted); }
+.chat-author { font-weight: 550; color: var(--olc-text); }
+.chat-meta .btn-icon { padding: .1rem .3rem; color: var(--olc-muted); }
+.chat-meta .btn-icon:hover, .chat-meta .btn-icon:focus-visible { color: var(--olc-berry); }
+.chat-body { max-width: 100%; margin-top: .15rem; padding: .45rem .75rem; font-size: .9375rem; line-height: 1.45; color: var(--olc-text); background: var(--olc-bg); border: 1px solid var(--olc-border); border-radius: var(--olc-radius); border-top-left-radius: .25rem; overflow-wrap: anywhere; }
+.chat-message.is-mine .chat-body { background: var(--olc-brand-soft); border-color: #c9dccd; border-radius: var(--olc-radius); border-top-right-radius: .25rem; }
+@media (max-width: 575.98px) {
+    .chat-stack { max-width: 86%; }
+}
+.chat-empty { margin: .75rem 1.25rem 0; }
+.chat-form { display: flex; gap: .5rem; align-items: flex-end; padding: .75rem 1.25rem 0; margin-top: .5rem; border-top: 1px solid var(--olc-border); }
+.chat-form textarea { resize: vertical; min-height: 2.6rem; }
+.chat-form .btn { display: inline-flex; align-items: center; gap: .35rem; flex-shrink: 0; }
+.chat-status, .chat-readonly { min-height: 1.25rem; margin: .4rem 1.25rem 1rem; color: var(--olc-muted); }
+.chat-status.is-error { color: var(--bs-danger); }
+@media (min-width: 768px) {
+    .chat-older, .chat-log, .chat-empty, .chat-status, .chat-readonly { margin-left: 1.5rem; margin-right: 1.5rem; }
+    .chat-form { padding-left: 1.5rem; padding-right: 1.5rem; }
+}
+
+/* --- Circle invitations, list badges, chat polish ------------------------- */
+.side-subtitle { font-size: .875rem; font-weight: 650; color: var(--olc-ink); }
+.invite-panel { border-color: #f1dc9f; }
+.invite-panel .row-actions { gap: .375rem; }
+.card-badges { display: flex; flex-wrap: wrap; gap: .375rem; margin: -.25rem 0 .5rem; }
+.row-actions .pill + .pill { margin-left: .25rem; }
+.pill-chat { background: var(--olc-brand-soft); color: var(--olc-brand); border-color: #c9dccd; }
+.chat-older { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2rem; }
+.chat-older .btn { display: inline-flex; align-items: center; gap: .35rem; }
+.chat-older .chev-up { transform: rotate(180deg); }
+.chat-older.has-js [data-chat-older-note] { display: none; }
+
+/* --- Header language switcher (globe + current language) --------------------- */
+.lang-toggle { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .5rem; color: var(--olc-ink); font-weight: 550; border-radius: 999px; }
+.lang-toggle:hover, .lang-toggle[aria-expanded="true"] { background: rgba(24, 35, 31, .05); color: var(--olc-ink); }
+.lang-toggle .lang-name { max-width: 8.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lang-menu { min-width: 12rem; }
+.lang-menu .dropdown-item { display: flex; align-items: center; gap: .5rem; }
+.lang-menu .dropdown-item.active, .lang-menu .dropdown-item:active { background: var(--olc-brand-soft); color: var(--olc-ink); font-weight: 600; }
+/* Globe only (the name stays in the aria-label) below 768 px, and below 1200 px when
+   signed in, so the header is always one row in every language. */
+@media (max-width: 767.98px) {
+    .lang-toggle .lang-name, .lang-toggle .lang-chevron { display: none; }
+    .lang-toggle { padding: .4rem; }
+}
+@media (min-width: 576px) and (max-width: 1199.98px) {
+    .nav-tools.is-signed-in .lang-toggle .lang-name, .nav-tools.is-signed-in .lang-toggle .lang-chevron { display: none; }
+}

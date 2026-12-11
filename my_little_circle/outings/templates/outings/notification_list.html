@@ -34,8 +34,8 @@
                                     {% elif notification.kind == "activity_added" %}{% icon "lightbulb" 18 %}
                                     {% elif notification.kind == "comment_added" %}{% icon "message" 18 %}
                                     {% elif notification.kind == "status_changed" %}{% icon "check" 18 %}
-                                    {% elif notification.kind == "reminder" %}{% icon "clock" 18 %}
-                                    {% elif notification.kind == "friend_request" or notification.kind == "friend_accepted" %}{% icon "users" 18 %}
+                                    {% elif notification.kind == "reminder" or notification.kind == "rsvp_closing" %}{% icon "clock" 18 %}
+                                    {% elif notification.kind == "friend_request" or notification.kind == "friend_accepted" or notification.kind == "circle_added" or notification.kind == "circle_invited" or notification.kind == "circle_joined" %}{% icon "users" 18 %}
                                     {% else %}{% icon "bell" 18 %}{% endif %}
                                 </span>
                                 <span class="min-w-0">

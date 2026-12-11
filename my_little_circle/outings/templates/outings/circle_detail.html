@@ -1,0 +1,202 @@
+{% extends "outings/base.html" %}
+{% load outings_extras %}
+
+{% block title %}{{ circle.name }} | Our Little Circle{% endblock %}
+
+{% block content %}
+<nav class="mb-3" aria-label="Breadcrumb">
+    <a href="{% url 'circle_list' %}" class="btn btn-ghost btn-sm ps-1">{% icon "arrow-left" 16 %} Your circles</a>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8 d-flex flex-column gap-4">
+        <section class="surface surface-body">
+            <div class="d-flex flex-wrap gap-xs mb-2">
+                <span class="pill pill-private">{% icon "lock" %} Members only</span>
+            </div>
+            <h1 class="page-title mb-2">{{ circle.name }}</h1>
+            {% if circle.description %}<p class="prose mb-3">{{ circle.description|linebreaksbr }}</p>{% endif %}
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <a href="{% url 'circle_outing_create' circle.public_id %}" class="btn btn-primary" data-testid="circle-plan-button">{% icon "calendar" 16 %} Plan a meetup</a>
+                <span class="small text-muted">Everyone in the circle is invited by default.</span>
+            </div>
+        </section>
+
+        <section class="surface" aria-labelledby="upcoming-heading">
+            <div class="surface-head"><h2 id="upcoming-heading">{% icon "calendar" 18 %} Coming up</h2></div>
+            <ul class="row-list" data-testid="circle-upcoming">
+                {% for outing in upcoming %}
+                    <li>
+                        <span class="place-icon" aria-hidden="true">{% icon "calendar" 16 %}</span>
+                        <div class="min-w-0 flex-grow-1">
+                            <a href="{{ outing.get_absolute_url }}" class="link-quiet fw-550 d-block text-truncate">{{ outing.title }}</a>
+                            <span class="small text-muted">{{ outing.proposed_date|date:"D, M j, Y" }}, organized by {{ outing.owner|display_name }}</span>
+                        </div>
+                        <div class="row-actions">{% include "outings/_unread_chat_badge.html" %}{% include "outings/_rsvp_badge.html" %}{% include "outings/_status_badge.html" %}</div>
+                    </li>
+                {% empty %}
+                    <li class="row-empty">Nothing planned yet. <a href="{% url 'circle_outing_create' circle.public_id %}">Plan the next meetup</a></li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section class="surface" id="ideas" aria-labelledby="ideas-heading">
+            <div class="surface-head"><h2 id="ideas-heading">{% icon "lightbulb" 18 %} Bucket list <span class="count-soft">{{ open_ideas|length }}</span></h2></div>
+            <ul class="row-list" data-testid="circle-ideas">
+                {% for idea in open_ideas %}
+                    <li>
+                        <div class="min-w-0 flex-grow-1">
+                            <span class="fw-550 d-block">{{ idea.title }}</span>
+                            <span class="small text-muted">{% if idea.notes %}{{ idea.notes }} {% endif %}Added by {{ idea.suggested_by|display_name|default:"a former member" }}</span>
+                        </div>
+                        <div class="row-actions">
+                            <form method="post" action="{% url 'circle_idea_toggle' circle.public_id idea.pk %}" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-light btn-sm">{% icon "check" 15 %} Done</button>
+                            </form>
+                            {% if is_owner or idea.suggested_by_id == user.pk %}
+                                <form method="post" action="{% url 'circle_idea_delete' circle.public_id idea.pk %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-ghost btn-sm btn-icon" aria-label="Remove {{ idea.title }}" title="Remove idea" data-confirm="Remove “{{ idea.title }}” from the bucket list?">{% icon "x" 15 %}</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% empty %}
+                    <li class="row-empty">No ideas yet. Add the places and plans you keep saying “we should do that some time” about.</li>
+                {% endfor %}
+            </ul>
+            <form method="post" action="{% url 'circle_idea_create' circle.public_id %}" class="form-section-body border-top" novalidate>
+                {% csrf_token %}
+                <div class="row g-2 align-items-end">
+                    <div class="col-sm field mb-0">
+                        <label for="{{ idea_form.title.id_for_label }}" class="form-label">Add an idea</label>
+                        {{ idea_form.title }}
+                    </div>
+                    <div class="col-sm-auto">
+                        <button type="submit" class="btn btn-light">{% icon "plus" 16 %} Add</button>
+                    </div>
+                </div>
+            </form>
+            {% if done_ideas %}
+                <details class="form-section-body border-top">
+                    <summary class="small fw-550">Done together <span class="count-soft">{{ done_ideas|length }}</span></summary>
+                    <ul class="list-unstyled mt-2 mb-0" data-testid="circle-done-ideas">
+                        {% for idea in done_ideas %}
+                            <li class="d-flex align-items-center gap-2 py-1">
+                                <span class="text-muted text-decoration-line-through">{{ idea.title }}</span>
+                                <form method="post" action="{% url 'circle_idea_toggle' circle.public_id idea.pk %}" class="m-0 ms-auto">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-ghost btn-sm">Put back</button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </details>
+            {% endif %}
+        </section>
+
+        {% if past %}
+            <section class="surface" aria-labelledby="past-heading">
+                <div class="surface-head"><h2 id="past-heading">{% icon "archive" 18 %} Past meetups</h2></div>
+                <ul class="row-list" data-testid="circle-past">
+                    {% for outing in past %}
+                        <li>
+                            <span class="place-icon" aria-hidden="true">{% icon "calendar" 16 %}</span>
+                            <div class="min-w-0 flex-grow-1">
+                                <a href="{{ outing.get_absolute_url }}" class="link-quiet fw-550 d-block text-truncate">{{ outing.title }}</a>
+                                <span class="small text-muted">{{ outing.proposed_date|date:"D, M j, Y"|default:"No date" }}</span>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+    </div>
+
+    <aside class="col-lg-4">
+        <div class="sticky-aside d-flex flex-column gap-4">
+            <section class="surface surface-body" aria-labelledby="members-heading">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="side-title mb-0" id="members-heading">Members <span class="count-soft">{{ members|length }}</span></h2>
+                    {% if is_owner %}<a href="{% url 'circle_add_members' circle.public_id %}" class="small fw-550 text-decoration-none">Invite</a>{% endif %}
+                </div>
+                <ul class="people-list" data-testid="circle-members">
+                    {% for member in members %}
+                        <li>
+                            {% avatar member "md" %}
+                            <div class="min-w-0 flex-grow-1">
+                                <a href="{% url 'profile_detail' member.username %}" class="link-quiet fw-550 text-truncate d-block">{{ member|display_name }}</a>
+                                <span class="small text-muted">{% if member.pk == circle.owner_id %}Organizer{% elif member.pk == user.pk %}You{% else %}Member{% endif %}</span>
+                            </div>
+                            {% if is_owner and member.pk != circle.owner_id %}
+                                <form method="post" action="{% url 'circle_remove_member' circle.public_id member.pk %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-ghost btn-sm btn-icon" aria-label="Remove {{ member|display_name }}" title="Remove from circle"
+                                            data-confirm="Remove {{ member|display_name }} from this circle? They stay on any outings they're already invited to.">{% icon "x" 16 %}</button>
+                                </form>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if pending_invitations %}
+                    <h3 class="side-subtitle mt-3 mb-2">Invited <span class="count-soft">{{ pending_invitations|length }}</span></h3>
+                    <ul class="people-list" data-testid="circle-pending-invites">
+                        {% for invitation in pending_invitations %}
+                            <li>
+                                {% avatar invitation.user "md" %}
+                                <div class="min-w-0 flex-grow-1">
+                                    <span class="fw-550 text-truncate d-block">{{ invitation.user|display_name }}</span>
+                                    <span class="small text-muted">Invited {{ invitation.invited_at|date:"M j" }}, waiting to accept</span>
+                                </div>
+                                <form method="post" action="{% url 'circle_invite_cancel' circle.public_id invitation.user_id %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-ghost btn-sm btn-icon" aria-label="Cancel the invitation for {{ invitation.user|display_name }}" title="Cancel invitation"
+                                            data-confirm="Cancel the invitation for {{ invitation.user|display_name }}?">{% icon "x" 16 %}</button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+
+            {% if is_owner %}
+                <section class="surface surface-body" aria-labelledby="circle-tools-heading">
+                    <h2 class="side-title mb-3" id="circle-tools-heading">Organizer tools</h2>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'circle_add_members' circle.public_id %}" class="btn btn-light">{% icon "user-plus" 16 %} Invite people</a>
+                        <a href="{% url 'circle_update' circle.public_id %}" class="btn btn-light">{% icon "edit" 16 %} Edit circle</a>
+                    </div>
+                    <div class="tool-footer">
+                        <button type="button" class="btn btn-ghost btn-sm text-danger ms-auto" data-bs-toggle="modal" data-bs-target="#deleteCircleModal">{% icon "trash" 15 %} Delete circle</button>
+                    </div>
+                </section>
+
+                <div class="modal fade" id="deleteCircleModal" tabindex="-1" aria-labelledby="deleteCircleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title fs-5" id="deleteCircleModalLabel">Delete this circle?</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">Delete <strong>{{ circle.name }}</strong> and its bucket list? Its outings stay as they are; they just won't belong to a circle any more.</div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                                <form method="post" action="{% url 'circle_delete' circle.public_id %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger" data-busy-text="Deleting…">Delete circle</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <form method="post" action="{% url 'circle_remove_member' circle.public_id user.pk %}" class="text-center m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-sm" data-confirm="Leave {{ circle.name }}? You'll stay on outings you're already invited to.">Leave this circle</button>
+                </form>
+            {% endif %}
+        </div>
+    </aside>
+</div>
+{% endblock %}

@@ -36,6 +36,8 @@ urlpatterns = [
     ),
     path("accounts/", include("django.contrib.auth.urls")),
     path("accounts/register/", views.register, name="register"),
+    # POST-only set_language view (name "set_language") for the header switcher.
+    path("i18n/", include("django.conf.urls.i18n")),
     path("", include("outings.urls")),
 ]
 
