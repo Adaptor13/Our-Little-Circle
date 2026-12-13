@@ -142,6 +142,7 @@
                             {{ form.voting_mode.errors }}
                             {% if outing %}<div class="form-text">{% translate "Changing the voting style clears existing votes." %}</div>{% endif %}
                         </div>
+                        <div class="col-sm-6 field" data-testid="capacity-field">{% include "outings/_capacity_field.html" with field=form.max_participants %}</div>
                         {% if not for_circle and form.fields.circle.queryset.exists %}
                             <div class="col-12 field">
                                 <label for="{{ form.circle.id_for_label }}" class="form-label">{% translate "Circle" %} <span class="optional">{% translate "(optional)" %}</span></label>

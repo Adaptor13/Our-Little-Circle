@@ -40,7 +40,7 @@
 
     <p class="form-text mb-0">
         {% if outing.visibility == "public" %}
-            {% translate "Anyone with the link can see this outing. They'll be asked to log in or sign up to join." %}
+            {% if outing.is_ended %}{% translate "Anyone with the link can see this outing." %}{% else %}{% translate "Anyone with the link can see this outing. They'll be asked to log in or sign up to join." %}{% endif %}
         {% else %}
             {% if is_owner %}{% url 'invite_member' outing.public_id as invite_url %}{% blocktranslate trimmed %}This outing is private: only you and invited people can open it. Others will see “not found”, so <a href="{{ invite_url }}">invite them</a> first.{% endblocktranslate %}{% else %}{% translate "This outing is private: only you, the organizer and invited people can open it. Others will see “not found”." %}{% endif %}
         {% endif %}

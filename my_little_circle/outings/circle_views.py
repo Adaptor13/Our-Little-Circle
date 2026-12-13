@@ -27,6 +27,7 @@ from .forms import (
     CircleMemberForm,
     CircleOutingOptionsForm,
     OutingForm,
+    check_picked_members,
 )
 from .chat import annotate_unread_chat
 from .meetups import (
@@ -69,6 +70,7 @@ def circle_list(request):
                 "outings",
                 queryset=Outing.objects.visible_to(request.user)
                 .active()
+                .not_ended()
                 .upcoming()
                 .order_by("proposed_date"),
                 to_attr="upcoming_outings",
@@ -135,9 +137,9 @@ def circle_detail(request, public_id):
                 circle.invitations.pending().select_related("user__profile").order_by("invited_at")
                 if is_owner else []
             ),
-            "upcoming": outings.active().upcoming().order_by("proposed_date", "created_at"),
+            "upcoming": outings.active().not_ended().upcoming().with_headcount().order_by("proposed_date", "created_at"),
             "past": outings.exclude(
-                pk__in=outings.active().upcoming().values("pk")
+                pk__in=outings.active().not_ended().upcoming().values("pk")
             ).order_by("-proposed_date", "-created_at")[:12],
             "open_ideas": [idea for idea in ideas if not idea.is_done],
             "done_ideas": [idea for idea in ideas if idea.is_done],
@@ -340,7 +342,9 @@ def circle_outing_create(request, public_id):
     if request.method == "POST":
         form = OutingForm(request.POST, request.FILES, user=request.user)
         options = CircleOutingOptionsForm(request.POST, circle=circle, user=request.user)
-        if form.is_valid() and options.is_valid():
+        # Both forms first, so every problem shows at once.
+        valid = form.is_valid() & options.is_valid()
+        if valid and check_picked_members(options, form.cleaned_data.get("max_participants")):
             with transaction.atomic():
                 outing = form.save(commit=False)
                 outing.owner = request.user

@@ -13,7 +13,7 @@ from django.contrib.auth.forms import (
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import FileExtensionValidator
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import ngettext_lazy, pgettext_lazy
+from django.utils.translation import ngettext, ngettext_lazy, pgettext_lazy
 
 from .images import ImageProcessingError, optimise_upload
 from .maps import normalize_location
@@ -114,6 +114,43 @@ class MultipleImageField(forms.ImageField):
         return cleaned_images
 
 
+OUTING_ENDED = _("This outing has ended, so nobody new can join.")
+OUTING_FULL = _("This outing is full. Raise its capacity or remove someone first.")
+
+
+def capacity_widget():
+    return forms.NumberInput(
+        attrs={"class": "form-control", "min": Outing.MIN_CAPACITY, "inputmode": "numeric"}
+    )
+
+
+def check_capacity(capacity, going=1):
+    """Field-level check: at least 2, and room for everyone already going."""
+    if capacity is None:
+        return None
+    if capacity < Outing.MIN_CAPACITY:
+        raise forms.ValidationError(Outing.CAPACITY_TOO_LOW)
+    if capacity < going:
+        raise forms.ValidationError(
+            _("%(n)s people are already going, including you. Enter %(n)s or more, or remove someone first.")
+            % {"n": going}
+        )
+    return capacity
+
+
+def room_error(spots_left, picked):
+    """Why ``picked`` more people don't fit, or "" if they do (None = no limit)."""
+    if spots_left is None or picked <= spots_left:
+        return ""
+    if not spots_left:
+        return OUTING_FULL
+    return ngettext(
+        "There's room for %(n)s more person, but you picked %(picked)s.",
+        "There's room for %(n)s more people, but you picked %(picked)s.",
+        spots_left,
+    ) % {"n": spots_left, "picked": picked}
+
+
 class OutingForm(forms.ModelForm):
     class Meta:
         model = Outing
@@ -125,6 +162,7 @@ class OutingForm(forms.ModelForm):
             "start_time",
             "rsvp_deadline",
             "reminder_minutes",
+            "max_participants",
             "location",
             "visibility",
             "status",
@@ -133,7 +171,10 @@ class OutingForm(forms.ModelForm):
             "circle",
             "auto_invite_circle_members",
         ]
+        # The database's own minimum (0) reports through the same message.
+        error_messages = {"max_participants": {"min_value": Outing.CAPACITY_TOO_LOW}}
         widgets = {
+            "max_participants": capacity_widget(),
             "title": forms.TextInput(attrs={"class": "form-control"}),
             "description": forms.Textarea(
                 attrs={"class": "form-control", "rows": 3}
@@ -194,6 +235,7 @@ class OutingForm(forms.ModelForm):
         if not self.instance.pk:
             self.initial.setdefault("auto_invite_circle_members", True)
         self.fields["reminder_minutes"].choices = [("", _("No reminder"))] + Outing.REMINDER_CHOICES
+        self.fields["max_participants"].widget.attrs["min"] = Outing.MIN_CAPACITY
         # Optional in POSTs (older clients/tests omit them): keep the current value.
         self.fields["status"].required = False
         self.fields["voting_mode"].required = False
@@ -251,6 +293,14 @@ class OutingForm(forms.ModelForm):
         if self.add_prefix("circle") not in self.data:
             return self.instance.circle if self.instance.pk else None
         return self.cleaned_data.get("circle")
+
+    def clean_max_participants(self):
+        # Blank removes the limit; leaving it out of the POST keeps it.
+        if self.add_prefix("max_participants") not in self.data:
+            return self.instance.max_participants
+        return check_capacity(
+            self.cleaned_data.get("max_participants"), self.instance.confirmed_count
+        )
 
     def clean_voting_mode(self):
         return (
@@ -495,6 +545,11 @@ class InviteMemberForm(forms.Form):
             invitees.append(invited_user)
         if not invitees and not self.errors:
             raise forms.ValidationError(_("Enter a username or pick at least one friend."))
+        if self.outing.is_ended:
+            raise forms.ValidationError(OUTING_ENDED)
+        # Everyone here is new: both fields turn away people already going.
+        if error := room_error(self.outing.spots_left, len(invitees)):
+            raise forms.ValidationError(error)
         cleaned_data["invitees"] = invitees
         return cleaned_data
 
@@ -523,22 +578,30 @@ class InviteMemberForm(forms.Form):
 
 
 class OutingFilterForm(forms.Form):
-    """GET filters for the outing list. Invalid values are simply ignored."""
+    """GET filters for the outing list. Invalid values are simply ignored.
+
+    All/Public/Private only ever list outings that are still on. Status and
+    Show exist on My outings alone; elsewhere those parameters do nothing.
+    """
 
     VISIBILITY_CHOICES = [
         ("all", _("All outings")),
         (Outing.PUBLIC, _("Public")),
         (Outing.PRIVATE, _("Private")),
-        ("mine", _("My outings")),
+        ("mine", _("My outings")),  # organized by you, or going
     ]
-    SHOW_ACTIVE = "active"
+    SHOW_ACTIVE = "active"  # not archived
     SHOW_ARCHIVED = "archived"
     SHOW_ALL = "all"
     SHOW_CHOICES = [
-        (SHOW_ACTIVE, _("Current")),
+        (SHOW_ACTIVE, _("Active")),
         (SHOW_ARCHIVED, _("Archived")),
-        (SHOW_ALL, _("Current and archived")),
+        (SHOW_ALL, _("All")),
     ]
+    MINE = "mine"
+    UPCOMING = "upcoming"
+    PAST = "past"
+    WHEN_CHOICES = [(UPCOMING, _("Upcoming")), (PAST, _("Past / History"))]
 
     q = forms.CharField(
         label=_("Search"), required=False, max_length=100,
@@ -577,7 +640,20 @@ class OutingFilterForm(forms.Form):
         widget=forms.Select(attrs={"class": "form-select"}),
     )
 
+    # Which half of My outings to show. Ignored in the other views.
+    when = forms.ChoiceField(required=False, choices=WHEN_CHOICES, widget=forms.HiddenInput())
+
     ADVANCED_FIELDS = ("place", "activity", "date_from", "date_to", "status", "show")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.data.get("visibility") != self.MINE:
+            del self.fields["status"], self.fields["show"]
+        else:
+            # The default differs per tab: let the Show box say which applies.
+            show = self.values()["show"]
+            self.data = self.data.copy()
+            self.data["show"] = show
 
     def clean(self):
         cleaned_data = super().clean()
@@ -592,29 +668,50 @@ class OutingFilterForm(forms.Form):
         cleaned = getattr(self, "cleaned_data", {})
         data = {name: cleaned.get(name) for name in self.fields if name not in self.errors}
         data["visibility"] = data.get("visibility") or "all"
-        data["show"] = data.get("show") or self.SHOW_ACTIVE
+        if data["visibility"] != self.MINE:
+            data["when"] = ""
+        elif data.get("show") == self.SHOW_ARCHIVED or data.get("status") == Outing.COMPLETED:
+            data["when"] = self.PAST  # that's where those always are
+        else:
+            data["when"] = data.get("when") or self.UPCOMING
+        data["show"] = data.get("show") or self.default_show(data["when"])
         return data
+
+    def default_show(self, when):
+        # Old outings get archived automatically (archive_past_outings), so a
+        # history without them would keep emptying itself.
+        return self.SHOW_ALL if when == self.PAST else self.SHOW_ACTIVE
 
     @property
     def has_advanced_filters(self):
         values = self.values()
         return any(
-            values.get(name) and not (name == "show" and values[name] == self.SHOW_ACTIVE)
+            values.get(name)
+            and not (name == "show" and values[name] == self.default_show(values["when"]))
             for name in self.ADVANCED_FIELDS
         )
 
-    def filter(self, outings, user):
+    def filter(self, outings, user, when=None):
+        """Apply every filter. ``when`` looks at the other half of My outings
+        instead, the way its tab link opens it (see my_outings_tabs)."""
         values = self.values()
+        if when:
+            values["when"], values["show"] = when, self.default_show(when)
+            if when == self.UPCOMING and values.get("status") == Outing.COMPLETED:
+                values["status"] = ""
         visibility = values["visibility"]
-        if visibility == "mine":
-            outings = outings.filter(owner=user) if user.is_authenticated else outings.none()
-        elif visibility in (Outing.PUBLIC, Outing.PRIVATE):
-            outings = outings.filter(visibility=visibility)
-
-        if values["show"] == self.SHOW_ACTIVE:
-            outings = outings.active()
-        elif values["show"] == self.SHOW_ARCHIVED:
-            outings = outings.archived()
+        if visibility == self.MINE:
+            # A subquery: joining here would disturb the list's annotations.
+            outings = outings.filter(pk__in=Outing.objects.plannable_by(user).values("pk"))
+            outings = outings.finished() if values["when"] == self.PAST else outings.unfinished()
+            if values["show"] == self.SHOW_ACTIVE:
+                outings = outings.active()
+            elif values["show"] == self.SHOW_ARCHIVED:
+                outings = outings.archived()
+        else:
+            outings = outings.unfinished()
+            if visibility in (Outing.PUBLIC, Outing.PRIVATE):
+                outings = outings.filter(visibility=visibility)
 
         if values.get("status"):
             outings = outings.filter(status=values["status"])
@@ -851,6 +948,11 @@ class NextMeetupForm(forms.Form):
         required=False,
         widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
     )
+    max_participants = forms.IntegerField(
+        label=_("Capacity"),
+        required=False,
+        widget=capacity_widget(),
+    )
     keep_location = forms.BooleanField(
         label=_("Meet at the same place"),
         required=False,
@@ -893,6 +995,7 @@ class NextMeetupForm(forms.Form):
 
         self.initial.setdefault("title", source.title)
         self.initial.setdefault("start_time", source.start_time)
+        self.initial.setdefault("max_participants", source.max_participants)
         self.initial.setdefault("keep_location", bool(source.location))
         self.initial.setdefault("members", participant_ids)
         if not source.location:
@@ -913,11 +1016,25 @@ class NextMeetupForm(forms.Form):
     def clean_rsvp_deadline(self):
         return check_rsvp_deadline(self.cleaned_data.get("rsvp_deadline"))
 
+    def clean_max_participants(self):
+        return check_capacity(self.cleaned_data.get("max_participants"))
+
     def clean(self):
         cleaned_data = super().clean()
         check_date_range(self, cleaned_data)
         check_rsvp_before_outing(self, cleaned_data)
+        check_picked_members(self, cleaned_data.get("max_participants"))
         return cleaned_data
+
+
+def check_picked_members(form, capacity):
+    """Add an error to ``members`` if the ticked people plus the organizer are
+    more than a new outing's ``capacity``. Returns True if they fit."""
+    spots = None if capacity is None else capacity - 1
+    error = room_error(spots, len(form.cleaned_data.get("members") or []))
+    if error:
+        form.add_error("members", error)
+    return not error
 
 
 # --- circles -------------------------------------------------------------------

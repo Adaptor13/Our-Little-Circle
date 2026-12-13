@@ -145,8 +145,11 @@
         </div>
     {% endif %}
 
-    <main id="main" class="container py-4 py-md-5 flex-grow-1" tabindex="-1">
-        {% block content %}{% endblock %}
+    <main id="main" class="flex-grow-1" tabindex="-1">
+        {% block hero %}{% endblock %}{# edge to edge, above the page's container #}
+        <div class="container py-4 py-md-5">
+            {% block content %}{% endblock %}
+        </div>
     </main>
 
     <footer class="app-footer py-4 mt-auto">

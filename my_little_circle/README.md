@@ -8,7 +8,8 @@ Our Little Circle is a Django web app for planning outings with friends. Members
 - Signed-in members create outings with a title, description, proposed date, optional end date, visibility (public or private), and an optional banner image.
 - Organizers can edit an outing, swap or remove the banner, and delete the outing. Deleting an outing also deletes its uploaded files.
 - **Memories:** once an outing is marked completed or its last day has passed, everyone who went can add photos to a shared album on its page (up to 20). Each photo shows who added it. The uploader or the organizer can change its caption or delete it. If an outing goes back to planned, the photos stay and the album just stops taking new ones.
-- The outing list has filters: all, public, private, and *my outings*. Each outing has a detail page with its banner, its activities and votes, the people going, and organizer tools.
+- The outing list shows outings that haven't ended. Filter them by place, activity and dates. Ended and archived outings are in *My outings*, which also has **Status** and **Show** filters. An outing has ended when it's marked completed or its last day has passed; after that nobody new can ask to join, be approved, or be invited.
+- The list can be narrowed to all, public, private, and *mine*, which opens **My outings**: everything you organize or are going to, split into **Upcoming** and **Past / History**. Each outing has a detail page with its banner, its activities and votes, the people going, and organizer tools.
 
 **Meeting place and maps**
 - Each outing can have a meeting place. You can type a place name or address, paste a Google Maps link (a full link or a phone share link), enter coordinates such as `48.8584, 2.2945`, or paste an Apple Maps, OpenStreetMap, or venue link.
@@ -26,6 +27,7 @@ Our Little Circle is a Django web app for planning outings with friends. Members
 - Anyone can see **public** outings. **Private** outings are visible only to the organizer and invited members. Everyone else gets a 404, so the outing's existence stays hidden.
 - Organizers invite registered members by username. An invitation also approves any pending join request from that person.
 - Signed-in members can request to join public outings. The organizer approves or rejects each request on the review page.
+- **Capacity (optional):** organizers can cap how many people go, counting themselves. Cards and the outing page show the count (such as `4 / 6 going`) and a **Full** badge. A full outing takes no new requests, approvals or invitations until someone is removed or the capacity is raised.
 - Organizers can remove a member. That person loses access and their votes on the outing are removed.
 
 **Activities and voting**
@@ -36,8 +38,9 @@ Our Little Circle is a Django web app for planning outings with friends. Members
 **Validation**
 - The proposed date is required and can't be in the past. Editing an outing whose date has already passed still works as long as the date isn't changed.
 - The end date must be on or after the proposed date.
+- Capacity must be a whole number of at least 2, and not below the number of people already going.
 - Images must be JPG, PNG, GIF, or WebP files of 5 MB or less, and Pillow must be able to open them. A Memories album holds up to 20 photos (`MEMORIES_MAX_PER_OUTING`), added up to 10 at a time, and only people on the outing can see it.
-- FilePond checks file type and size in the browser. The server checks everythimyng again in `forms.py`.
+- FilePond checks file type and size in the browser. The server checks everything again in `forms.py`.
 
 ## Tech stack
 
@@ -114,7 +117,7 @@ Neither command needs GNU gettext. Details: `docs/2026-12-13-full-system-transla
 ## Run the tests
 
 ```powershell
-python manage.py test                  # 878 tests, no internet access needed
+python manage.py test                  # 979 tests, no internet access needed
 python manage.py test outings -v 2     # list each test
 ```
 
@@ -133,7 +136,25 @@ Push branches normally (`git push -u origin main`). Don't use `git push --mirror
 
 ## Deploy to PythonAnywhere
 
-WhiteNoise serves static files once `collectstatic` has run into `staticfiles/`. Uploaded media is served by a `/media/` static mapping in PythonAnywhere's Web tab. In production, set `DJANGO_DEBUG=False`, a strong `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS=<username>.pythonanywhere.com` and `DJANGO_CSRF_TRUSTED_ORIGINS=https://<username>.pythonanywhere.com` in `.env`. Password reset emails need a real mailer. **PythonAnywhere's free tier blocks outbound SMTP**, so use `DJANGO_EMAIL_BACKEND=brevo` there, or upgrade and use SMTP. After setting it up, run `python manage.py send_test_email you@example.com` on the server. The step-by-step first-deploy and update guide is [`docs/2026-12-09-pythonanywhere-deployment-update.md`](docs/2026-12-09-pythonanywhere-deployment-update.md).
+WhiteNoise serves static files once `collectstatic` has run into `staticfiles/`. Uploaded media is served by a `/media/` static mapping in PythonAnywhere's Web tab. In production, set `DJANGO_DEBUG=False`, a strong `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS=<username>.pythonanywhere.com` and `DJANGO_CSRF_TRUSTED_ORIGINS=https://<username>.pythonanywhere.com` in `.env`. Password reset emails need a real mailer. **PythonAnywhere's free tier blocks outbound SMTP**, so use `DJANGO_EMAIL_BACKEND=brevo` there, or upgrade and use SMTP. After setting it up, run `python manage.py send_test_email you@example.com` on the server. First-time setup and email are covered in [`docs/2026-12-09-pythonanywhere-deployment-update.md`](docs/2026-12-09-pythonanywhere-deployment-update.md).
+
+### Update the live site
+
+After pushing to `main`, in a PythonAnywhere Bash console:
+
+```bash
+cd ~/myworld
+source ~/.virtualenvs/circle/bin/activate
+git pull origin main
+cd my_little_circle
+pip install -r requirements.txt
+cp db.sqlite3 db-backup-$(date +%F-%H%M).sqlite3
+python manage.py migrate
+python manage.py collectstatic --noinput
+python manage.py check --deploy
+```
+
+Then click **Reload** in the Web tab. Compiled translations are in git, so `compilemessages` isn't needed. The checks before pushing, the `/static/` and `/media/` mappings, and how to go back are in [`docs/pythonanywhere-deploy.md`](docs/pythonanywhere-deploy.md).
 
 ## Folder structure
 
@@ -182,7 +203,9 @@ my_little_circle/
 | `/outings/<id>/requests/` | Review join requests (organizer only) |
 | `/outings/<id>/invite/` | Invite a member (organizer only) |
 | `/outings/<id>/members/<user_id>/remove/` | Remove a member (organizer only) |
-| `/?q=…&place=…&activity=…&date_from=…&date_to=…&status=…&show=archived` | Search and filter the list |
+| `/?visibility=mine`, `/?visibility=mine&when=past` | My outings: upcoming, and past ones with their Memories |
+| `/?q=…&place=…&activity=…&date_from=…&date_to=…` | Search and filter the list |
+| `/?visibility=mine&when=past&status=…&show=archived` | My outings, with its extra Status and Show filters |
 | `/<id>/status/` · `/<id>/archive/` | Change status · archive or unarchive (organizer only) |
 | `/outings/<id>/rank/` | Save a ranked ballot (ranked-voting outings) |
 | `/activities/<id>/comments/add/` · `/comments/<id>/delete/` | Comment on an activity (participants) |

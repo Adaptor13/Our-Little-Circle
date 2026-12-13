@@ -12,10 +12,17 @@
             <p class="page-subtitle">{% blocktranslate trimmed with title=outing.title %}Invited members can see <strong>{{ title }}</strong>, suggest activities, and vote.{% endblocktranslate %}</p>
         </div>
 
-        {% if form.non_field_errors %}
+        {# When ended or full, the notice below says the same and what to do about it. #}
+        {% if form.non_field_errors and not outing.is_full and not outing.is_ended %}
             <div class="alert alert-danger" role="alert">{% icon "alert" %}<div>{% for error in form.non_field_errors %}{{ error }} {% endfor %}</div></div>
         {% endif %}
 
+        {% if outing.is_ended or outing.is_full %}
+            {% include "outings/_closed_notice.html" %}
+        {% else %}
+        {% if outing.max_participants %}
+            <p class="small text-muted" data-testid="spots-left">{% blocktranslate trimmed count n=outing.spots_left with capacity=outing.max_participants %}{{ n }} spot left of {{ capacity }}.{% plural %}{{ n }} spots left of {{ capacity }}.{% endblocktranslate %}</p>
+        {% endif %}
         <form method="post" novalidate class="surface">
             {% csrf_token %}
             <div class="form-section-body">
@@ -51,6 +58,7 @@
                 <button type="submit" class="btn btn-primary" data-busy-text="{% translate "Sending…" %}">{% icon "user-plus" 16 %} {% translate "Send invitations" %}</button>
             </div>
         </form>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

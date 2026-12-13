@@ -407,7 +407,7 @@ class VisibilityTests(AlbumTestCase):
         plain, with_banner = self.album(title="Plain"), self.album(title="Bannered", banner_image=make_image())
         photos = [self.photo(plain), self.photo(with_banner)]
         self.login(self.owner)
-        response = self.client.get(reverse("outing_list"), {"show": "all"})
+        response = self.client.get(reverse("outing_list"), {"visibility": "mine", "when": "past"})
         self.assertContains(response, with_banner.banner_image.url)
         for photo in photos:
             self.assertNotContains(response, photo.thumbnail.url)

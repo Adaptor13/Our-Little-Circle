@@ -70,6 +70,7 @@ def plan_next_outing(source, user, cleaned):
             end_date=cleaned.get("end_date"),
             start_time=cleaned.get("start_time"),
             rsvp_deadline=cleaned.get("rsvp_deadline"),
+            max_participants=cleaned.get("max_participants"),
             status=Outing.PLANNED,
             previous_outing=source,
         )
@@ -142,12 +143,42 @@ def auto_invite_outings(circle, today=None):
     )
 
 
+def fit_newcomers(outing, people, circle):
+    """Those of ``people`` a limited outing has room for, in order. Tells the
+    organizer about anyone left out. Already approved people take no spot."""
+    outing = Outing.objects.select_for_update().get(pk=outing.pk)
+    going = set(
+        outing.join_requests.filter(user__in=people, status=JoinRequest.APPROVED)
+        .values_list("user_id", flat=True)
+    )
+    spots, fitting = outing.spots_left, []
+    for person in people:
+        if person.pk not in going:
+            if not spots:
+                notify(
+                    [outing.owner],
+                    Notification.CIRCLE_JOINED,
+                    notice(
+                        "%(name)s joined %(circle)s, but %(outing)s is full, so they weren't invited to it.",
+                        name=display_name(person), circle=circle.name, outing=outing.title,
+                    ),
+                    actor=person,
+                    outing=outing,
+                    url=outing.get_absolute_url(),
+                )
+                continue
+            spots -= 1
+        fitting.append(person)
+    return fitting
+
+
 def auto_invite_new_circle_members(circle, people, *, actor=None, today=None):
     """Invite ``people`` (just added to ``circle``) to its auto-invite outings.
 
     Skips each outing's organizer, anyone already invited, and anyone the
     organizer removed by hand (``excluded_members``). A pending join request
-    from the same person is approved, as with a direct invitation. Call inside
+    from the same person is approved, as with a direct invitation. An outing
+    that is full takes nobody else; its organizer is told instead. Call inside
     the transaction that adds the memberships. Returns ``{outing: [users]}``.
     """
     people = list(people)
@@ -159,6 +190,8 @@ def auto_invite_new_circle_members(circle, people, *, actor=None, today=None):
         skip |= set(outing.excluded_members.values_list("pk", flat=True))
         skip.add(outing.owner_id)
         newcomers = [person for person in people if person.pk not in skip]
+        if outing.max_participants:
+            newcomers = fit_newcomers(outing, newcomers, circle)
         if not newcomers:
             continue
         outing.invited_members.add(*newcomers)

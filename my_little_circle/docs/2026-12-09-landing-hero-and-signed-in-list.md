@@ -1,5 +1,7 @@
 # 2026-12-09: A richer signed-out hero, and a signed-in list that goes straight to the outings
 
+> The hero's look was replaced on 2026-12-14: see `2026-12-14-immersive-landing-hero.md`. Who sees it is unchanged.
+
 ## Goal
 
 The outing list (`/`) doubles as the landing page. Signed-out visitors should get a welcome hero that feels a little richer while the page background stays clean and solid. Signed-in members should skip the marketing and land on a plain header, the search and filter bar, and their outings. The work ran as two Ralph Loop passes, logged as Iterations 5 and 6 in `docs/ralph-ui-log.md`, with the `frontend-design` and `impeccable` skills as yardsticks. The project has no PRODUCT.md or DESIGN.md, so the tokens in `app.css` and CLAUDE.md's UI layer were the authority.

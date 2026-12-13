@@ -7,8 +7,11 @@ Our Little Circle is a Django 6.1 app for planning outings with friends. Groups 
 **Planning core**
 - Outings that are either **public** (anyone can find them and ask to join) or **private** (invite only). Private outings return 404 to everyone else, never 403.
 - A membership model: an owner, invited members, and approved join requests. There's one request per user, rejected users can't ask again, and inviting someone auto-approves their pending request.
+- An optional capacity that includes the organizer. A full outing takes nobody else until a spot opens.
 - A status lifecycle (planned → confirmed → completed) with checks, plus archiving. Archived outings are read-only and can be archived by hand or with `archive_past_outings`.
 - Search and filters for text, place, activity, date overlap, status, visibility and archive state. Filtering is layered on top of `visible_to()`, so search never leaks private outings.
+- The main list leaves out ended outings (completed, or last day passed) and archived ones; Status and Show filters live on My outings. Ended outings take nobody new.
+- My outings: organized and attended, split into Upcoming and Past / History, with a shortcut to each album.
 
 **Deciding together**
 - Activity suggestions with comments, visible only to participants.

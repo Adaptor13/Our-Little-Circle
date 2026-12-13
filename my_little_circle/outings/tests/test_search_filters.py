@@ -57,7 +57,8 @@ class SearchFilterTests(MediaTestCase):
         )
 
     def test_status_filter(self):
-        self.assertEqual(self.titles(status=Outing.CONFIRMED), {"Museum trip"})
+        self.login(self.owner)
+        self.assertEqual(self.titles(visibility="mine", status=Outing.CONFIRMED), {"Museum trip"})
 
     def test_invalid_values_are_ignored_not_errors(self):
         self.assertEqual(self.titles(date_from="not-a-date", status="bogus", visibility="x"),
@@ -67,12 +68,14 @@ class SearchFilterTests(MediaTestCase):
         titles = self.titles(date_from=future(20).isoformat(), date_to=future(1).isoformat())
         self.assertEqual(titles, {"Museum trip"})
 
-    def test_archived_hidden_by_default_and_filterable(self):
+    def test_archived_hidden_and_filterable_on_my_outings(self):
         self.beach.archived_at = timezone.now()
         self.beach.save()
         self.assertEqual(self.titles(), {"Museum trip"})
-        self.assertEqual(self.titles(show="archived"), {"Beach day"})
-        self.assertEqual(self.titles(show="all"), {"Beach day", "Museum trip"})
+        for show in ("archived", "all"):  # only My outings has this filter
+            self.assertEqual(self.titles(show=show), {"Museum trip"})
+        self.login(self.owner)
+        self.assertEqual(self.titles(visibility="mine", show="archived"), {"Beach day"})
 
     def test_filters_combine_with_visibility(self):
         self.login(self.owner)

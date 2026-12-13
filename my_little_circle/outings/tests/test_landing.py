@@ -2,6 +2,9 @@
 signed-in members go straight to their outings, and searching hides the hero."""
 
 import re
+from pathlib import Path
+
+from PIL import Image
 
 from django.urls import reverse
 
@@ -23,14 +26,12 @@ class SignedOutLandingTests(MediaTestCase):
     def get(self, **params):
         return self.client.get(reverse("outing_list"), params)
 
-    def test_hero_with_steps_texture_and_sign_up(self):
+    def test_hero_with_steps_and_sign_up(self):
         response = self.get()
         self.assertTrue(response.context["show_landing_hero"])
         self.assertFalse(response.context["is_filtered"])
         self.assertContains(response, 'data-testid="landing-hero"')
-        self.assertContains(response, 'class="hero hero-band')
         self.assertContains(response, HERO_HEADLINE)
-        self.assertContains(response, '<div class="hero-texture" aria-hidden="true"></div>', html=False)
         for step in ("Suggest an outing", "Invite your circle", "Vote on what to do", "Meet up"):
             self.assertContains(response, step)
         self.assertContains(response, reverse("register"))
@@ -57,7 +58,7 @@ class SignedOutLandingTests(MediaTestCase):
         self.assertContains(response, "Create an account", count=1)
 
     def test_searching_or_filtering_hides_the_hero(self):
-        for params in ({"q": "hike"}, {"visibility": "public"}, {"status": Outing.PLANNED}, {"show": "all"}):
+        for params in ({"q": "hike"}, {"visibility": "public"}, {"place": "x"}, {"date_from": "2026-01-01"}):
             response = self.get(**params)
             self.assertFalse(response.context["show_landing_hero"], params)
             self.assertTrue(response.context["is_filtered"], params)
@@ -70,6 +71,11 @@ class SignedOutLandingTests(MediaTestCase):
     def test_invalid_filter_values_still_show_the_hero(self):
         response = self.get(visibility="bogus", date_from="not-a-date")
         self.assertTrue(response.context["show_landing_hero"])
+
+    def test_status_and_show_do_nothing_here(self):
+        response = self.get(status=Outing.COMPLETED, show="archived")
+        self.assertTrue(response.context["show_landing_hero"])
+        self.assertFalse(response.context["is_filtered"])
 
     def test_hand_typed_mine_view_signed_out(self):
         # "Mine" isn't offered signed out; a typed URL gets a plain empty list.
@@ -90,29 +96,43 @@ class SignedOutLandingTests(MediaTestCase):
         self.assertContains(self.get(), 'class="hero-actions d-flex flex-wrap gap-2"')
 
 
-class HeroTextureCssTests(MediaTestCase):
-    """The texture is a fern fill shaped by a mask. Without mask support it
-    would paint a solid fern block over the hero, so it must stay hidden by
-    default and only be switched on inside the @supports guard."""
+class HeroPhotoTests(MediaTestCase):
+    STATIC = Path(__file__).resolve().parents[1] / "static" / "outings"
 
-    def css(self):
-        from pathlib import Path
+    def html(self):
+        return self.client.get(reverse("outing_list")).content.decode()
 
-        path = Path(__file__).resolve().parents[1] / "static" / "outings" / "css" / "app.css"
-        return path.read_text(encoding="utf-8")
+    def test_hero_spans_the_page_inside_main(self):
+        html = self.html()
+        main = html.index('<main id="main"')
+        hero = html.index('data-testid="landing-hero"')
+        container = html.index('<div class="container py-4 py-md-5">')
+        self.assertLess(main, hero)
+        self.assertLess(hero, container)
 
-    def test_texture_hidden_unless_masks_are_supported(self):
-        css = self.css()
-        hidden = css.index(".hero-texture { display: none; }")
-        guard = css.index('@supports ((mask-image: url("")) or (-webkit-mask-image: url("")))')
-        shown = css.index("display: block; position: absolute; inset: 0;", guard)
-        self.assertLess(hidden, guard)
-        self.assertLess(guard, shown)
-        self.assertIn("@media (forced-colors: active) { .hero-texture { display: none; } }", css)
+    def test_photo_is_decorative_and_every_file_exists_and_is_small(self):
+        hero = re.search(r'<picture class="hero-photo">.*?</picture>', self.html(), re.S).group()
+        self.assertIn('alt=""', hero)
+        self.assertIn('fetchpriority="high"', hero)
+        names = set(re.findall(r"outings/img/([\w.-]+)", hero))
+        self.assertEqual(len(names), 3)
+        for name in names:
+            with Image.open(self.STATIC / "img" / name) as photo:
+                self.assertEqual(photo.format, "WEBP")
+                self.assertFalse(photo.getexif())
+            # The full-size original is 6.6 MB: it must never reach a visitor.
+            self.assertLess((self.STATIC / "img" / name).stat().st_size, 500_000, name)
+
+    def test_css_keeps_its_fallbacks(self):
+        css = (self.STATIC / "css" / "app.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.hero \{[^}]*background: linear-gradient\(")
+        solid = css.index("background: rgba(var(--olc-pine-rgb), .92)")
+        self.assertLess(solid, css.index("@supports ((backdrop-filter: blur(1px))"))
+        self.assertIn("@media (prefers-reduced-transparency: reduce) { .hero-panel", css)
+        self.assertIn("@media (forced-colors: active) { .hero-photo { display: none; } }", css)
 
     def test_page_background_stays_solid(self):
-        # The texture lives on the hero only; body keeps the solid fog token.
-        css = self.css()
+        css = (self.STATIC / "css" / "app.css").read_text(encoding="utf-8")
         self.assertIn("--bs-body-bg: var(--olc-bg);", css)
         self.assertNotRegex(css, r"body\s*\{[^}]*background-image")
 
@@ -128,7 +148,7 @@ class SignedInListTests(MediaTestCase):
     def test_no_marketing_hero_for_members(self):
         response = self.get()
         self.assertFalse(response.context["show_landing_hero"])
-        for absent in ('data-testid="landing-hero"', HERO_HEADLINE, "hero-texture", "Create an account", "How it works"):
+        for absent in ('data-testid="landing-hero"', HERO_HEADLINE, "hero-wide", "Create an account", "How it works"):
             self.assertNotContains(response, absent)
         self.assertContains(response, "Team picnic")
 
@@ -154,7 +174,7 @@ class SignedInListTests(MediaTestCase):
         self.assertNotContains(response, "match your filters")
         Outing.objects.all().delete()
         response = self.get(visibility="mine")
-        self.assertContains(response, "You haven't organized anything yet.")
+        self.assertContains(response, "Nothing coming up.")
         self.assertContains(response, "Plan your first outing")
 
     def test_member_with_no_outings_gets_plan_your_first(self):

@@ -1,4 +1,4 @@
-{% load i18n outings_extras %}{# Vote button on a list card. Expects: outing (with user_is_* annotations), activity, selected_visibility #}
+{% load i18n outings_extras %}{# Vote button on a list card. Expects: outing (with user_is_* annotations), activity, selected_visibility, selected_when #}
 {% if user.is_authenticated and not outing.archived_at %}
     {% if outing.owner_id == user.id or outing.user_is_invited or outing.user_is_approved %}
         {% if outing.voting_mode == "ranked" %}
@@ -9,6 +9,7 @@
             <form method="post" action="{% url 'vote_activity' activity.id %}" class="d-inline m-0">
                 {% csrf_token %}
                 <input type="hidden" name="visibility" value="{{ selected_visibility }}">
+                {% if selected_when %}<input type="hidden" name="when" value="{{ selected_when }}">{% endif %}
                 <button type="submit" class="btn btn-sm btn-outline-primary vote-btn{% if activity.user_has_voted %} is-voted{% endif %}"
                         aria-pressed="{{ activity.user_has_voted|yesno:'true,false' }}">
                     {% if activity.user_has_voted %}{% icon "check" 14 %} {% translate "Your vote" %}{% else %}{% translate "Vote for this" %}{% endif %}

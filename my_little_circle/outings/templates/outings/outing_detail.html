@@ -43,6 +43,7 @@
                         <span class="pill pill-private" data-testid="privacy-badge">{% icon "lock" %} {% translate "Private" %}</span>
                     {% endif %}
                     {% include "outings/_status_badge.html" %}
+                    {% include "outings/_capacity_badge.html" %}
                     {% if circle %}<a href="{{ circle.get_absolute_url }}" class="pill pill-member text-decoration-none" data-testid="circle-chip">{% icon "users" %} {{ circle.name }}</a>{% endif %}
                 </div>
                 <h1 class="page-title mb-2">{{ outing.title }}</h1>
@@ -103,7 +104,7 @@
                 <div class="mobile-actions d-lg-none">
                     {% if is_owner %}
                         <a href="{% url 'outing_update' outing.public_id %}" class="btn btn-primary btn-sm">{% icon "edit" 15 %} {% translate "Edit" %}</a>
-                        <a href="{% url 'invite_member' outing.public_id %}" class="btn btn-light btn-sm">{% icon "user-plus" 15 %} {% translate "Invite" %}</a>
+                        {% if not outing.is_ended %}<a href="{% url 'invite_member' outing.public_id %}" class="btn btn-light btn-sm">{% icon "user-plus" 15 %} {% translate "Invite" %}</a>{% endif %}
                         <a href="#organizer-tools" class="btn btn-light btn-sm">{% icon "settings" 15 %} {% translate "More tools" %}{% if pending_count %} <span class="count-badge">{{ pending_count }}</span>{% endif %}</a>
                     {% elif user.is_authenticated and not is_participant and outing.accepts_join_requests and not user_join_request %}
                         <form method="post" action="{% url 'join_outing' outing.public_id %}" class="d-grid m-0">
@@ -112,7 +113,7 @@
                             <button type="submit" class="btn btn-primary" data-busy-text="{% translate "Sending…" %}">{% icon "user-plus" 16 %} {% translate "Request to join" %}</button>
                         </form>
                     {% elif not user.is_authenticated %}
-                        <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">{% translate "Log in to join" %}</a>
+                        <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">{% if outing.is_ended %}{% translate "Log in" %}{% else %}{% translate "Log in to join" %}{% endif %}</a>
                     {% endif %}
                 </div>
 
@@ -147,7 +148,7 @@
                                     {% translate "You get one vote. Click your vote again to withdraw it." %}
                                 {% endif %}
                             </p>
-                        {% elif not is_participant and not outing.archived_at %}
+                        {% elif not is_participant and not outing.archived_at and not outing.is_ended %}
                             <p class="text-muted small mb-0">{% translate "Join this outing to vote and suggest ideas." %}</p>
                         {% endif %}
                     </div>
@@ -315,7 +316,7 @@
                 <h2 class="side-title mb-3" id="organizer-heading">{% translate "Organizer tools" %}</h2>
                 <div class="d-grid gap-2">
                     <a href="{% url 'outing_update' outing.public_id %}" class="btn btn-primary">{% icon "edit" 16 %} {% translate "Edit outing" %}</a>
-                    <a href="{% url 'invite_member' outing.public_id %}" class="btn btn-light">{% icon "user-plus" 16 %} {% translate "Invite people" %}</a>
+                    {% if not outing.is_ended %}<a href="{% url 'invite_member' outing.public_id %}" class="btn btn-light">{% icon "user-plus" 16 %} {% translate "Invite people" %}</a>{% endif %}
                     <a href="{% url 'outing_plan_next' outing.public_id %}" class="btn btn-light" data-testid="plan-next-link">{% icon "calendar" 16 %} {% translate "Plan the next meetup" %}</a>
                     {% if outing.visibility == "public" %}
                         <a href="{% url 'join_request_list' outing.public_id %}" class="btn btn-light">
@@ -339,7 +340,12 @@
                     <div class="form-text">{% translate "Everyone going is notified of changes." %}</div>
                 </form>
 
-                {% if outing.rsvp_closed and outing.visibility == "public" %}
+                {% if outing.is_ended %}
+                    <p class="small text-muted mt-3 mb-0" data-testid="ended-owner">{% translate "This outing has ended, so nobody new can join." %}</p>
+                {% elif outing.is_full %}
+                    <p class="small text-muted mt-3 mb-0" data-testid="full-owner">{% translate "Every spot is taken. To add people, raise the capacity or remove someone." %}</p>
+                {% endif %}
+                {% if outing.rsvp_closed and outing.visibility == "public" and not outing.is_ended %}
                     <p class="small text-muted mt-3 mb-0" data-testid="rsvp-closed-owner">{% blocktranslate trimmed with day=outing.rsvp_deadline|date:_("M j") %}RSVPs closed on {{ day }}, so the Request to join button is hidden. You can still invite people and review requests.{% endblocktranslate %}</p>
                 {% endif %}
 
@@ -389,15 +395,21 @@
             </section>
         {% elif user.is_authenticated and outing.visibility == "public" and not outing.archived_at %}
             <section class="surface surface-body rsvp-card">
-                {% if user_join_request.status == "pending" %}
+                {% if outing.is_ended and user_join_request.status != "rejected" %}
+                    {% include "outings/_status_badge.html" %}
+                    <p class="small text-muted mt-2 mb-0" data-testid="ended-join">{% translate "This outing has ended, so nobody new can join." %}</p>
+                {% elif user_join_request.status == "pending" %}
                     <span class="pill pill-pending">{% icon "clock" %} {% translate "Request sent" %}</span>
-                    <p class="small text-muted mt-2 mb-0">{% blocktranslate trimmed with name=outing.owner|display_name %}{{ name }} will review it. You'll get a notification when they decide.{% endblocktranslate %}</p>
+                    <p class="small text-muted mt-2 mb-0">{% blocktranslate trimmed with name=outing.owner|display_name %}{{ name }} will review it. You'll get a notification when they decide.{% endblocktranslate %}{% if outing.is_full %} <span data-testid="full-pending">{% translate "It's full right now, so they can only approve you if a spot opens up." %}</span>{% endif %}</p>
                 {% elif user_join_request.status == "rejected" %}
                     <span class="pill pill-muted">{% icon "x" %} {% translate "Request declined" %}</span>
                     <p class="small text-muted mt-2 mb-0">{% translate "The organizer declined your request for this outing." %}</p>
                 {% elif outing.rsvp_closed %}
                     <span class="pill pill-muted" data-testid="rsvp-closed">{% icon "clock" %} {% translate "RSVPs closed" %}</span>
                     <p class="small text-muted mt-2 mb-0">{% blocktranslate trimmed with day=outing.rsvp_deadline|date:_("M j") name=outing.owner|display_name %}Join requests closed on {{ day }}. Ask {{ name }} if you’d still like to come.{% endblocktranslate %}</p>
+                {% elif outing.is_full %}
+                    <h2 class="section-title mb-1">{% translate "This outing is full" %}</h2>
+                    <p class="small text-muted mb-0" data-testid="full-join">{% translate "Every spot is taken. Check back later: you can ask to join if one opens up." %}</p>
                 {% else %}
                     <h2 class="section-title mb-1">{% translate "Want to come along?" %}</h2>
                     <p class="small text-muted">{% translate "Ask to join, then vote on activities and chat with the group." %}</p>
@@ -411,9 +423,13 @@
             </section>
         {% elif not user.is_authenticated %}
             <section class="surface surface-body rsvp-card">
-                <h2 class="section-title mb-1">{% translate "Join the planning" %}</h2>
-                {% if outing.visibility == "public" and outing.rsvp_closed %}
+                <h2 class="section-title mb-1">{% if outing.is_ended %}{% include "outings/_status_badge.html" %}{% else %}{% translate "Join the planning" %}{% endif %}</h2>
+                {% if outing.is_ended %}
+                    <p class="small text-muted" data-testid="ended-join">{% translate "This outing has ended, so nobody new can join." %} {% translate "Log in if you were part of it." %}</p>
+                {% elif outing.visibility == "public" and outing.rsvp_closed %}
                     <p class="small text-muted">{% blocktranslate trimmed with day=outing.rsvp_deadline|date:_("M j") %}RSVPs for this outing closed on {{ day }}. Log in if you’ve been invited.{% endblocktranslate %}</p>
+                {% elif outing.is_full %}
+                    <p class="small text-muted" data-testid="full-join">{% translate "Every spot on this outing is taken right now. Log in if you’re already going." %}</p>
                 {% else %}
                     <p class="small text-muted">{% translate "Log in or create a free account to ask to join, vote, and comment." %}</p>
                 {% endif %}
@@ -428,10 +444,10 @@
 
         <section class="surface surface-body" aria-labelledby="people-heading">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <h2 class="side-title mb-0" id="people-heading">{% translate "Who's going" %} <span class="count-soft">{{ participants|length }}</span></h2>
-                {% if is_owner %}<a href="{% url 'invite_member' outing.public_id %}" class="small fw-550 text-decoration-none">{% translate "Invite" %}</a>{% endif %}
+                <h2 class="side-title mb-0" id="people-heading">{% translate "Who's going" %} <span class="count-soft">{{ participants|length }}{% if outing.max_participants %} / {{ outing.max_participants }}{% endif %}</span></h2>
+                {% if is_owner and not outing.is_ended %}<a href="{% url 'invite_member' outing.public_id %}" class="small fw-550 text-decoration-none">{% translate "Invite" %}</a>{% endif %}
             </div>
-            {% if circle and outing.auto_invite_circle_members %}
+            {% if circle and outing.auto_invite_circle_members and not outing.is_ended and not outing.is_full %}
                 <p class="small text-muted mb-2" data-testid="auto-invite-note">{% blocktranslate trimmed with circle_name=circle.name %}New members of {{ circle_name }} are invited automatically while this outing is upcoming.{% endblocktranslate %}</p>
             {% endif %}
             <ul class="people-list">

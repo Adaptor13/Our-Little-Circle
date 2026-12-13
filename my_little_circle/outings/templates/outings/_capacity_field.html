@@ -1,0 +1,5 @@
+{% load i18n %}{# Expects: field (max_participants) #}
+<label for="{{ field.id_for_label }}" class="form-label">{% translate "Capacity" %} <span class="optional">{% translate "(optional)" %}</span></label>
+{{ field }}
+{{ field.errors }}
+<div class="form-text">{% translate "The most people who can go, including you. Leave blank for no limit." %}</div>

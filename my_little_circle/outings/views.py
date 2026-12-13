@@ -49,6 +49,7 @@ from .forms import (
     MemoryUploadForm,
     NextMeetupForm,
     OutingFilterForm,
+    OUTING_ENDED,
     OutingForm,
     ProfileForm,
     RegistrationForm,
@@ -64,6 +65,7 @@ from .models import (
     JoinRequest,
     Notification,
     Outing,
+    OutingImage,
     Profile,
     MEMBER_SEARCH_MIN_LENGTH,
     display_name,
@@ -200,6 +202,7 @@ def annotated_activities(user):
 def get_visible_outings(user):
     outings = (
         Outing.objects.visible_to(user)
+        .with_headcount()
         .select_related("owner__profile")
         .annotate(
             pending_join_request_count=Count(
@@ -365,11 +368,75 @@ def register(request):
 # --- outings ----------------------------------------------------------------
 
 
+def my_outings_tabs(request, filter_form, shown):
+    """The Upcoming / Past switcher: links that keep the current search and
+    filters, each with how many outings it holds."""
+    current = filter_form.values()["when"]
+    visible = Outing.objects.visible_to(request.user)
+    tabs = []
+    for when, label in filter_form.WHEN_CHOICES:
+        params = request.GET.copy()
+        # "show" means something different on each side, so start from its default.
+        for name in ("expanded", "show", "when"):
+            params.pop(name, None)
+        if when == filter_form.PAST:
+            params["when"] = when
+        elif params.get("status") == Outing.COMPLETED:
+            del params["status"]  # it would lead straight back to Past
+        is_current = when == current
+        tabs.append({
+            "label": label,
+            "url": f"{reverse('outing_list')}?{params.urlencode()}",
+            "is_current": is_current,
+            "count": shown if is_current
+            else filter_form.filter(visible, request.user, when=when).count(),
+        })
+    return tabs
+
+
+def past_matches(request, filter_form):
+    """For a main-list search that finds nothing: the same search in the
+    member's own history (ended outings are only listed there)."""
+    params = request.GET.copy()
+    for name in ("expanded", "show", "status"):
+        params.pop(name, None)
+    params["visibility"], params["when"] = filter_form.MINE, filter_form.PAST
+    return {
+        "label": dict(filter_form.WHEN_CHOICES)[filter_form.PAST],
+        "url": f"{reverse('outing_list')}?{params.urlencode()}",
+        "count": OutingFilterForm(params).filter(
+            Outing.objects.visible_to(request.user), request.user
+        ).count(),
+    }
+
+
 def outing_list(request):
     filter_form = OutingFilterForm(request.GET)
     values = filter_form.values()
     outings = filter_form.filter(get_visible_outings(request.user), request.user)
+    view_tabs, clear_url = [], reverse("outing_list")
+    if request.user.is_authenticated:
+        photos = OutingImage.objects.filter(outing=OuterRef("pk")).order_by()
+        outings = outings.annotate(memory_count=Coalesce(
+            Subquery(photos.values("outing").annotate(n=Count("pk")).values("n")), 0
+        ))
+        if values["visibility"] == filter_form.MINE:
+            clear_url += "?visibility=mine"
+            if values["when"] == filter_form.PAST:
+                clear_url += "&when=past"
+                outings = outings.order_by(
+                    Coalesce("end_date", "proposed_date").desc(nulls_last=True), "-created_at"
+                )
+            else:
+                outings = outings.order_by(F("proposed_date").asc(nulls_last=True), "-created_at")
+            view_tabs = my_outings_tabs(request, filter_form, shown=len(outings))
     has_advanced_filters = filter_form.has_advanced_filters
+    other_tab = next((tab for tab in view_tabs if not tab["is_current"]), None)
+    if (
+        request.user.is_authenticated and not view_tabs
+        and (values.get("q") or has_advanced_filters) and not outings
+    ):
+        other_tab = past_matches(request, filter_form)
     # Searching, Public/Private or any advanced filter. "Mine" is a view of
     # your own outings rather than a filter, so its empty state stays "plan one".
     is_filtered = bool(
@@ -398,6 +465,11 @@ def outing_list(request):
                 and values["visibility"] == "all"
             ),
             "selected_visibility": values["visibility"],
+            "selected_when": values["when"],
+            "view_tabs": view_tabs,
+            "this_year": timezone.localdate().year,  # cards add the year to other dates
+            "other_tab": other_tab,
+            "clear_url": clear_url,
             "expanded_outing_id": request.GET.get("expanded", ""),
         },
     )
@@ -413,6 +485,7 @@ def outing_detail(request, public_id):
     outing = (
         Outing.objects.select_related("owner__profile", "circle", "previous_outing")
         .prefetch_related(Prefetch("activities", queryset=activities))
+        .with_headcount()
         .filter(public_id=public_id)
         .first()
     )
@@ -489,7 +562,7 @@ def outing_detail(request, public_id):
             "circle": circle,
             # Finished outings nudge participants to keep the group going.
             "suggest_next": is_participant and (
-                outing.is_past or outing.is_archived or outing.status == Outing.COMPLETED
+                outing.is_ended or outing.is_archived
             ),
             "share_email_href": (
                 email_share_href(share_url, outing.title, share_text) if is_participant else ""
@@ -566,7 +639,7 @@ def outing_ics(request, public_id):
 
 def outing_map(request):
     """All upcoming outings the user may see that have coordinates."""
-    upcoming = Outing.objects.visible_to(request.user).active().upcoming()
+    upcoming = Outing.objects.visible_to(request.user).active().not_ended().upcoming()
     mapped = upcoming.with_coordinates().select_related("owner").order_by(
         "proposed_date", "title"
     )
@@ -814,6 +887,8 @@ def vote_activity(request, activity_id):
     visibility = request.POST.get("visibility")
     if visibility in LIST_FILTERS - {"all"}:
         query_params["visibility"] = visibility
+    if visibility == "mine" and request.POST.get("when") == OutingFilterForm.PAST:
+        query_params["when"] = OutingFilterForm.PAST
     fallback = f"{reverse('outing_list')}?{urlencode(query_params)}"
     return redirect(safe_next(request, fallback))
 
@@ -833,6 +908,10 @@ def join_outing(request, public_id):
         messages.info(request, _("You already own this outing."))
     elif outing.is_invited(request.user):
         messages.info(request, _("You're already invited to this outing."))
+    elif outing.is_ended and not outing.join_requests.filter(
+        user=request.user, status__in=(JoinRequest.APPROVED, JoinRequest.REJECTED)
+    ).exists():
+        messages.warning(request, OUTING_ENDED)
     elif outing.rsvp_closed and not outing.join_requests.filter(user=request.user).exists():
         # Past the RSVP deadline: no new self-service requests. Existing ones
         # fall through to the status messages below; the organizer can still
@@ -841,6 +920,12 @@ def join_outing(request, public_id):
             request,
             _("RSVPs for this outing closed on %(date)s. Ask the organizer if you'd still like to come.")
             % {"date": date_format(outing.rsvp_deadline, _("M j, Y"))},
+        )
+    elif outing.is_full and not outing.join_requests.filter(user=request.user).exists():
+        messages.warning(
+            request,
+            _("This outing is full, so it isn't taking join requests right now. "
+              "Try again if a spot opens up."),
         )
     else:
         join_request, created = JoinRequest.objects.get_or_create(
@@ -901,6 +986,23 @@ def review_join_request(request, public_id, join_request_id):
 
     if new_status:
         with transaction.atomic():
+            # Count under a lock, so two approvals can't share the last spot.
+            locked = Outing.objects.select_for_update().get(pk=outing.pk)
+            if new_status == JoinRequest.APPROVED and locked.is_ended:
+                messages.error(
+                    request,
+                    _("%(name)s wasn't approved because this outing has ended.")
+                    % {"name": display_name(join_request.user)},
+                )
+                return redirect("join_request_list", public_id=outing.public_id)
+            if new_status == JoinRequest.APPROVED and locked.is_full:
+                messages.error(
+                    request,
+                    _("%(name)s wasn't approved because this outing is full. Raise its capacity "
+                      "or remove someone first. Their request is still pending.")
+                    % {"name": display_name(join_request.user)},
+                )
+                return redirect("join_request_list", public_id=outing.public_id)
             join_request.status = new_status
             join_request.save(update_fields=["status"])
             approved = new_status == JoinRequest.APPROVED
@@ -940,10 +1042,12 @@ def invite_member(request, public_id):
     outing = get_object_or_404(Outing, public_id=public_id, owner=request.user)
 
     if request.method == "POST":
-        form = InviteMemberForm(request.POST, outing=outing, inviter=request.user)
-        if form.is_valid():
-            invitees = form.cleaned_data["invitees"]
-            with transaction.atomic():
+        with transaction.atomic():
+            # Count spots under a lock, so two invitations can't share the last one.
+            outing = Outing.objects.select_for_update().get(pk=outing.pk)
+            form = InviteMemberForm(request.POST, outing=outing, inviter=request.user)
+            if form.is_valid():
+                invitees = form.cleaned_data["invitees"]
                 outing.invited_members.add(*invitees)
                 # A direct invitation overrides an earlier manual removal.
                 outing.excluded_members.remove(*invitees)
@@ -962,6 +1066,7 @@ def invite_member(request, public_id):
                     outing=outing,
                     url=outing_url(outing),
                 )
+        if form.is_valid():
             names = ", ".join(user.username for user in invitees)
             messages.success(request, _("Invited %(names)s.") % {"names": names})
             return redirect(
@@ -1169,6 +1274,7 @@ def profile_detail(request, username):
     organizing = (
         Outing.objects.visible_to(request.user)
         .active()
+        .not_ended()
         .filter(owner=member)
         .order_by("proposed_date")[:12]
     )

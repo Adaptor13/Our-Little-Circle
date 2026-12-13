@@ -32,7 +32,7 @@
                             <a href="{{ outing.get_absolute_url }}" class="link-quiet fw-550 d-block text-truncate">{{ outing.title }}</a>
                             <span class="small text-muted">{% blocktranslate trimmed with day=outing.proposed_date|date:_("D, M j, Y") name=outing.owner|display_name %}{{ day }}, organized by {{ name }}{% endblocktranslate %}</span>
                         </div>
-                        <div class="row-actions">{% include "outings/_unread_chat_badge.html" %}{% include "outings/_rsvp_badge.html" %}{% include "outings/_status_badge.html" %}</div>
+                        <div class="row-actions">{% include "outings/_unread_chat_badge.html" %}{% include "outings/_capacity_badge.html" %}{% include "outings/_rsvp_badge.html" %}{% include "outings/_status_badge.html" %}</div>
                     </li>
                 {% empty %}
                     <li class="row-empty">{% translate "Nothing planned yet." %} <a href="{% url 'circle_outing_create' circle.public_id %}">{% translate "Plan the next meetup" %}</a></li>

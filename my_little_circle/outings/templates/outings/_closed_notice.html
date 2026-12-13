@@ -1,0 +1,19 @@
+{% load i18n outings_extras %}{# Why the organizer can't add anyone: ended, else full. Shows nothing if they can. Expects: outing; optional approving=True on the request page. #}
+{% if outing.is_ended %}
+<div class="alert alert-info mb-3" role="note" id="closed-notice" data-testid="ended-notice">
+    {% icon "check" %}
+    <div>
+        <strong>{% translate "This outing has ended, so nobody new can join." %}</strong>
+        {% url 'outing_update' outing.public_id as edit_url %}{% url 'outing_plan_next' outing.public_id as next_url %}{% blocktranslate trimmed %}Not over yet? <a href="{{ edit_url }}" class="alert-link">Change its status or date</a>. Going again? <a href="{{ next_url }}" class="alert-link">Plan the next meetup</a>.{% endblocktranslate %}
+    </div>
+</div>
+{% elif outing.is_full %}
+<div class="alert alert-info mb-3" role="note" id="closed-notice" data-testid="full-notice">
+    {% icon "users" %}
+    <div>
+        <strong>{% blocktranslate trimmed with going=outing.confirmed_count capacity=outing.max_participants %}This outing is full ({{ going }} / {{ capacity }}).{% endblocktranslate %}</strong>
+        {% if approving %}{% translate "You can approve requests again once a spot opens." %}{% else %}{% translate "You can invite people again once a spot opens." %}{% endif %}
+        {% url 'outing_update' outing.public_id as edit_url %}{% blocktranslate trimmed with people_url=outing.get_absolute_url %}<a href="{{ edit_url }}#id_max_participants" class="alert-link">Raise the capacity</a> or <a href="{{ people_url }}#people-heading" class="alert-link">remove someone</a>.{% endblocktranslate %}
+    </div>
+</div>
+{% endif %}

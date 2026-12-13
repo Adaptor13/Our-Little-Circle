@@ -36,7 +36,7 @@ class ActivityInline(admin.TabularInline):
 
 @admin.register(Outing)
 class OutingAdmin(admin.ModelAdmin):
-    list_display = ["title", "owner", "visibility", "status", "proposed_date", "start_time", "end_date", "rsvp_deadline", "location", "archived_at"]
+    list_display = ["title", "owner", "visibility", "status", "proposed_date", "start_time", "end_date", "rsvp_deadline", "max_participants", "location", "archived_at"]
     list_filter = ["visibility", "status", "voting_mode", ("archived_at", admin.EmptyFieldListFilter), "proposed_date"]
     search_fields = ["title", "description", "location", "owner__username", "public_id"]
     filter_horizontal = ["invited_members"]

@@ -1,0 +1,5 @@
+{% load i18n outings_extras %}{# "4 / 6 going" and Full. Shown only when the outing has a limit. Expects: outing (with_headcount() in lists) #}
+{% if outing.max_participants %}
+    <span class="pill pill-muted" data-testid="spots-badge">{% icon "users" %} {% blocktranslate trimmed with going=outing.confirmed_count capacity=outing.max_participants %}{{ going }} / {{ capacity }} going{% endblocktranslate %}</span>
+    {% if outing.is_full %}<span class="pill pill-full" data-testid="full-badge">{% translate "Full" %}</span>{% endif %}
+{% endif %}

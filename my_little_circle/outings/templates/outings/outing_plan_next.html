@@ -69,6 +69,7 @@
             <section class="form-section surface">
                 <header class="form-section-head"><div><h2>{% translate "Who" %}</h2><p>{% if source.visibility == "public" %}{% translate "Everyone you tick is invited and notified. It stays public, like last time." %}{% else %}{% translate "Everyone you tick is invited and notified. It stays private, like last time." %}{% endif %}</p></div></header>
                 <div class="form-section-body">
+                    <div class="row"><div class="col-sm-6 field mb-3" data-testid="capacity-field">{% include "outings/_capacity_field.html" with field=form.max_participants %}</div></div>
                     {% if form.fields.members.queryset.exists %}
                         <fieldset class="field">
                             <legend class="visually-hidden">{{ form.members.label }}</legend>

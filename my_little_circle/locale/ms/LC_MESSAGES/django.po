@@ -301,6 +301,33 @@ msgstr "Sedang mencipta akaun…"
 msgid "Already have an account?"
 msgstr "Sudah ada akaun?"
 
+#: outings/templates/outings/_capacity_badge.html
+msgid "%(going)s / %(capacity)s going"
+msgstr "%(going)s / %(capacity)s akan pergi"
+
+#: outings/templates/outings/_capacity_badge.html
+msgid "Full"
+msgstr "Penuh"
+
+#: outings/templates/outings/_capacity_field.html
+#: outings/forms.py
+msgid "Capacity"
+msgstr "Had peserta"
+
+#: outings/templates/outings/_capacity_field.html
+#: outings/templates/outings/_memories.html
+#: outings/templates/outings/activity_form.html
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/templates/outings/profile_form.html
+msgid "(optional)"
+msgstr "(pilihan)"
+
+#: outings/templates/outings/_capacity_field.html
+msgid "The most people who can go, including you. Leave blank for no limit."
+msgstr "Bilangan maksimum orang yang boleh pergi, termasuk anda. Biarkan kosong jika tiada had."
+
 #: outings/templates/outings/_chat_message.html
 #: outings/templates/outings/circle_detail.html
 #: outings/templates/outings/outing_detail.html
@@ -342,6 +369,32 @@ msgstr "Hanya anda dalam bulatan ini setakat ini. Anda boleh menjemput orang sel
 #: outings/templates/outings/_circle_outing_options.html
 msgid "The bucket list is empty. Ideas added on the circle page show up here."
 msgstr "Senarai impian masih kosong. Idea yang ditambah di halaman bulatan akan muncul di sini."
+
+#: outings/templates/outings/_closed_notice.html
+#: outings/templates/outings/outing_detail.html
+#: outings/forms.py
+msgid "This outing has ended, so nobody new can join."
+msgstr "Acara ini telah tamat, jadi tiada orang baharu boleh menyertainya."
+
+#: outings/templates/outings/_closed_notice.html
+msgid "Not over yet? <a href=\"%(edit_url)s\" class=\"alert-link\">Change its status or date</a>. Going again? <a href=\"%(next_url)s\" class=\"alert-link\">Plan the next meetup</a>."
+msgstr "Belum tamat? <a href=\"%(edit_url)s\" class=\"alert-link\">Tukar status atau tarikhnya</a>. Mahu pergi lagi? <a href=\"%(next_url)s\" class=\"alert-link\">Rancang perjumpaan seterusnya</a>."
+
+#: outings/templates/outings/_closed_notice.html
+msgid "This outing is full (%(going)s / %(capacity)s)."
+msgstr "Acara ini penuh (%(going)s / %(capacity)s)."
+
+#: outings/templates/outings/_closed_notice.html
+msgid "You can approve requests again once a spot opens."
+msgstr "Anda boleh meluluskan permintaan semula apabila ada tempat kosong."
+
+#: outings/templates/outings/_closed_notice.html
+msgid "You can invite people again once a spot opens."
+msgstr "Anda boleh menjemput orang semula apabila ada tempat kosong."
+
+#: outings/templates/outings/_closed_notice.html
+msgid "<a href=\"%(edit_url)s#id_max_participants\" class=\"alert-link\">Raise the capacity</a> or <a href=\"%(people_url)s#people-heading\" class=\"alert-link\">remove someone</a>."
+msgstr "<a href=\"%(edit_url)s#id_max_participants\" class=\"alert-link\">Naikkan had peserta</a> atau <a href=\"%(people_url)s#people-heading\" class=\"alert-link\">keluarkan seseorang</a>."
 
 #: outings/templates/outings/_gallery_carousel.html
 #: outings/templates/outings/_memories.html
@@ -433,6 +486,7 @@ msgid "On a phone, “Get directions” opens your maps app and starts from your
 msgstr "Pada telefon, “Dapatkan arah” membuka aplikasi peta anda dan bermula dari kedudukan GPS semasa anda."
 
 #: outings/templates/outings/_memories.html
+#: outings/templates/outings/_memories_button.html
 msgid "Memories"
 msgstr "Kenangan"
 
@@ -459,6 +513,7 @@ msgid "One album for everyone who went. Only people on this outing can see it."
 msgstr "Satu album untuk semua yang pergi. Hanya peserta acara ini boleh melihatnya."
 
 #: outings/templates/outings/_memories.html
+#: outings/templates/outings/_memories_button.html
 #: outings/forms.py
 msgid "Add photos"
 msgstr "Tambah foto"
@@ -476,15 +531,6 @@ msgstr "Kami mengecilkan foto besar dan membuang data lokasinya sebelum menyimpa
 #: outings/forms.py
 msgid "Caption"
 msgstr "Kapsyen"
-
-#: outings/templates/outings/_memories.html
-#: outings/templates/outings/activity_form.html
-#: outings/templates/outings/circle_form.html
-#: outings/templates/outings/outing_form.html
-#: outings/templates/outings/outing_plan_next.html
-#: outings/templates/outings/profile_form.html
-msgid "(optional)"
-msgstr "(pilihan)"
 
 #: outings/templates/outings/_memories.html
 msgid "Uploading…"
@@ -618,6 +664,10 @@ msgid "Download SVG"
 msgstr "Muat turun SVG"
 
 #: outings/templates/outings/_share_link.html
+msgid "Anyone with the link can see this outing."
+msgstr "Sesiapa yang mempunyai pautan boleh melihat acara ini."
+
+#: outings/templates/outings/_share_link.html
 msgid "Anyone with the link can see this outing. They'll be asked to log in or sign up to join."
 msgstr "Sesiapa yang ada pautan ini boleh melihat acara ini. Mereka perlu log masuk atau mendaftar untuk menyertainya."
 
@@ -628,6 +678,10 @@ msgstr "Acara ini peribadi: hanya anda dan orang yang dijemput boleh membukanya.
 #: outings/templates/outings/_share_link.html
 msgid "This outing is private: only you, the organizer and invited people can open it. Others will see “not found”."
 msgstr "Acara ini peribadi: hanya anda, penganjur dan orang yang dijemput boleh membukanya. Orang lain akan melihat “tidak ditemui”."
+
+#: outings/templates/outings/_status_badge.html
+msgid "Ended"
+msgstr "Tamat"
 
 #: outings/templates/outings/_status_badge.html
 #: outings/models.py
@@ -847,6 +901,7 @@ msgstr "Akan datang"
 
 #: outings/templates/outings/circle_detail.html
 #: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
 #: outings/templates/outings/profile_detail.html
 msgid "D, M j, Y"
 msgstr "D, j M Y"
@@ -912,6 +967,7 @@ msgid "Past meetups"
 msgstr "Perjumpaan lalu"
 
 #: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_list.html
 msgid "No date"
 msgstr "Tiada tarikh"
 
@@ -1257,6 +1313,11 @@ msgstr "Anda belum menghantar sebarang permintaan."
 #: outings/templates/outings/invite_member_form.html
 msgid "Invited members can see <strong>%(title)s</strong>, suggest activities, and vote."
 msgstr "Ahli yang dijemput boleh melihat <strong>%(title)s</strong>, mencadangkan aktiviti dan mengundi."
+
+#: outings/templates/outings/invite_member_form.html
+msgid "%(n)s spot left of %(capacity)s."
+msgid_plural "%(n)s spots left of %(capacity)s."
+msgstr[0] "Tinggal %(n)s daripada %(capacity)s tempat."
 
 #: outings/templates/outings/invite_member_form.html
 msgid "All your friends are already part of this outing. You can still invite anyone by username."
@@ -1628,6 +1689,10 @@ msgid "Everyone going is notified of changes."
 msgstr "Semua yang pergi dimaklumkan tentang perubahan."
 
 #: outings/templates/outings/outing_detail.html
+msgid "Every spot is taken. To add people, raise the capacity or remove someone."
+msgstr "Semua tempat telah diisi. Untuk menambah orang, naikkan had peserta atau keluarkan seseorang."
+
+#: outings/templates/outings/outing_detail.html
 msgid "RSVPs closed on %(day)s, so the Request to join button is hidden. You can still invite people and review requests."
 msgstr "RSVP ditutup pada %(day)s, jadi butang Minta untuk menyertai disembunyikan. Anda masih boleh menjemput orang dan menyemak permintaan."
 
@@ -1666,6 +1731,10 @@ msgid "%(name)s will review it. You'll get a notification when they decide."
 msgstr "%(name)s akan menyemaknya. Anda akan menerima pemberitahuan apabila keputusan dibuat."
 
 #: outings/templates/outings/outing_detail.html
+msgid "It's full right now, so they can only approve you if a spot opens up."
+msgstr "Acara ini penuh sekarang, jadi anda hanya boleh diluluskan jika ada tempat kosong."
+
+#: outings/templates/outings/outing_detail.html
 msgid "Request declined"
 msgstr "Permintaan ditolak"
 
@@ -1676,6 +1745,14 @@ msgstr "Penganjur menolak permintaan anda untuk acara ini."
 #: outings/templates/outings/outing_detail.html
 msgid "Join requests closed on %(day)s. Ask %(name)s if you’d still like to come."
 msgstr "Permintaan menyertai ditutup pada %(day)s. Tanya %(name)s jika anda masih mahu ikut."
+
+#: outings/templates/outings/outing_detail.html
+msgid "This outing is full"
+msgstr "Acara ini penuh"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Every spot is taken. Check back later: you can ask to join if one opens up."
+msgstr "Semua tempat telah diisi. Semak semula nanti: anda boleh minta untuk sertai jika ada tempat kosong."
 
 #: outings/templates/outings/outing_detail.html
 msgid "Want to come along?"
@@ -1694,8 +1771,16 @@ msgid "Join the planning"
 msgstr "Sertai perancangan"
 
 #: outings/templates/outings/outing_detail.html
+msgid "Log in if you were part of it."
+msgstr "Log masuk jika anda pernah menyertainya."
+
+#: outings/templates/outings/outing_detail.html
 msgid "RSVPs for this outing closed on %(day)s. Log in if you’ve been invited."
 msgstr "RSVP untuk acara ini ditutup pada %(day)s. Log masuk jika anda telah dijemput."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Every spot on this outing is taken right now. Log in if you’re already going."
+msgstr "Semua tempat untuk acara ini telah diisi buat masa ini. Log masuk jika anda sudah menyertainya."
 
 #: outings/templates/outings/outing_detail.html
 msgid "Log in or create a free account to ask to join, vote, and comment."
@@ -1959,8 +2044,8 @@ msgid "Ask to join any of these. Log in to see outings you've been invited to."
 msgstr "Minta untuk menyertai mana-mana acara ini. Log masuk untuk melihat acara yang menjemput anda."
 
 #: outings/templates/outings/outing_list.html
-msgid "Outings you're organizing."
-msgstr "Acara yang anda anjurkan."
+msgid "Outings you're organizing or going to."
+msgstr "Acara yang anda anjurkan atau sertai."
 
 #: outings/templates/outings/outing_list.html
 msgid "Everything you've been invited to, plus public outings you can join."
@@ -1988,6 +2073,7 @@ msgid "Visibility"
 msgstr "Keterlihatan"
 
 #: outings/templates/outings/outing_list.html
+#: outings/forms.py
 msgid "All"
 msgstr "Semua"
 
@@ -2083,20 +2169,37 @@ msgid "Try a different search term or widen the date range."
 msgstr "Cuba kata carian lain atau luaskan julat tarikh."
 
 #: outings/templates/outings/outing_list.html
-msgid "No outings are available yet."
-msgstr "Belum ada acara tersedia."
+msgid "See %(n)s match in %(tab)s"
+msgid_plural "See %(n)s matches in %(tab)s"
+msgstr[0] "Lihat %(n)s padanan dalam %(tab)s"
 
 #: outings/templates/outings/outing_list.html
-msgid "You haven't organized anything yet. Start one. It takes less than a minute."
-msgstr "Anda belum menganjurkan apa-apa. Mulakan satu. Ia mengambil masa kurang seminit."
+msgid "No past outings yet."
+msgstr "Belum ada acara lepas."
 
 #: outings/templates/outings/outing_list.html
-msgid "Nothing here yet. Start one. It takes less than a minute."
-msgstr "Belum ada apa-apa di sini. Mulakan satu. Ia mengambil masa kurang seminit."
+msgid "Outings move here once they're over, along with their Memories."
+msgstr "Acara berpindah ke sini selepas tamat, bersama Kenangannya."
+
+#: outings/templates/outings/outing_list.html
+msgid "Nothing coming up."
+msgstr "Tiada acara akan datang."
+
+#: outings/templates/outings/outing_list.html
+msgid "Outings you organize or join will show up here."
+msgstr "Acara yang anda anjurkan atau sertai akan dipaparkan di sini."
 
 #: outings/templates/outings/outing_list.html
 msgid "Plan your first outing"
 msgstr "Rancang acara pertama anda"
+
+#: outings/templates/outings/outing_list.html
+msgid "No outings are available yet."
+msgstr "Belum ada acara tersedia."
+
+#: outings/templates/outings/outing_list.html
+msgid "Nothing here yet. Start one. It takes less than a minute."
+msgstr "Belum ada apa-apa di sini. Mulakan satu. Ia mengambil masa kurang seminit."
 
 #: outings/templates/outings/outing_list.html
 msgid "Public outings will show up here as soon as someone shares one."
@@ -2376,12 +2479,21 @@ msgid "Another account already uses that email address. If it's yours, use “Fo
 msgstr "Akaun lain sudah menggunakan alamat e-mel itu. Jika ia milik anda, gunakan “Lupa kata laluan?” di halaman log masuk."
 
 #: outings/forms.py
+msgid "This outing is full. Raise its capacity or remove someone first."
+msgstr "Acara ini penuh. Naikkan had peserta atau keluarkan seseorang dahulu."
+
+#: outings/forms.py
 msgid "The RSVP deadline cannot be in the past."
 msgstr "Tarikh akhir RSVP tidak boleh pada masa lalu."
 
 #: outings/forms.py
 msgid "The RSVP deadline must be on or before the outing's date."
 msgstr "Tarikh akhir RSVP mestilah pada atau sebelum tarikh acara."
+
+#: outings/forms.py
+msgid "There's room for %(n)s more person, but you picked %(picked)s."
+msgid_plural "There's room for %(n)s more people, but you picked %(picked)s."
+msgstr[0] "Ada tempat untuk %(n)s orang lagi, tetapi anda memilih %(picked)s."
 
 #: outings/forms.py
 msgid "No circle"
@@ -2416,12 +2528,16 @@ msgid "Invite friends"
 msgstr "Jemput rakan"
 
 #: outings/forms.py
-msgid "Current"
-msgstr "Semasa"
+msgid "Active"
+msgstr "Aktif"
 
 #: outings/forms.py
-msgid "Current and archived"
-msgstr "Semasa dan diarkibkan"
+msgid "Upcoming"
+msgstr "Akan datang"
+
+#: outings/forms.py
+msgid "Past / History"
+msgstr "Lepas / Sejarah"
 
 #: outings/forms.py
 msgid "Place"
@@ -2509,6 +2625,10 @@ msgstr "Orang yang menyertai bulatan kemudian akan dijemput selagi acara ini bel
 #: outings/forms.py
 msgid "That image couldn't be processed. Try another file."
 msgstr "Imej itu tidak dapat diproses. Cuba fail lain."
+
+#: outings/forms.py
+msgid "%(n)s people are already going, including you. Enter %(n)s or more, or remove someone first."
+msgstr "%(n)s orang sudah menyertai, termasuk anda. Masukkan %(n)s atau lebih, atau keluarkan seseorang dahulu."
 
 #: outings/forms.py
 msgid "The proposed date cannot be in the past."
@@ -2919,6 +3039,10 @@ msgstr "Anda dijemput ke %(outing)s: ia merangkumi semua orang dalam %(circle)s.
 msgid "%(name)s joined your circle %(circle)s."
 msgstr "%(name)s menyertai bulatan anda %(circle)s."
 
+#: outings/meetups.py
+msgid "%(name)s joined %(circle)s, but %(outing)s is full, so they weren't invited to it."
+msgstr "%(name)s menyertai %(circle)s, tetapi %(outing)s sudah penuh, jadi mereka tidak dijemput."
+
 #: outings/memory_views.py
 msgid "Photo removed."
 msgstr "Foto dibuang."
@@ -2939,6 +3063,14 @@ msgstr "Kapsyen disimpan."
 msgid "%(n)s photo added to the album."
 msgid_plural "%(n)s photos added to the album."
 msgstr[0] "%(n)s foto ditambah ke album."
+
+#: outings/models.py
+msgid "Capacity must be at least 2: you and one other person."
+msgstr "Had peserta mestilah sekurang-kurangnya 2: anda dan seorang lagi."
+
+#: outings/models.py
+msgid "capacity"
+msgstr "had peserta"
 
 #: outings/models.py
 msgid "reminder"
@@ -3015,6 +3147,10 @@ msgstr "Pilihan. Biarkan kosong untuk acara sepanjang hari."
 #: outings/models.py
 msgid "Optional. Join requests close after this day. You can still invite people."
 msgstr "Pilihan. Permintaan menyertai ditutup selepas hari ini. Anda masih boleh menjemput orang."
+
+#: outings/models.py
+msgid "Includes you, the organizer. Leave blank for no limit."
+msgstr "Termasuk anda, penganjur. Biarkan kosong jika tiada had."
 
 #: outings/models.py
 msgid "When to remind everyone who's going."
@@ -3316,6 +3452,14 @@ msgid_plural "The voting style changed, so %(n)s earlier votes were cleared."
 msgstr[0] "Cara mengundi telah ditukar, jadi %(n)s undian terdahulu dikosongkan."
 
 #: outings/views.py
+msgid "%(name)s wasn't approved because this outing has ended."
+msgstr "%(name)s tidak diluluskan kerana acara ini telah tamat."
+
+#: outings/views.py
+msgid "%(name)s wasn't approved because this outing is full. Raise its capacity or remove someone first. Their request is still pending."
+msgstr "%(name)s tidak diluluskan kerana acara ini penuh. Naikkan had peserta atau keluarkan seseorang dahulu. Permintaan mereka masih menunggu."
+
+#: outings/views.py
 msgid "“%(title)s” was archived."
 msgstr "“%(title)s” telah diarkibkan."
 
@@ -3336,8 +3480,16 @@ msgid "%(name)s sent you a friend request."
 msgstr "%(name)s menghantar permintaan rakan kepada anda."
 
 #: outings/views.py
+msgid "Friend request sent to %(name)s."
+msgstr "Permintaan rakan dihantar kepada %(name)s."
+
+#: outings/views.py
 msgid "RSVPs for this outing closed on %(date)s. Ask the organizer if you'd still like to come."
 msgstr "RSVP untuk acara ini ditutup pada %(date)s. Tanya penganjur jika anda masih mahu ikut."
+
+#: outings/views.py
+msgid "This outing is full, so it isn't taking join requests right now. Try again if a spot opens up."
+msgstr "Acara ini penuh, jadi ia tidak menerima permintaan untuk sertai buat masa ini. Cuba lagi jika ada tempat kosong."
 
 #: outings/views.py
 msgid "%(name)s asked to join %(outing)s."
@@ -3346,10 +3498,6 @@ msgstr "%(name)s meminta untuk menyertai %(outing)s."
 #: outings/views.py
 msgid "Join request sent to the organizer."
 msgstr "Permintaan menyertai dihantar kepada penganjur."
-
-#: outings/views.py
-msgid "Friend request sent to %(name)s."
-msgstr "Permintaan rakan dihantar kepada %(name)s."
 
 #: outings/views.py
 msgid "You're already a member of this outing."

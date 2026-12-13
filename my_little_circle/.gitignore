@@ -43,3 +43,6 @@ desktop.ini
 
 # Logs
 *.log
+
+# Full-size source of the landing photo (6.6 MB). The hero-wide-*/hero-tall-* WebP versions are committed instead.
+outings/static/outings/img/hero-bg.jpg

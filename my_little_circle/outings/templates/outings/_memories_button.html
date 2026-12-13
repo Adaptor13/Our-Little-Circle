@@ -1,0 +1,2 @@
+{% load i18n outings_extras %}{# Card shortcut to an open album. Participants only (the caller checks). Expects: outing with memory_count #}
+<a href="{% url 'outing_detail' outing.public_id %}#memories" class="btn btn-outline-primary btn-sm above-link" data-testid="card-memories">{% icon "image" 15 %} {% if outing.memory_count %}{% translate "Memories" %} ({{ outing.memory_count }}){% else %}{% translate "Add photos" %}{% endif %}</a>

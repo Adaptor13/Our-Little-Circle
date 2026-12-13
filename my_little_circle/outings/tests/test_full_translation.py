@@ -482,6 +482,10 @@ class PseudoLocaleCrawlTests(MediaTestCase):
             title="204", visibility=Outing.PUBLIC, proposed_date=yesterday, archived_at=timezone.now(),
         )
         self.closed = self.make_outing(title="205", visibility=Outing.PUBLIC, rsvp_deadline=yesterday)
+        self.full = self.make_outing(title="206", visibility=Outing.PUBLIC, max_participants=2, circle=self.circle)
+        JoinRequest.objects.create(outing=self.past, user=self.stranger)
+        self.full.invited_members.add(self.friend)
+        JoinRequest.objects.create(outing=self.full, user=self.stranger)
         for outing in (self.past, self.archived):
             outing.invited_members.add(self.friend)
             OutingImage.objects.create(outing=outing, image="outing_images/1/1.png", alt_text="303", uploaded_by=self.friend)
@@ -497,10 +501,10 @@ class PseudoLocaleCrawlTests(MediaTestCase):
                     self.assertEqual(untranslated(response.content.decode()), [])
 
     def detail_pages(self):
-        everything = [*self.outings.values(), self.past, self.archived, self.closed]
+        everything = [*self.outings.values(), self.past, self.archived, self.closed, self.full]
         return [outing.get_absolute_url() for outing in everything]
 
-    LIST = ["/", "/?show=all", "/?show=archived", "/?visibility=private", "/?q=zzz", "/map/"]
+    LIST = ["/", "/?q=203", "/?visibility=private", "/?q=zzz", "/map/"]
 
     def test_signed_out(self):
         self.crawl([*self.LIST, *self.detail_pages(), *(reverse(name) for name in (
@@ -512,8 +516,12 @@ class PseudoLocaleCrawlTests(MediaTestCase):
         inner = ("outing_update", "invite_member", "join_request_list", "activity_create", "outing_plan_next")
         circle = ("circle_detail", "circle_update", "circle_add_members", "circle_outing_create")
         self.crawl([
-            *self.LIST, "/?visibility=mine", *self.detail_pages(), self.private.get_absolute_url(),
+            *self.LIST, "/?visibility=mine", "/?visibility=mine&when=past", "/?visibility=mine&q=zzz",
+            "/?visibility=mine&show=archived", "/?visibility=mine&status=completed",
+            *self.detail_pages(), self.private.get_absolute_url(),
             *(reverse(name, args=[self.requested.public_id]) for name in inner),
+            *(reverse(name, args=[self.full.public_id]) for name in inner),
+            *(reverse(name, args=[self.past.public_id]) for name in inner),
             *(reverse(name, args=[self.circle.public_id]) for name in circle),
             *(reverse(name) for name in (
                 "outing_create", "circle_list", "circle_create", "friend_list", "notification_list", "profile_edit",
@@ -526,7 +534,7 @@ class PseudoLocaleCrawlTests(MediaTestCase):
     def test_participant_and_stranger(self):
         for user in (self.friend, self.stranger):
             self.login(user)
-            self.crawl([*self.LIST, *self.detail_pages(), "/circles/", "/friends/", reverse("profile_detail", args=["owner"])])
+            self.crawl([*self.LIST, "/?visibility=mine", "/?visibility=mine&when=past", *self.detail_pages(), "/circles/", "/friends/", reverse("profile_detail", args=["owner"])])
 
     def test_not_found(self):
         self.login(self.owner)

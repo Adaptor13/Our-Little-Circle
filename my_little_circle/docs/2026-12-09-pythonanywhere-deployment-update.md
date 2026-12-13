@@ -179,6 +179,8 @@ python manage.py send_test_email you@example.com
 
 ## 5. Updating the live site (every release, including this one)
 
+> For later releases, follow the shorter [`pythonanywhere-deploy.md`](pythonanywhere-deploy.md).
+
 ### 5.1 Pull the code (Bash console)
 
 ```bash

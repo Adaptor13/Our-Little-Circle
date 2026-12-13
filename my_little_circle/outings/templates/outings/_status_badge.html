@@ -1,5 +1,7 @@
 {% load i18n outings_extras %}{# Status and archive pills. Expects: outing; optional on_image=True for use over a cover photo. #}
-{% if outing.status == "confirmed" %}
+{% if outing.is_ended and outing.status != "completed" %}
+    <span class="pill pill-completed{% if on_image %} pill-on-image{% endif %}" data-testid="status-badge">{% icon "check" %} {% translate "Ended" %}</span>
+{% elif outing.status == "confirmed" %}
     <span class="pill pill-confirmed{% if on_image %} pill-on-image{% endif %}" data-testid="status-badge">{% icon "check-circle" %} {% translate "Confirmed" %}</span>
 {% elif outing.status == "completed" %}
     <span class="pill pill-completed{% if on_image %} pill-on-image{% endif %}" data-testid="status-badge">{% icon "check" %} {% translate "Completed" %}</span>

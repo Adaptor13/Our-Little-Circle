@@ -7,8 +7,9 @@ from uuid import uuid4
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.validators import MinValueValidator
 from django.db import models
-from django.db.models import Case, Exists, F, IntegerField, OuterRef, Q, Value, When
+from django.db.models import Case, Count, Exists, F, IntegerField, OuterRef, Q, Subquery, Value, When
 from django.db.models.functions import Coalesce, Lower
 from django.urls import reverse
 from django.utils import timezone
@@ -57,8 +58,57 @@ class OutingQuerySet(models.QuerySet):
             Q(end_date__lt=today) | Q(end_date__isnull=True, proposed_date__lt=today)
         )
 
+    def ended(self, today=None):
+        """Over: marked completed, or the last day has passed. The same rule
+        as Outing.is_ended; not_ended() is the exact complement."""
+        today = today or date.today()
+        return self.filter(
+            Q(status=Outing.COMPLETED)
+            | Q(end_date__lt=today)
+            | Q(end_date__isnull=True, proposed_date__lt=today)
+        )
+
+    def not_ended(self, today=None):
+        """Still to come or under way, including outings with no date yet."""
+        today = today or date.today()
+        return self.exclude(status=Outing.COMPLETED).filter(
+            Q(end_date__gte=today)
+            | Q(end_date__isnull=True, proposed_date__gte=today)
+            | Q(end_date__isnull=True, proposed_date__isnull=True)
+        )
+
+    # My outings splits in two with these. Archived outings always count as
+    # history, so between them they cover every outing.
+
+    def finished(self, today=None):
+        return self.filter(
+            Q(archived_at__isnull=False) | Q(pk__in=Outing.objects.ended(today).values("pk"))
+        )
+
+    def unfinished(self, today=None):
+        return self.active().not_ended(today)
+
     def with_coordinates(self):
         return self.filter(latitude__isnull=False, longitude__isnull=False)
+
+    def with_headcount(self):
+        """Annotate ``headcount``: the organizer plus everyone invited or
+        approved, each counted once. Same people as Outing.participants()."""
+        invitations = Outing.invited_members.through.objects
+        invited = invitations.filter(outing_id=OuterRef("pk")).exclude(user_id=OuterRef("owner_id"))
+        approved = (
+            JoinRequest.objects.filter(outing=OuterRef("pk"), status=JoinRequest.APPROVED)
+            .exclude(user=OuterRef("owner"))
+            .exclude(Exists(invitations.filter(
+                outing_id=OuterRef("outing_id"), user_id=OuterRef("user_id")
+            )))
+        )
+
+        def count(rows, group):
+            rows = rows.order_by().values(group).annotate(n=Count("pk")).values("n")
+            return Coalesce(Subquery(rows, output_field=IntegerField()), 0)
+
+        return self.annotate(headcount=1 + count(invited, "outing_id") + count(approved, "outing"))
 
     def active(self):
         """Not archived."""
@@ -199,6 +249,17 @@ class Outing(models.Model):
     # Set by send_outing_reminders when the "RSVPs close tomorrow" notice goes
     # out; OutingForm.save() resets it when the deadline changes.
     rsvp_reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    # Most people who can be going, organizer included. Blank = no limit. Being
+    # full is worked out from the headcount (is_full), never stored.
+    MIN_CAPACITY = 2
+    CAPACITY_TOO_LOW = _("Capacity must be at least 2: you and one other person.")
+    max_participants = models.PositiveIntegerField(
+        _("capacity"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(MIN_CAPACITY, CAPACITY_TOO_LOW)],
+        help_text=_("Includes you, the organizer. Leave blank for no limit."),
+    )
     reminder_minutes = models.PositiveIntegerField(
         _("reminder"),
         null=True,
@@ -324,6 +385,13 @@ class Outing(models.Model):
         return bool(self.last_day and self.last_day < date.today())
 
     @property
+    def is_ended(self):
+        """Completed, or its last day was before today. The one definition of
+        "over" (querysets: ended()/not_ended()): ended outings leave the main
+        list, take nobody new, and open their Memories."""
+        return self.status == self.COMPLETED or self.is_past
+
+    @property
     def rsvp_closed(self):
         """True once the RSVP deadline day has passed (the day itself is open)."""
         return bool(self.rsvp_deadline and self.rsvp_deadline < date.today())
@@ -340,12 +408,39 @@ class Outing(models.Model):
 
     @property
     def accepts_join_requests(self):
-        """Self-service "Request to join" is offered: public, active, RSVP open."""
+        """Self-service "Request to join" is offered: public, active, not
+        ended, RSVP open, and not full."""
         return (
             self.visibility == self.PUBLIC
             and not self.is_archived
+            and not self.is_ended
             and not self.rsvp_closed
+            and not self.is_full
         )
+
+    # --- capacity -----------------------------------------------------------
+
+    @property
+    def confirmed_count(self):
+        """How many people are going, organizer included (pending requests
+        don't count). Uses the with_headcount() annotation when there is one,
+        so check an outing you're about to change on a fresh instance."""
+        if "headcount" in self.__dict__:
+            return self.headcount
+        if not self.pk:
+            return 1
+        return Outing.objects.filter(pk=self.pk).with_headcount().values_list("headcount", flat=True).get()
+
+    @property
+    def spots_left(self):
+        """Free places, or None when there's no limit."""
+        if self.max_participants is None:
+            return None
+        return max(self.max_participants - self.confirmed_count, 0)
+
+    @property
+    def is_full(self):
+        return self.spots_left == 0
 
     @property
     def starts_at(self):
@@ -382,7 +477,7 @@ class Outing(models.Model):
         return ""
 
     def can_archive(self):
-        return self.is_past or self.status == self.COMPLETED
+        return self.is_ended
 
     @property
     def is_ranked_voting(self):
@@ -510,7 +605,7 @@ class Outing(models.Model):
         Worked out every time, never stored, so undoing either simply closes
         the album to new photos and leaves the existing ones alone.
         """
-        return self.status == self.COMPLETED or self.is_past
+        return self.is_ended
 
     @property
     def memories_open_on(self):
