@@ -25,6 +25,7 @@ admin.site.index_title = "Welcome to the Our Little Circle Admin Portal"
 class OutingImageInline(admin.TabularInline):
     model = OutingImage
     extra = 0
+    raw_id_fields = ["uploaded_by"]
 
 
 class ActivityInline(admin.TabularInline):
@@ -120,7 +121,8 @@ class JoinRequestAdmin(admin.ModelAdmin):
 
 @admin.register(OutingImage)
 class OutingImageAdmin(admin.ModelAdmin):
-    list_display = ["outing", "image", "alt_text", "position"]
+    list_display = ["outing", "image", "uploaded_by", "alt_text", "position"]
+    raw_id_fields = ["outing", "uploaded_by"]
 
 
 class CircleMembershipInline(admin.TabularInline):

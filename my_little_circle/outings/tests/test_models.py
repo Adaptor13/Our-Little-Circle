@@ -81,12 +81,11 @@ class OutingHelperTests(MediaTestCase):
         JoinRequest.objects.create(outing=outing, user=self.stranger)  # pending
         self.assertEqual(outing.participants(), [self.owner, self.friend])
 
-    def test_remaining_gallery_slots(self):
+    def test_remaining_memory_slots(self):
         outing = self.make_outing()
-        self.assertEqual(outing.remaining_gallery_slots(), 5)
+        self.assertEqual(outing.remaining_memory_slots(), 20)
         OutingImage.objects.create(outing=outing, image="outing_images/x.png")
-        self.assertEqual(outing.remaining_gallery_slots(), 4)
-        self.assertEqual(Outing().remaining_gallery_slots(), 5)
+        self.assertEqual(outing.remaining_memory_slots(), 19)
 
 
 class ConstraintTests(MediaTestCase):

@@ -1,7 +1,7 @@
 {% extends "outings/base.html" %}
-{% load outings_extras %}
+{% load i18n outings_extras %}
 
-{% block title %}Map | Our Little Circle{% endblock %}
+{% block title %}{% translate "Map" %} | Our Little Circle{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
@@ -10,28 +10,28 @@
 {% block content %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">Map</h1>
+        <h1 class="page-title">{% translate "Map" %}</h1>
         <p class="page-subtitle">
-            Upcoming outings you can see that have a pinned meeting place.
-            {% if unmapped_count %}{{ unmapped_count }} other upcoming outing{{ unmapped_count|pluralize }} {{ unmapped_count|pluralize:"has,have" }} no map coordinates yet.{% endif %}
+            {% translate "Upcoming outings you can see that have a pinned meeting place." %}
+            {% if unmapped_count %}{% blocktranslate trimmed count n=unmapped_count %}{{ n }} other upcoming outing has no map coordinates yet.{% plural %}{{ n }} other upcoming outings have no map coordinates yet.{% endblocktranslate %}{% endif %}
         </p>
     </div>
-    <a href="{% url 'outing_list' %}" class="btn btn-light btn-sm">{% icon "compass" 16 %} List view</a>
+    <a href="{% url 'outing_list' %}" class="btn btn-light btn-sm">{% icon "compass" 16 %} {% translate "List view" %}</a>
 </div>
 
 {% if points %}
     <div class="row g-4">
         <div class="col-lg-8">
             <div class="surface overflow-hidden">
-                <div id="outings-map" class="outings-map" role="region" aria-label="Map of upcoming outings">
-                    <div class="map-frame-fallback" aria-hidden="true">{% icon "map" 28 %}<span>Loading map…</span></div>
+                <div id="outings-map" class="outings-map" role="region" aria-label="{% translate "Map of upcoming outings" %}">
+                    <div class="map-frame-fallback" aria-hidden="true">{% icon "map" 28 %}<span>{% translate "Loading map…" %}</span></div>
                 </div>
             </div>
-            <p class="small text-muted mt-2 mb-0">Map data &copy; OpenStreetMap contributors. Directions open Google Maps.</p>
+            <p class="small text-muted mt-2 mb-0">{% translate "Map data &copy; OpenStreetMap contributors. Directions open Google Maps." %}</p>
         </div>
         <div class="col-lg-4">
             <section class="surface" aria-labelledby="on-map-heading">
-                <h2 class="side-title px-3 pt-3 mb-0" id="on-map-heading">On the map <span class="count-soft">{{ points|length }}</span></h2>
+                <h2 class="side-title px-3 pt-3 mb-0" id="on-map-heading">{% translate "On the map" %} <span class="count-soft">{{ points|length }}</span></h2>
                 <ul class="map-list" id="map-outing-list">
                     {% for point in points %}
                         <li data-outing-id="{{ point.id }}">
@@ -40,12 +40,12 @@
                                 <a href="{{ point.url }}" class="link-quiet fw-550 d-block text-truncate">{{ point.title }}</a>
                                 <div class="small text-muted">{{ point.when }}</div>
                                 <div class="small text-muted text-truncate">
-                                    {% if point.pinned_only %}Pinned location{% else %}{{ point.place }}{% endif %}
-                                    {% if point.approximate %}<span class="pill pill-muted ms-1">approximate</span>{% endif %}
+                                    {% if point.pinned_only %}{% translate "Pinned location" %}{% else %}{{ point.place }}{% endif %}
+                                    {% if point.approximate %}<span class="pill pill-muted ms-1">{% translate "approximate" %}</span>{% endif %}
                                 </div>
                                 <div class="d-flex gap-2 mt-2">
-                                    <button type="button" class="btn btn-light btn-sm" data-focus-point="{{ forloop.counter0 }}">{% icon "pin" 14 %} Show on map</button>
-                                    <a href="{{ point.directions_url }}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">{% icon "navigation" 14 %} Directions</a>
+                                    <button type="button" class="btn btn-light btn-sm" data-focus-point="{{ forloop.counter0 }}">{% icon "pin" 14 %} {% translate "Show on map" %}</button>
+                                    <a href="{{ point.directions_url }}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">{% icon "navigation" 14 %} {% translate "Directions" %}</a>
                                 </div>
                             </div>
                         </li>
@@ -57,9 +57,9 @@
 {% else %}
     <div class="surface empty-state">
         <div class="empty-icon">{% icon "map" %}</div>
-        <h2>No upcoming outings with map coordinates yet</h2>
-        <p>Add a meeting place with coordinates or a Google Maps link, or tap <em>Use my location</em> when editing an outing, and it will appear here.</p>
-        {% if user.is_authenticated %}<a href="{% url 'outing_create' %}" class="btn btn-primary">{% icon "plus" 16 %} New outing</a>{% endif %}
+        <h2>{% translate "No upcoming outings with map coordinates yet" %}</h2>
+        <p>{% blocktranslate trimmed %}Add a meeting place with coordinates or a Google Maps link, or tap <em>Use my location</em> when editing an outing, and it will appear here.{% endblocktranslate %}</p>
+        {% if user.is_authenticated %}<a href="{% url 'outing_create' %}" class="btn btn-primary">{% icon "plus" 16 %} {% translate "New outing" %}</a>{% endif %}
     </div>
 {% endif %}
 
@@ -76,14 +76,15 @@
     const points = JSON.parse(document.getElementById("outing-map-points").textContent);
     if (!window.L || !points.length) return;
 
-    const map = L.map("outings-map", { scrollWheelZoom: false });
+    const map = L.map("outings-map", { scrollWheelZoom: false, zoomControl: false });
+    L.control.zoom({ zoomInTitle: olcText("map_zoom_in"), zoomOutTitle: olcText("map_zoom_out") }).addTo(map);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         // OSM's tile policy requires a Referer; the site default
         // (Referrer-Policy: same-origin) sends none cross-site. Send only the
         // origin (no path) for tile requests.
         referrerPolicy: "strict-origin-when-cross-origin",
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        attribution: olcText("map_attribution_html"),
     }).addTo(map);
 
     function popupFor(point) {
@@ -93,15 +94,15 @@
         title.className = "map-popup-title";
         title.textContent = point.title;
         const when = document.createElement("div");
-        const place = point.pinned_only ? "Pinned location" : point.place;
+        const place = point.pinned_only ? olcText("map_pinned") : point.place;
         when.className = "map-popup-meta";
         when.textContent = point.when + (place ? ", " + place : "")
-            + (point.approximate ? " (approximate: found from the place name)" : "");
+            + (point.approximate ? " (" + olcText("map_approximate") + ")" : "");
         const directions = document.createElement("a");
         directions.href = point.directions_url;
         directions.target = "_blank";
         directions.rel = "noopener noreferrer";
-        directions.textContent = "Directions";
+        directions.textContent = olcText("map_directions");
         directions.className = "map-popup-link";
         box.append(title, when, directions);
         return box;

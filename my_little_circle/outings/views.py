@@ -35,6 +35,8 @@ from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import slugify
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from .calendar import build_outing_ics, ics_filename
@@ -44,6 +46,7 @@ from .forms import (
     CircleAuthenticationForm,
     FriendRequestForm,
     InviteMemberForm,
+    MemoryUploadForm,
     NextMeetupForm,
     OutingFilterForm,
     OutingForm,
@@ -61,7 +64,6 @@ from .models import (
     JoinRequest,
     Notification,
     Outing,
-    OutingImage,
     Profile,
     MEMBER_SEARCH_MIN_LENGTH,
     display_name,
@@ -72,7 +74,8 @@ from .models import (
 )
 from .chat import annotate_unread_chat, chat_context
 from .meetups import plan_next_outing
-from .notifications import notify
+from .language import remember_signup_language, sync_language_at_login
+from .notifications import Term, notice, notify
 from . import qr
 from .mail import emails_print_to_console
 from .sharing import email_share_href, share_message
@@ -158,7 +161,7 @@ def archived_redirect(request, outing):
     if outing.is_archived:
         messages.info(
             request,
-            "This outing is archived, so it's read-only. The organizer can unarchive it.",
+            _("This outing is archived, so it's read-only. The organizer can unarchive it."),
         )
         return redirect("outing_detail", public_id=outing.public_id)
     return None
@@ -206,7 +209,6 @@ def get_visible_outings(user):
             )
         )
         .prefetch_related(
-            "images",
             Prefetch("activities", queryset=annotated_activities(user)),
         )
         .order_by("proposed_date", "-created_at")
@@ -239,27 +241,15 @@ def warn_if_location_unresolved(request, form):
     if form.location_status == "unresolved":
         messages.warning(
             request,
-            "We couldn't look up that short map link, so there's no map preview yet. "
-            "Save again later to retry, or paste the full Google Maps link or address.",
+            _("We couldn't look up that short map link, so there's no map preview yet. "
+              "Save again later to retry, or paste the full Google Maps link or address."),
         )
     elif form.location_status == "not_found":
         messages.info(
             request,
-            "We couldn't find that place on the map, so it won't appear on the outings map. "
-            "Add a city, paste a map link, or use coordinates.",
+            _("We couldn't find that place on the map, so it won't appear on the outings map. "
+              "Add a city, paste a map link, or use coordinates."),
         )
-
-
-def save_gallery_images(outing, images):
-    start = (
-        outing.images.order_by("-position").values_list("position", flat=True).first()
-    )
-    start = 0 if start is None else start + 1
-    for offset, image in enumerate(images):
-        photo = OutingImage.objects.create(
-            outing=outing, image=image, position=start + offset
-        )
-        photo.generate_thumbnail()
 
 
 # --- accounts ---------------------------------------------------------------
@@ -277,6 +267,10 @@ class CircleLoginView(LoginView):
         # Carry the destination over to the "Create an account" link.
         context["next"] = context.get("next") or auth_next(self.request) or ""
         return context
+
+    def form_valid(self, form):
+        # Logs the member in, then matches cookie and saved language.
+        return sync_language_at_login(self.request, super().form_valid(form))
 
     def get_success_url(self):
         url = self.get_redirect_url()  # safe ``next`` or ""
@@ -357,7 +351,8 @@ def register(request):
             # Two backends are configured, so name the one that logged them in.
             login(request, user, backend=LOGIN_BACKEND)
             pop_auth_return(request)
-            messages.success(request, f"Welcome to the circle, {user.username}!")
+            remember_signup_language(user)
+            messages.success(request, _("Welcome to the circle, %(name)s!") % {"name": user.username})
             return redirect(next_url or "outing_list")
     else:
         form = RegistrationForm()
@@ -417,7 +412,7 @@ def outing_detail(request, public_id):
     )
     outing = (
         Outing.objects.select_related("owner__profile", "circle", "previous_outing")
-        .prefetch_related("images", Prefetch("activities", queryset=activities))
+        .prefetch_related(Prefetch("activities", queryset=activities))
         .filter(public_id=public_id)
         .first()
     )
@@ -462,6 +457,10 @@ def outing_detail(request, public_id):
     # JSON endpoints, so the card never shows to someone the API would 404.
     can_chat = outing.can_plan(request.user)
     chat = chat_context(outing, request.user) if can_chat else {}
+    # The shared album follows the same rule (memory_views.py).
+    can_see_memories = can_chat
+    memories = list(outing.images.select_related("uploaded_by__profile")) if can_see_memories else []
+    memory_slots = outing.remaining_memory_slots() if outing.can_add_memories(request.user) else 0
 
     return render(
         request,
@@ -495,6 +494,10 @@ def outing_detail(request, public_id):
             "share_email_href": (
                 email_share_href(share_url, outing.title, share_text) if is_participant else ""
             ),
+            "can_see_memories": can_see_memories,
+            "memories": memories,
+            "memory_slots": memory_slots,
+            "memory_form": MemoryUploadForm(outing=outing) if memory_slots else None,
             "can_chat": can_chat,
             **chat,
         },
@@ -526,7 +529,7 @@ def outing_qr(request, public_id, fmt):
         raise Http404
     content_type, render_qr = QR_FORMATS[fmt]
     if fmt == "svg":
-        body = render_qr(matrix, title=f"QR code for {outing.title}")
+        body = render_qr(matrix, title=_("QR code for %(title)s") % {"title": outing.title})
     else:
         body = render_qr(matrix)
 
@@ -572,10 +575,10 @@ def outing_map(request):
     for outing in mapped:
         loc = outing.map_location
         lat, lng = float(outing.latitude), float(outing.longitude)
-        start = date_format(outing.proposed_date, "M j, Y")
+        start = date_format(outing.proposed_date, _("M j, Y"))
         when = start
         if outing.end_date and outing.end_date != outing.proposed_date:
-            when = f"{start} – {date_format(outing.end_date, 'M j, Y')}"
+            when = f"{start} – {date_format(outing.end_date, _('M j, Y'))}"
         points.append(
             {
                 "id": str(outing.public_id),
@@ -618,8 +621,7 @@ def outing_create(request):
                 outing = form.save(commit=False)
                 outing.owner = request.user
                 outing.save()
-                save_gallery_images(outing, form.cleaned_data["outing_images"])
-            messages.success(request, f"“{outing.title}” has been created.")
+            messages.success(request, _("“%(title)s” has been created.") % {"title": outing.title})
             warn_if_location_unresolved(request, form)
             return redirect("outing_detail", public_id=outing.public_id)
     else:
@@ -641,24 +643,26 @@ def outing_update(request, public_id):
         if form.is_valid():
             with transaction.atomic():
                 outing = form.save()
-                save_gallery_images(outing, form.cleaned_data["outing_images"])
                 new_banner = outing.banner_image.name if outing.banner_image else None
                 if old_banner and old_banner != new_banner:
                     delete_files_on_commit([(old_banner, old_storage)])
                 # Ballots from another voting style don't mean the same thing.
                 cleared = 0
                 if outing.voting_mode != old_voting_mode:
-                    cleared, _ = ActivityVote.objects.filter(
+                    cleared, _by_model = ActivityVote.objects.filter(
                         activity__outing=outing
                     ).delete()
                 if outing.status != old_status:
                     notify_status_change(request.user, outing)
-            messages.success(request, "Changes saved.")
+            messages.success(request, _("Changes saved."))
             if cleared:
                 messages.info(
                     request,
-                    f"The voting style changed, so {cleared} earlier vote"
-                    f"{'s were' if cleared != 1 else ' was'} cleared.",
+                    ngettext(
+                        "The voting style changed, so %(n)s earlier vote was cleared.",
+                        "The voting style changed, so %(n)s earlier votes were cleared.",
+                        cleared,
+                    ) % {"n": cleared},
                 )
             warn_if_location_unresolved(request, form)
             return redirect("outing_detail", public_id=outing.public_id)
@@ -681,28 +685,8 @@ def outing_delete(request, public_id):
         outing.delete()
         delete_files_on_commit(files)
 
-    messages.success(request, f"“{title}” was deleted.")
+    messages.success(request, _("“%(title)s” was deleted.") % {"title": title})
     return redirect("outing_list")
-
-
-@login_required
-@require_POST
-def outing_image_delete(request, public_id, image_id):
-    photo = get_object_or_404(
-        OutingImage,
-        pk=image_id,
-        outing__public_id=public_id,
-        outing__owner=request.user,
-    )
-    with transaction.atomic():
-        files = photo.media_files()
-        photo.delete()
-        delete_files_on_commit(files)
-
-    messages.success(request, "Photo removed.")
-    return redirect(
-        safe_next(request, reverse("outing_update", args=[public_id]))
-    )
 
 
 @login_required
@@ -721,11 +705,15 @@ def outing_plan_next(request, public_id):
         if form.is_valid():
             outing = plan_next_outing(source, request.user, form.cleaned_data)
             invited = outing.invited_members.count()
-            messages.success(
-                request,
-                f"“{outing.title}” is on the calendar"
-                + (f" and {invited} {'person was' if invited == 1 else 'people were'} invited." if invited else "."),
-            )
+            if invited:
+                text = ngettext(
+                    "“%(title)s” is on the calendar and %(n)s person was invited.",
+                    "“%(title)s” is on the calendar and %(n)s people were invited.",
+                    invited,
+                ) % {"title": outing.title, "n": invited}
+            else:
+                text = _("“%(title)s” is on the calendar.") % {"title": outing.title}
+            messages.success(request, text)
             return redirect("outing_detail", public_id=outing.public_id)
     else:
         form = NextMeetupForm(source=source, user=request.user)
@@ -757,13 +745,15 @@ def activity_create(request, public_id):
                 notify(
                     outing.participants(),
                     Notification.ACTIVITY_ADDED,
-                    f"{display_name(request.user)} suggested “{activity.name}” "
-                    f"for {outing.title}.",
+                    notice(
+                        "%(name)s suggested “%(activity)s” for %(outing)s.",
+                        name=display_name(request.user), activity=activity.name, outing=outing.title,
+                    ),
                     actor=request.user,
                     outing=outing,
                     url=outing_url(outing, "activities"),
                 )
-            messages.success(request, f"Suggested “{activity.name}”.")
+            messages.success(request, _("Suggested “%(name)s”.") % {"name": activity.name})
             return redirect("outing_detail", public_id=outing.public_id)
     else:
         form = ActivityForm(outing=outing)
@@ -786,7 +776,7 @@ def activity_delete(request, activity_id):
     )
     outing = activity.outing
     activity.delete()
-    messages.success(request, "Activity removed.")
+    messages.success(request, _("Activity removed."))
     return redirect("outing_detail", public_id=outing.public_id)
 
 
@@ -804,7 +794,7 @@ def vote_activity(request, activity_id):
     if response := archived_redirect(request, outing):
         return response
     if outing.voting_mode == Outing.VOTE_RANKED:
-        messages.info(request, "This outing uses ranked voting: rank your choices below.")
+        messages.info(request, _("This outing uses ranked voting: rank your choices below."))
         return redirect(outing_url(outing, "activities"))
 
     with transaction.atomic():
@@ -838,19 +828,19 @@ def join_outing(request, public_id):
     fallback = reverse("outing_list")
 
     if outing.is_archived:
-        messages.info(request, "This outing is archived and isn't taking new members.")
+        messages.info(request, _("This outing is archived and isn't taking new members."))
     elif outing.is_owner(request.user):
-        messages.info(request, "You already own this outing.")
+        messages.info(request, _("You already own this outing."))
     elif outing.is_invited(request.user):
-        messages.info(request, "You're already invited to this outing.")
+        messages.info(request, _("You're already invited to this outing."))
     elif outing.rsvp_closed and not outing.join_requests.filter(user=request.user).exists():
         # Past the RSVP deadline: no new self-service requests. Existing ones
         # fall through to the status messages below; the organizer can still
         # invite people and review pending requests.
         messages.warning(
             request,
-            f"RSVPs for this outing closed on {date_format(outing.rsvp_deadline, 'M j, Y')}. "
-            "Ask the organizer if you'd still like to come.",
+            _("RSVPs for this outing closed on %(date)s. Ask the organizer if you'd still like to come.")
+            % {"date": date_format(outing.rsvp_deadline, _("M j, Y"))},
         )
     else:
         join_request, created = JoinRequest.objects.get_or_create(
@@ -860,18 +850,21 @@ def join_outing(request, public_id):
             notify(
                 [outing.owner],
                 Notification.JOIN_REQUESTED,
-                f"{display_name(request.user)} asked to join {outing.title}.",
+                notice(
+                    "%(name)s asked to join %(outing)s.",
+                    name=display_name(request.user), outing=outing.title,
+                ),
                 actor=request.user,
                 outing=outing,
                 url=reverse("join_request_list", args=[outing.public_id]),
             )
-            messages.success(request, "Join request sent to the organizer.")
+            messages.success(request, _("Join request sent to the organizer."))
         elif join_request.status == JoinRequest.APPROVED:
-            messages.info(request, "You're already a member of this outing.")
+            messages.info(request, _("You're already a member of this outing."))
         elif join_request.status == JoinRequest.REJECTED:
-            messages.warning(request, "The organizer declined your request.")
+            messages.warning(request, _("The organizer declined your request."))
         else:
-            messages.info(request, "Your join request is still pending.")
+            messages.info(request, _("Your join request is still pending."))
 
     return redirect(safe_next(request, fallback))
 
@@ -918,10 +911,12 @@ def review_join_request(request, public_id, join_request_id):
                 [join_request.user],
                 Notification.JOIN_APPROVED if approved else Notification.JOIN_REJECTED,
                 (
-                    f"You're in! {display_name(request.user)} approved your request "
-                    f"to join {outing.title}."
+                    notice(
+                        "You're in! %(name)s approved your request to join %(outing)s.",
+                        name=display_name(request.user), outing=outing.title,
+                    )
                     if approved
-                    else f"Your request to join {outing.title} was declined."
+                    else notice("Your request to join %(outing)s was declined.", outing=outing.title)
                 ),
                 actor=request.user,
                 outing=outing,
@@ -929,10 +924,13 @@ def review_join_request(request, public_id, join_request_id):
             )
         messages.success(
             request,
-            f"{join_request.user.username}'s request was {new_status}.",
+            (
+                _("%(name)s's request was approved.") if approved
+                else _("%(name)s's request was rejected.")
+            ) % {"name": join_request.user.username},
         )
     else:
-        messages.error(request, "That button didn't send a valid choice. Reload the page and try again.")
+        messages.error(request, _("That button didn't send a valid choice. Reload the page and try again."))
 
     return redirect("join_request_list", public_id=outing.public_id)
 
@@ -956,13 +954,16 @@ def invite_member(request, public_id):
                 notify(
                     invitees,
                     Notification.INVITED,
-                    f"{display_name(request.user)} invited you to {outing.title}.",
+                    notice(
+                        "%(name)s invited you to %(outing)s.",
+                        name=display_name(request.user), outing=outing.title,
+                    ),
                     actor=request.user,
                     outing=outing,
                     url=outing_url(outing),
                 )
             names = ", ".join(user.username for user in invitees)
-            messages.success(request, f"Invited {names}.")
+            messages.success(request, _("Invited %(names)s.") % {"names": names})
             return redirect(
                 safe_next(request, outing.get_absolute_url())
             )
@@ -984,7 +985,7 @@ def remove_member(request, public_id, user_id):
     member = get_object_or_404(get_user_model(), pk=user_id)
 
     if member.pk == outing.owner_id:
-        messages.error(request, "You can't remove yourself from your own outing.")
+        messages.error(request, _("You can't remove yourself from your own outing."))
         return redirect("outing_detail", public_id=outing.public_id)
 
     with transaction.atomic():
@@ -996,18 +997,25 @@ def remove_member(request, public_id, user_id):
         ).delete()
         ActivityVote.objects.filter(user=member, activity__outing=outing).delete()
 
-    messages.success(request, f"{member.username} was removed from the outing.")
+    messages.success(request, _("%(name)s was removed from the outing.") % {"name": member.username})
     return redirect("outing_detail", public_id=outing.public_id)
 
 
-# --- status, archive and gallery (organizer) ----------------------------------
+# --- status and archive (organizer) ----------------------------------
+
+
+# English msgids (the labels themselves are lazy and follow the active language).
+STATUS_LABELS = {Outing.PLANNED: "Planned", Outing.CONFIRMED: "Confirmed", Outing.COMPLETED: "Completed"}
 
 
 def notify_status_change(actor, outing):
     notify(
         outing.participants(),
         Notification.STATUS_CHANGED,
-        f"{outing.title} is now {outing.get_status_display().lower()}.",
+        notice(
+            "%(outing)s is now %(status)s.",
+            outing=outing.title, status=Term(STATUS_LABELS[outing.status], lower=True),
+        ),
         actor=actor,
         outing=outing,
         url=outing_url(outing),
@@ -1023,13 +1031,13 @@ def outing_set_status(request, public_id):
     if error:
         messages.error(request, error)
     elif status == outing.status:
-        messages.info(request, f"It's already {outing.get_status_display().lower()}.")
+        messages.info(request, _("It's already %(status)s.") % {"status": outing.get_status_display().lower()})
     else:
         with transaction.atomic():
             outing.status = status
             outing.save(update_fields=["status"])
             notify_status_change(request.user, outing)
-        messages.success(request, f"Marked as {outing.get_status_display().lower()}.")
+        messages.success(request, _("Marked as %(status)s.") % {"status": outing.get_status_display().lower()})
     return redirect("outing_detail", public_id=outing.public_id)
 
 
@@ -1040,55 +1048,23 @@ def outing_archive(request, public_id):
     action = request.POST.get("action")
     if action == "archive":
         if outing.is_archived:
-            messages.info(request, "This outing is already archived.")
+            messages.info(request, _("This outing is already archived."))
         elif not outing.can_archive():
             messages.error(
                 request,
-                "Only past or completed outings can be archived.",
+                _("Only past or completed outings can be archived."),
             )
         else:
             outing.archived_at = timezone.now()
             outing.save(update_fields=["archived_at"])
-            messages.success(request, f"“{outing.title}” was archived.")
+            messages.success(request, _("“%(title)s” was archived.") % {"title": outing.title})
     elif action == "unarchive":
         outing.archived_at = None
         outing.save(update_fields=["archived_at"])
-        messages.success(request, f"“{outing.title}” is back in your current outings.")
+        messages.success(request, _("“%(title)s” is back in your current outings.") % {"title": outing.title})
     else:
-        messages.error(request, "That button didn't send a valid choice. Reload the page and try again.")
+        messages.error(request, _("That button didn't send a valid choice. Reload the page and try again."))
     return redirect("outing_detail", public_id=outing.public_id)
-
-
-@login_required
-@require_POST
-def outing_gallery_update(request, public_id):
-    """Save captions (alt text) and the order of gallery photos.
-
-    Each photo posts ``alt_text-<id>`` and ``position-<id>`` (1-based). Photos
-    are sorted by the submitted position, ties and blanks keep their current
-    order, then renumbered from 0.
-    """
-    outing = get_object_or_404(Outing, public_id=public_id, owner=request.user)
-    photos = list(outing.images.all())
-    max_caption = OutingImage._meta.get_field("alt_text").max_length
-
-    def submitted_position(photo):
-        try:
-            return int(request.POST.get(f"position-{photo.pk}", ""))
-        except ValueError:
-            return len(photos) + 1
-
-    for photo in photos:
-        caption = request.POST.get(f"alt_text-{photo.pk}")
-        if caption is not None:
-            photo.alt_text = " ".join(caption.split())[:max_caption]
-    ordered = sorted(photos, key=lambda p: (submitted_position(p), p.position, p.pk))
-    for index, photo in enumerate(ordered):
-        photo.position = index
-    OutingImage.objects.bulk_update(photos, ["alt_text", "position"])
-
-    messages.success(request, "Photo captions and order saved.")
-    return redirect(f"{reverse('outing_update', args=[outing.public_id])}#gallery")
 
 
 # --- ranked voting and comments ----------------------------------------------
@@ -1104,7 +1080,7 @@ def rank_activities(request, public_id):
     if response := archived_redirect(request, outing):
         return response
     if outing.voting_mode != Outing.VOTE_RANKED:
-        messages.info(request, "This outing doesn't use ranked voting.")
+        messages.info(request, _("This outing doesn't use ranked voting."))
         return redirect(outing_url(outing, "activities"))
 
     activities = list(outing.activities.all())
@@ -1121,7 +1097,7 @@ def rank_activities(request, public_id):
             for activity, rank in ranking.items()
         )
     messages.success(
-        request, "Your ranking was saved." if ranking else "Your ranking was cleared."
+        request, _("Your ranking was saved.") if ranking else _("Your ranking was cleared.")
     )
     return redirect(outing_url(outing, "activities"))
 
@@ -1149,15 +1125,17 @@ def comment_create(request, activity_id):
             notify(
                 outing.participants(),
                 Notification.COMMENT_ADDED,
-                f"{display_name(request.user)} commented on “{activity.name}” "
-                f"({outing.title}).",
+                notice(
+                    "%(name)s commented on “%(activity)s” (%(outing)s).",
+                    name=display_name(request.user), activity=activity.name, outing=outing.title,
+                ),
                 actor=request.user,
                 outing=outing,
                 url=outing_url(outing, f"activity-{activity.pk}"),
             )
-        messages.success(request, "Comment added.")
+        messages.success(request, _("Comment added."))
     else:
-        messages.error(request, " ".join(form.errors.get("body", ["Invalid comment."])))
+        messages.error(request, " ".join(form.errors.get("body", [_("Invalid comment.")])))
     return redirect(outing_url(outing, f"activity-{activity.pk}"))
 
 
@@ -1172,7 +1150,7 @@ def comment_delete(request, comment_id):
     )
     activity = comment.activity
     comment.delete()
-    messages.success(request, "Comment removed.")
+    messages.success(request, _("Comment removed."))
     return redirect(outing_url(activity.outing, f"activity-{activity.pk}"))
 
 
@@ -1184,7 +1162,7 @@ def profile_detail(request, username):
     member = get_object_or_404(
         get_user_model().objects.select_related("profile"), username=username
     )
-    profile, _ = Profile.objects.get_or_create(user=member)
+    profile, _created = Profile.objects.get_or_create(user=member)
     friendship = None
     if member.pk != request.user.pk:
         friendship = Friendship.objects.between(request.user, member).first()
@@ -1210,12 +1188,12 @@ def profile_detail(request, username):
 
 @login_required
 def profile_edit(request):
-    profile, _ = Profile.objects.get_or_create(user=request.user)
+    profile, _created = Profile.objects.get_or_create(user=request.user)
     if request.method == "POST":
         form = ProfileForm(request.POST, instance=profile)
         if form.is_valid():
             form.save()
-            messages.success(request, "Profile saved.")
+            messages.success(request, _("Profile saved."))
             return redirect("profile_detail", username=request.user.username)
     else:
         form = ProfileForm(instance=profile)
@@ -1288,30 +1266,30 @@ def friend_request_send(request):
     fallback = reverse("friend_list")
     form = FriendRequestForm(request.POST, user=request.user)
     if not form.is_valid():
-        messages.error(request, " ".join(form.errors.get("username", ["Invalid username."])))
+        messages.error(request, " ".join(form.errors.get("username", [_("Invalid username.")])))
         return redirect(safe_next(request, fallback))
 
     target = form.cleaned_data["target"]
     with transaction.atomic():
         existing = Friendship.objects.between(request.user, target).first()
         if existing and existing.status == Friendship.ACCEPTED:
-            messages.info(request, f"You're already friends with {target.username}.")
+            messages.info(request, _("You're already friends with %(name)s.") % {"name": target.username})
         elif existing and existing.from_user_id == request.user.pk:
-            messages.info(request, f"Your request to {target.username} is still pending.")
+            messages.info(request, _("Your request to %(name)s is still pending.") % {"name": target.username})
         elif existing:
             # They already asked you: sending one back means yes.
             accept_friendship(existing, request.user)
-            messages.success(request, f"You and {target.username} are now friends.")
+            messages.success(request, _("You and %(name)s are now friends.") % {"name": target.username})
         else:
             Friendship.objects.create(from_user=request.user, to_user=target)
             notify(
                 [target],
                 Notification.FRIEND_REQUEST,
-                f"{display_name(request.user)} sent you a friend request.",
+                notice("%(name)s sent you a friend request.", name=display_name(request.user)),
                 actor=request.user,
                 url=reverse("friend_list"),
             )
-            messages.success(request, f"Friend request sent to {target.username}.")
+            messages.success(request, _("Friend request sent to %(name)s.") % {"name": target.username})
     return redirect(safe_next(request, fallback))
 
 
@@ -1322,7 +1300,7 @@ def accept_friendship(friendship, user):
     notify(
         [friendship.from_user],
         Notification.FRIEND_ACCEPTED,
-        f"{display_name(user)} accepted your friend request.",
+        notice("%(name)s accepted your friend request.", name=display_name(user)),
         actor=user,
         url=reverse("profile_detail", args=[user.username]),
     )
@@ -1342,15 +1320,15 @@ def friend_request_respond(request, friendship_id):
     if action == "accept" and is_recipient:
         with transaction.atomic():
             accept_friendship(friendship, request.user)
-        messages.success(request, f"You and {friendship.from_user.username} are now friends.")
+        messages.success(request, _("You and %(name)s are now friends.") % {"name": friendship.from_user.username})
     elif action == "decline" and is_recipient:
         friendship.delete()
-        messages.info(request, "Friend request declined.")
+        messages.info(request, _("Friend request declined."))
     elif action == "cancel" and not is_recipient:
         friendship.delete()
-        messages.info(request, "Friend request cancelled.")
+        messages.info(request, _("Friend request cancelled."))
     else:
-        messages.error(request, "That button didn't send a valid choice. Reload the page and try again.")
+        messages.error(request, _("That button didn't send a valid choice. Reload the page and try again."))
     return redirect(safe_next(request, reverse("friend_list")))
 
 
@@ -1358,15 +1336,15 @@ def friend_request_respond(request, friendship_id):
 @require_POST
 def friend_remove(request, user_id):
     other = get_object_or_404(get_user_model(), pk=user_id)
-    deleted, _ = (
+    deleted, _by_model = (
         Friendship.objects.between(request.user, other)
         .filter(status=Friendship.ACCEPTED)
         .delete()
     )
     if deleted:
-        messages.success(request, f"{other.username} was removed from your friends.")
+        messages.success(request, _("%(name)s was removed from your friends.") % {"name": other.username})
     else:
-        messages.info(request, f"You aren't friends with {other.username}.")
+        messages.info(request, _("You aren't friends with %(name)s.") % {"name": other.username})
     return redirect(safe_next(request, reverse("friend_list")))
 
 
@@ -1407,5 +1385,9 @@ def notification_open(request, notification_id):
 @require_POST
 def notification_mark_all_read(request):
     count = Notification.objects.filter(recipient=request.user).mark_read()
-    messages.success(request, f"Marked {count} notification{'s' if count != 1 else ''} as read.")
+    messages.success(
+        request,
+        ngettext("Marked %(n)s notification as read.", "Marked %(n)s notifications as read.", count)
+        % {"n": count},
+    )
     return redirect(safe_next(request, reverse("notification_list")))

@@ -13,6 +13,7 @@ from django.contrib import messages
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from .chat import (
@@ -31,6 +32,7 @@ from .forms import OutingMessageForm
 from .models import Outing, OutingMessage
 from .views import outing_url
 
+# API misuse, never shown in the UI: stays English.
 BAD_CURSOR = "“{}” must be a message id (a whole number)."
 
 
@@ -146,7 +148,7 @@ def chat_send(request, public_id):
         # No toast: the message itself appears at #chat.
         return redirect(outing_url(outing, "chat"))
 
-    error = " ".join(form.errors.get("body", ["That message couldn't be sent."]))
+    error = " ".join(form.errors.get("body", [_("That message couldn't be sent.")]))
     if as_json:
         return chat_json({"error": error}, 400)
     messages.error(request, error)
@@ -168,5 +170,5 @@ def chat_delete(request, public_id, message_id):
     message.delete()
     if wants_json(request):
         return chat_json({"deleted": deleted_id})
-    messages.success(request, "Message deleted.")
+    messages.success(request, _("Message deleted."))
     return redirect(outing_url(outing, "chat"))

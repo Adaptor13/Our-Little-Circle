@@ -1,35 +1,35 @@
-{% load outings_extras %}{% comment %}
+{% load i18n outings_extras %}{% comment %}
 Meeting-place section for the outing detail page.
 Expects `loc`, a MapLocation from outing.map_location (see outings/maps.py).
 {% endcomment %}
 <section class="mt-4" id="meeting-place" data-location-kind="{{ loc.kind }}">
-    <h2 class="section-title">Meeting place</h2>
+    <h2 class="section-title">{% translate "Meeting place" %}</h2>
     <div class="place-card">
         <div class="place-head">
             <span class="place-icon">{% icon "pin" 18 %}</span>
             <div class="min-w-0">
                 {% if loc.kind == "coordinates" %}
-                    <div class="fw-550 text-body">Pinned location</div>
+                    <div class="fw-550 text-body">{% translate "Pinned location" %}</div>
                     <div class="small text-muted text-break coords" data-testid="location-label">{{ loc.label }}</div>
                 {% else %}
                     <div class="fw-550 text-body text-break" data-testid="location-label">{{ loc.label }}</div>
-                    {% if outing.coordinates_source == "geocoded" %}<div class="small text-muted">Map position is approximate</div>{% endif %}
+                    {% if outing.coordinates_source == "geocoded" %}<div class="small text-muted">{% translate "Map position is approximate" %}</div>{% endif %}
                 {% endif %}
             </div>
         </div>
 
         {% if loc.embed_url %}
             <div class="map-frame">
-                <div class="map-frame-fallback" aria-hidden="true">{% icon "map" 28 %}<span>Loading map…</span></div>
+                <div class="map-frame-fallback" aria-hidden="true">{% icon "map" 28 %}<span>{% translate "Loading map…" %}</span></div>
                 <iframe src="{{ loc.embed_url }}"
-                        title="Map of {{ loc.label }}"
+                        title="{% blocktranslate trimmed with place=loc.label %}Map of {{ place }}{% endblocktranslate %}"
                         loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade"
                         allowfullscreen></iframe>
             </div>
         {% elif loc.kind == "short_link" %}
             <p class="small text-muted px-3 mb-0 pt-1">
-                We couldn't look up this short share link yet, so there's no map preview. The buttons below still open it{% if is_owner %}. To retry, save the outing again, or paste the full Google Maps link or the address instead{% endif %}.
+                {% translate "We couldn't look up this short share link yet, so there's no map preview. The buttons below still open it." %}{% if is_owner %} {% translate "To retry, save the outing again, or paste the full Google Maps link or the address instead." %}{% endif %}
             </p>
         {% endif %}
 
@@ -37,30 +37,30 @@ Expects `loc`, a MapLocation from outing.map_location (see outings/maps.py).
             {% if loc.directions_url %}
                 <a href="{{ loc.directions_url }}" class="btn btn-primary btn-sm"
                    target="_blank" rel="noopener noreferrer" data-testid="directions-link">
-                    {% icon "navigation" 15 %} Get directions
+                    {% icon "navigation" 15 %} {% translate "Get directions" %}
                 </a>
             {% endif %}
             {% if loc.open_url %}
                 <a href="{{ loc.open_url }}" class="btn btn-light btn-sm"
                    target="_blank" rel="noopener noreferrer" data-testid="open-maps-link">
-                    Open in Google Maps {% icon "external" 14 "text-muted" %}
+                    {% translate "Open in Google Maps" %} {% icon "external" 14 "text-muted" %}
                 </a>
             {% endif %}
             {% if loc.apple_maps_url %}
                 <a href="{{ loc.apple_maps_url }}" class="btn btn-light btn-sm"
                    target="_blank" rel="noopener noreferrer" data-testid="apple-maps-link">
-                    Apple Maps {% icon "external" 14 "text-muted" %}
+                    {% translate "Apple Maps" %} {% icon "external" 14 "text-muted" %}
                 </a>
             {% endif %}
             {% if loc.external_link %}
                 <a href="{{ loc.external_link }}" class="btn btn-light btn-sm"
                    target="_blank" rel="noopener noreferrer nofollow" data-testid="external-location-link">
-                    Open location link {% icon "external" 14 "text-muted" %}
+                    {% translate "Open location link" %} {% icon "external" 14 "text-muted" %}
                 </a>
             {% endif %}
         </div>
         {% if loc.directions_url %}
-            <p class="small text-muted px-3 pb-3 mb-0">On a phone, “Get directions” opens your maps app and starts from your current GPS position.</p>
+            <p class="small text-muted px-3 pb-3 mb-0">{% translate "On a phone, “Get directions” opens your maps app and starts from your current GPS position." %}</p>
         {% endif %}
     </div>
 </section>

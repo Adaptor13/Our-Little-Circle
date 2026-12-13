@@ -1,0 +1,91 @@
+{% load i18n outings_extras %}{% comment %}
+The shared Memories album (participants only; the view decides).
+Expects: outing, memories, memory_form (only when uploads are open), memory_slots, is_owner.
+{% endcomment %}
+<section class="surface surface-body" id="memories" aria-labelledby="memories-heading" data-testid="memories">
+    <h2 class="section-title mb-1" id="memories-heading">{% translate "Memories" %}{% if memories %} <span class="text-muted fw-normal">({{ memories|length }})</span>{% endif %}</h2>
+    {% if outing.archived_at %}
+        <p class="text-muted small mb-0" data-testid="memories-archived">{% translate "This outing is archived, so no new photos can be added." %}</p>
+    {% elif not outing.memories_unlocked %}
+        <p class="text-muted small mb-0" data-testid="memories-locked">
+            {% if outing.last_day %}
+                {% blocktranslate trimmed with day=outing.memories_open_on|date:_("D, M j") %}Everyone going can add photos here from {{ day }}, or as soon as the organizer marks the outing as completed.{% endblocktranslate %}
+            {% else %}
+                {% translate "Everyone going can add photos here once the organizer marks the outing as completed." %}
+            {% endif %}
+        </p>
+    {% else %}
+        <p class="text-muted small mb-3">{% translate "One album for everyone who went. Only people on this outing can see it." %}</p>
+        {% if memory_form %}
+            <form method="post" action="{% url 'outing_memory_add' outing.public_id %}" enctype="multipart/form-data" class="memory-form" data-testid="memory-form">
+                {% csrf_token %}
+                <label class="form-label" for="{{ memory_form.photos.id_for_label }}">{% translate "Add photos" %}</label>
+                {{ memory_form.photos }}
+                <p class="form-text mt-0">
+                    {% blocktranslate trimmed count n=memory_slots %}Room for {{ n }} more photo.{% plural %}Room for {{ n }} more photos.{% endblocktranslate %}
+                    {% translate "We shrink big photos and strip their location data before saving." %}
+                </p>
+                <div class="memory-form-row">
+                    <div class="flex-grow-1">
+                        <label class="form-label" for="{{ memory_form.caption.id_for_label }}">{% translate "Caption" %} <span class="optional">{% translate "(optional)" %}</span></label>
+                        {{ memory_form.caption }}
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-busy-text="{% translate "Uploading…" %}">{% icon "upload" 16 %} {% translate "Add to album" %}</button>
+                </div>
+            </form>
+        {% else %}
+            <div class="empty-inline d-flex align-items-center gap-2" data-testid="memories-full">{% icon "info" 16 %} {% translate "This album is full. Remove a photo to add another." %}</div>
+        {% endif %}
+    {% endif %}
+
+    {% if memories %}
+        <ul class="memory-grid" data-testid="memory-grid">
+            {% for photo in memories %}
+                {% with uploader=photo.uploaded_by|display_name|default:_("a former member") %}
+                <li class="memory">
+                    <a href="{{ photo.image.url }}" class="memory-photo" data-memory-open="{{ forloop.counter0 }}" aria-label="{% blocktranslate trimmed with n=forloop.counter %}Show photo {{ n }}{% endblocktranslate %}{% if photo.alt_text %}: {{ photo.alt_text }}{% endif %}">
+                        <img src="{{ photo.thumbnail_url }}" alt="{% if photo.alt_text %}{{ photo.alt_text }}{% else %}{% blocktranslate trimmed with name=uploader %}Photo added by {{ name }}{% endblocktranslate %}{% endif %}" loading="lazy">
+                    </a>
+                    {% if photo.alt_text %}<p class="memory-caption" data-testid="photo-caption">{{ photo.alt_text }}</p>{% endif %}
+                    <p class="memory-by" data-testid="photo-uploader">{% avatar photo.uploaded_by "xs" %} <span>{% blocktranslate trimmed with name=uploader %}Added by {{ name }}{% endblocktranslate %}</span></p>
+                    {% if is_owner or photo.uploaded_by_id == user.id %}
+                        <div class="memory-tools">
+                            {% if not outing.archived_at %}
+                                <details>
+                                    <summary class="btn btn-ghost btn-sm">{% icon "edit" 14 %} {% translate "Caption" %}</summary>
+                                    <form method="post" action="{% url 'outing_memory_caption' outing.public_id photo.id %}" class="memory-caption-form">
+                                        {% csrf_token %}
+                                        <label class="visually-hidden" for="caption-{{ photo.id }}">{% translate "Caption" %}</label>
+                                        <input type="text" class="form-control form-control-sm" name="alt_text" id="caption-{{ photo.id }}" value="{{ photo.alt_text }}" maxlength="200" placeholder="{% translate "Describe this photo" %}">
+                                        <button type="submit" class="btn btn-light btn-sm">{% translate "Save" %}</button>
+                                    </form>
+                                </details>
+                            {% endif %}
+                            <form method="post" action="{% url 'outing_memory_delete' outing.public_id photo.id %}" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-ghost btn-sm btn-icon" title="{% translate "Remove photo" %}" aria-label="{% blocktranslate trimmed with n=forloop.counter %}Remove photo {{ n }}{% endblocktranslate %}"
+                                        data-confirm="{% translate "Remove this photo from the album? This can’t be undone." %}">{% icon "trash" 15 %}</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </li>
+                {% endwith %}
+            {% endfor %}
+        </ul>
+
+        {# Full-size viewer (app.js hook 5). Without JS each photo links to its image. #}
+        <div class="modal fade" id="memoryViewer" tabindex="-1" aria-labelledby="memoryViewerLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="memoryViewerLabel">{% translate "Memories" %}</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate "Close" %}"></button>
+                    </div>
+                    {% include "outings/_gallery_carousel.html" with photos=memories %}
+                </div>
+            </div>
+        </div>
+    {% elif memory_form %}
+        <p class="small text-muted mt-3 mb-0">{% translate "No photos yet. Add the first one." %}</p>
+    {% endif %}
+</section>

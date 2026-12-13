@@ -25,6 +25,7 @@ from django.db.models import (
 from django.db.models.functions import Coalesce
 from django.template.loader import render_to_string
 from django.utils import timezone
+from django.utils.translation import gettext_lazy, ngettext
 
 from .forms import OutingMessageForm
 from .models import JoinRequest, Outing, OutingChatRead, OutingMessage, display_name
@@ -40,7 +41,7 @@ RATE_LIMIT_WINDOW_SECONDS = 60
 #: only prunes inside the range it was given).
 LIVE_IDS_LIMIT = 1000
 
-ARCHIVED_CHAT = "This outing is archived, so its chat is read-only."
+ARCHIVED_CHAT = gettext_lazy("This outing is archived, so its chat is read-only.")
 
 
 def _messages(outing):
@@ -113,10 +114,11 @@ def seconds_until_can_send(user, now=None):
 
 
 def rate_limit_message(seconds):
-    return (
-        "You're sending messages quickly. "
-        f"Try again in {seconds} second{'s' if seconds != 1 else ''}."
-    )
+    return ngettext(
+        "You're sending messages quickly. Try again in %(n)s second.",
+        "You're sending messages quickly. Try again in %(n)s seconds.",
+        seconds,
+    ) % {"n": seconds}
 
 
 # --- read cursors and unread counts ---------------------------------------------

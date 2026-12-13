@@ -11,12 +11,16 @@ organizer typed it. A one-day outing lasts ``DEFAULT_DURATION``; a multi-day
 outing ends at midnight after its last day. An outing reminder becomes a
 ``VALARM``. Kept dependency-free: the format needs only escaping, CRLF line
 endings and 75-octet line folding.
+
+The words we add (the description's labels and the alarm text) are in the
+downloader's language; property names and values stay as the RFC defines them.
 """
 
 from datetime import datetime, time, timedelta, timezone
 from decimal import Decimal
 
 from django.utils.text import slugify
+from django.utils.translation import gettext as _
 
 PRODID = "-//Our Little Circle//Outings//EN"
 MAX_LINE_OCTETS = 75
@@ -80,7 +84,7 @@ def _alarm_lines(outing):
     return [
         "BEGIN:VALARM",
         "ACTION:DISPLAY",
-        f"DESCRIPTION:{escape_text('Reminder: ' + outing.title)}",
+        f"DESCRIPTION:{escape_text(_('Reminder: %(title)s') % {'title': outing.title})}",
         f"TRIGGER:-PT{int(outing.reminder_minutes)}M",
         "END:VALARM",
     ]
@@ -111,12 +115,12 @@ def build_outing_ics(outing, *, url, host, now=None):
     description_parts = []
     if outing.description:
         description_parts.append(outing.description.strip())
-    description_parts.append(f"Organized by {outing.owner.get_username()}")
+    description_parts.append(_("Organized by %(name)s") % {"name": outing.owner.get_username()})
     if location_text:
-        description_parts.append(f"Meeting place: {location_text}")
+        description_parts.append(_("Meeting place: %(place)s") % {"place": location_text})
     if loc and loc.directions_url:
-        description_parts.append(f"Directions: {loc.directions_url}")
-    description_parts.append(f"Outing page: {url}")
+        description_parts.append(_("Directions: %(url)s") % {"url": loc.directions_url})
+    description_parts.append(_("Outing page: %(url)s") % {"url": url})
 
     uid_host = (host or "localhost").split(":")[0] or "localhost"
     lines = [

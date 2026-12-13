@@ -24,6 +24,7 @@ from urllib.parse import parse_qs, unquote_plus, urlencode, urljoin, urlsplit
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
+from django.utils.translation import gettext as _
 
 MAX_LOCATION_LENGTH = 500
 
@@ -237,7 +238,7 @@ def _parse_google_url(url, parts):
     if not query and viewport:
         query = _coords(viewport["lat"], viewport["lng"]) or ""
 
-    label = place_name or param_query or query or "Google Maps link"
+    label = place_name or param_query or query or _("Google Maps link")
     if parse_coordinates(label):
         label = pretty_coordinates(parse_coordinates(label))
     return label, query
@@ -268,7 +269,7 @@ def _parse_other_map_url(parts):
 def _parse_geo_uri(value):
     """geo:48.8584,2.2945  /  geo:0,0?q=Eiffel+Tower"""
     body = value.split(":", 1)[1]
-    coords_part, _, query_part = body.partition("?")
+    coords_part, _sep, query_part = body.partition("?")
     coords_part = coords_part.split(";", 1)[0]
     q = _first_param(parse_qs(query_part), "q")
     coords = parse_coordinates(coords_part)
@@ -339,7 +340,7 @@ def _parse_location(value):
         host = parts.netloc.lower().split("@")[-1].split(":")[0]
         if is_short_link(host, parts.path):
             return MapLocation(
-                raw=raw, kind="short_link", label="Google Maps link", link=raw
+                raw=raw, kind="short_link", label=_("Google Maps link"), link=raw
             )
         if is_google_maps_host(host, parts.path):
             label, query = _parse_google_url(raw, parts)
@@ -382,11 +383,11 @@ def validate_location(value):
 
     if len(value) > MAX_LOCATION_LENGTH:
         raise ValidationError(
-            f"Keep the location under {MAX_LOCATION_LENGTH} characters.",
+            _("Keep the location under %(max)s characters.") % {"max": MAX_LOCATION_LENGTH},
             code="max_length",
         )
     if any(ord(ch) < 32 for ch in value):
-        raise ValidationError("The location can't contain line breaks.", code="invalid")
+        raise ValidationError(_("The location can't contain line breaks."), code="invalid")
 
     scheme_match = SCHEME_RE.match(value)
     if scheme_match:
@@ -394,31 +395,31 @@ def validate_location(value):
         if scheme in ("http", "https"):
             if " " in value:
                 raise ValidationError(
-                    "Links can't contain spaces. Paste the link on its own.",
+                    _("Links can't contain spaces. Paste the link on its own."),
                     code="invalid_link",
                 )
             try:
                 _url_validator(value)
             except ValidationError:
                 raise ValidationError(
-                    "That doesn't look like a valid link.", code="invalid_link"
+                    _("That doesn't look like a valid link."), code="invalid_link"
                 )
             return
         if scheme == "geo":
             if not _parse_geo_uri(value):
                 raise ValidationError(
-                    "That geo: link has no usable coordinates.", code="invalid_geo"
+                    _("That geo: link has no usable coordinates."), code="invalid_geo"
                 )
             return
         raise ValidationError(
-            "Only web links (http/https) or geo: coordinates are allowed. "
-            "To enter a place, type its name or address instead.",
+            _("Only web links (http/https) or geo: coordinates are allowed. "
+              "To enter a place, type its name or address instead."),
             code="invalid_scheme",
         )
 
     if not re.search(r"\w", value):
         raise ValidationError(
-            "Enter a place name, address, coordinates or a map link.",
+            _("Enter a place name, address, coordinates or a map link."),
             code="invalid",
         )
 
@@ -523,7 +524,7 @@ def resolve_short_link(url, *, timeout=None, max_redirects=MAX_REDIRECTS, fetch=
     deadline = time.monotonic() + 2 * timeout
     current = url
 
-    for _ in range(max_redirects):
+    for _hop in range(max_redirects):
         if not is_allowed_short_link(current):
             logger.info("Refusing to fetch non-allow-listed URL %r", current)
             return ""

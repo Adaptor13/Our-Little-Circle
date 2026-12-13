@@ -1,13 +1,13 @@
-{% load outings_extras %}
+{% load i18n outings_extras %}
 {# Share options for participants: copy link, native share (or an email fallback) and a QR code. #}
 {# Without JS the read-only field, the email link and the QR <details> all still work (app.js hooks 7–9 add the rest). #}
 <section class="surface surface-body share-card" aria-labelledby="share-heading" data-testid="share-link">
-    <h2 class="side-title mb-2" id="share-heading">{% icon "link" 16 %} Share this outing</h2>
+    <h2 class="side-title mb-2" id="share-heading">{% icon "link" 16 %} {% translate "Share this outing" %}</h2>
     <div class="input-group input-group-sm">
-        <label for="shareUrl" class="visually-hidden">Outing link</label>
+        <label for="shareUrl" class="visually-hidden">{% translate "Outing link" %}</label>
         <input type="url" id="shareUrl" class="form-control share-url" value="{{ share_url }}" readonly data-share-url>
-        <button type="button" class="btn btn-light share-copy" data-copy-target="shareUrl" data-copied-text="Copied!" hidden>
-            {% icon "link" 15 %} <span data-copy-label>Copy link</span>
+        <button type="button" class="btn btn-light share-copy" data-copy-target="shareUrl" data-copied-text="{% translate "Copied!" %}" hidden>
+            {% icon "link" 15 %} <span data-copy-label>{% translate "Copy link" %}</span>
         </button>
     </div>
     <p class="form-text mb-0" data-copy-status role="status" aria-live="polite"></p>
@@ -17,32 +17,32 @@
     <div class="share-actions" data-testid="share-actions">
         <button type="button" class="btn btn-primary btn-sm" data-native-share data-copy-source="shareUrl"
                 data-share-title="{{ outing.title }}" data-share-text="{{ share_text }}" data-share-url="{{ share_url }}" hidden>
-            {% icon "share" 15 %} Share…
+            {% icon "share" 15 %} {% translate "Share…" %}
         </button>
-        <a class="btn btn-light btn-sm" href="{{ share_email_href }}" data-share-fallback>{% icon "mail" 15 %} Email link</a>
+        <a class="btn btn-light btn-sm" href="{{ share_email_href }}" data-share-fallback>{% icon "mail" 15 %} {% translate "Email link" %}</a>
     </div>
 
     <details class="share-qr" data-testid="share-qr">
-        <summary>{% icon "qr" 15 %} Show QR code</summary>
+        <summary>{% icon "qr" 15 %} {% translate "Show QR code" %}</summary>
         <div class="share-qr-body">
             <div class="share-qr-frame">
                 <img src="{% url 'outing_qr_svg' outing.public_id %}" width="200" height="200" loading="lazy"
-                     alt="QR code for the link to {{ outing.title }}" data-qr-image>
+                     alt="{% blocktranslate trimmed with title=outing.title %}QR code for the link to {{ title }}{% endblocktranslate %}" data-qr-image>
             </div>
-            <p class="form-text mb-0" data-qr-fallback hidden>Couldn't show the QR code here. Copy the link above instead.</p>
-            <p class="form-text mb-2" data-qr-hint>Scan with a phone camera to open the outing{% if outing.visibility != "public" %}. Only invited people can see it{% endif %}.</p>
+            <p class="form-text mb-0" data-qr-fallback hidden>{% translate "Couldn't show the QR code here. Copy the link above instead." %}</p>
+            <p class="form-text mb-2" data-qr-hint>{% translate "Scan with a phone camera to open the outing." %}{% if outing.visibility != "public" %} {% translate "Only invited people can see it." %}{% endif %}</p>
             <div class="share-qr-downloads" data-qr-downloads>
-                <a class="btn btn-ghost btn-sm" href="{% url 'outing_qr_png' outing.public_id %}?download=1" download>{% icon "download" 15 %} Download PNG</a>
-                <a class="btn btn-ghost btn-sm" href="{% url 'outing_qr_svg' outing.public_id %}?download=1" download>{% icon "download" 15 %} Download SVG</a>
+                <a class="btn btn-ghost btn-sm" href="{% url 'outing_qr_png' outing.public_id %}?download=1" download>{% icon "download" 15 %} {% translate "Download PNG" %}</a>
+                <a class="btn btn-ghost btn-sm" href="{% url 'outing_qr_svg' outing.public_id %}?download=1" download>{% icon "download" 15 %} {% translate "Download SVG" %}</a>
             </div>
         </div>
     </details>
 
     <p class="form-text mb-0">
         {% if outing.visibility == "public" %}
-            Anyone with the link can see this outing. They'll be asked to log in or sign up to join.
+            {% translate "Anyone with the link can see this outing. They'll be asked to log in or sign up to join." %}
         {% else %}
-            This outing is private: only you{% if not is_owner %}, the organizer{% endif %} and invited people can open it. Others will see “not found”{% if is_owner %}, so <a href="{% url 'invite_member' outing.public_id %}">invite them</a> first{% endif %}.
+            {% if is_owner %}{% url 'invite_member' outing.public_id as invite_url %}{% blocktranslate trimmed %}This outing is private: only you and invited people can open it. Others will see “not found”, so <a href="{{ invite_url }}">invite them</a> first.{% endblocktranslate %}{% else %}{% translate "This outing is private: only you, the organizer and invited people can open it. Others will see “not found”." %}{% endif %}
         {% endif %}
     </p>
 </section>

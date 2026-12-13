@@ -2,6 +2,7 @@ from datetime import date
 
 from django import forms
 from django.db.models import Q
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import (
     AuthenticationForm,
@@ -11,6 +12,8 @@ from django.contrib.auth.forms import (
 )
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import FileExtensionValidator
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy, pgettext_lazy
 
 from .images import ImageProcessingError, optimise_upload
 from .maps import normalize_location
@@ -21,6 +24,7 @@ from .models import (
     CircleIdea,
     JoinRequest,
     Outing,
+    OutingImage,
     OutingMessage,
     Profile,
     friends_of,
@@ -32,7 +36,7 @@ ACCEPT_ATTR = "image/jpeg,image/png,image/gif,image/webp"
 
 validate_image_extension = FileExtensionValidator(ALLOWED_IMAGE_EXTENSIONS)
 
-EMAIL_IN_USE = (
+EMAIL_IN_USE = _(
     "Another account already uses that email address. "
     "If it's yours, use “Forgot your password?” on the login page."
 )
@@ -60,7 +64,7 @@ def clean_account_email(value, user=None):
 
 def validate_image_size(image):
     if image and image.size > MAX_IMAGE_BYTES:
-        raise forms.ValidationError("Each image must be 5 MB or smaller.")
+        raise forms.ValidationError(_("Each image must be 5 MB or smaller."))
 
 
 def optimise_or_error(image):
@@ -68,7 +72,7 @@ def optimise_or_error(image):
     try:
         return optimise_upload(image)
     except ImageProcessingError:
-        raise forms.ValidationError("That image couldn't be processed. Try another file.")
+        raise forms.ValidationError(_("That image couldn't be processed. Try another file."))
 
 
 class MultipleImageInput(forms.ClearableFileInput):
@@ -85,7 +89,7 @@ class MultipleImageField(forms.ImageField):
     widget = MultipleImageInput
     default_validators = [validate_image_extension]
 
-    def __init__(self, *args, max_files=Outing.MAX_GALLERY_IMAGES, **kwargs):
+    def __init__(self, *args, max_files, **kwargs):
         self.max_files = max_files
         super().__init__(*args, **kwargs)
 
@@ -98,7 +102,9 @@ class MultipleImageField(forms.ImageField):
 
         if len(images) > self.max_files:
             raise forms.ValidationError(
-                f"Choose no more than {self.max_files} images."
+                ngettext_lazy(
+                    "Choose no more than %(n)s image.", "Choose no more than %(n)s images.", "n"
+                ) % {"n": self.max_files}
             )
 
         cleaned_images = []
@@ -109,14 +115,6 @@ class MultipleImageField(forms.ImageField):
 
 
 class OutingForm(forms.ModelForm):
-    outing_images = MultipleImageField(
-        required=False,
-        label="Gallery photos",
-        widget=MultipleImageInput(
-            attrs={"class": "filepond", "accept": ACCEPT_ATTR}
-        ),
-    )
-
     class Meta:
         model = Outing
         fields = [
@@ -168,7 +166,7 @@ class OutingForm(forms.ModelForm):
                 attrs={
                     "class": "form-control",
                     "aria-describedby": "location-help location-geo-status",
-                    "placeholder": "e.g. Central Park Boathouse, NYC — or paste a Google Maps link",
+                    "placeholder": _("e.g. Central Park Boathouse, NYC — or paste a Google Maps link"),
                     "autocomplete": "off",
                     "inputmode": "text",
                 }
@@ -188,14 +186,14 @@ class OutingForm(forms.ModelForm):
         circle_field = self.fields["circle"]
         circle_field.queryset = circles.order_by("name")
         circle_field.required = False
-        circle_field.empty_label = "No circle"
-        circle_field.help_text = (
+        circle_field.empty_label = _("No circle")
+        circle_field.help_text = _(
             "Shows this outing on the circle's page. It doesn't invite anyone by itself."
         )
         # A new outing linked to a circle includes later joiners by default.
         if not self.instance.pk:
             self.initial.setdefault("auto_invite_circle_members", True)
-        self.fields["reminder_minutes"].choices = [("", "No reminder")] + Outing.REMINDER_CHOICES
+        self.fields["reminder_minutes"].choices = [("", _("No reminder"))] + Outing.REMINDER_CHOICES
         # Optional in POSTs (older clients/tests omit them): keep the current value.
         self.fields["status"].required = False
         self.fields["voting_mode"].required = False
@@ -210,12 +208,6 @@ class OutingForm(forms.ModelForm):
         # No browser min while a past deadline is kept, or the form couldn't submit.
         if not self.instance.rsvp_deadline or self.instance.rsvp_deadline >= date.today():
             self.fields["rsvp_deadline"].widget.attrs["min"] = today
-
-        slots = self.instance.remaining_gallery_slots()
-        self.fields["outing_images"].max_files = slots
-        self.fields["outing_images"].widget.attrs["data-max-files"] = slots
-        if slots == 0:
-            self.fields["outing_images"].disabled = True
 
     #: Set by save(): "empty", "parsed", "resolved", "unresolved", "skipped"
     #: or "unchanged". Views use it to warn about short links we couldn't follow.
@@ -284,7 +276,7 @@ class OutingForm(forms.ModelForm):
             and proposed_date != original
             and proposed_date < date.today()
         ):
-            raise forms.ValidationError("The proposed date cannot be in the past.")
+            raise forms.ValidationError(_("The proposed date cannot be in the past."))
         return proposed_date
 
     def clean_rsvp_deadline(self):
@@ -300,7 +292,7 @@ class OutingForm(forms.ModelForm):
 
         if end_date and proposed_date and end_date < proposed_date:
             self.add_error(
-                "end_date", "The end date cannot be before the proposed date."
+                "end_date", _("The end date cannot be before the proposed date.")
             )
         check_rsvp_before_outing(self, cleaned_data)
 
@@ -314,6 +306,47 @@ class OutingForm(forms.ModelForm):
             if error:
                 self.add_error("status", error)
         return cleaned_data
+
+
+class MemoryUploadForm(forms.Form):
+    """Photos for the shared album, with one optional caption for the batch."""
+
+    photos = MultipleImageField(
+        required=False,  # clean_photos() gives a friendlier message
+        max_files=0,
+        label=_("Add photos"),
+        widget=MultipleImageInput(attrs={"class": "filepond", "accept": ACCEPT_ATTR}),
+    )
+    caption = forms.CharField(
+        required=False,
+        max_length=OutingImage._meta.get_field("alt_text").max_length,
+        label=_("Caption"),
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": _("Applies to the photos you add now")}),
+    )
+
+    def __init__(self, *args, outing, **kwargs):
+        super().__init__(*args, **kwargs)
+        limit = min(outing.remaining_memory_slots(), settings.MEMORIES_PER_UPLOAD)
+        self.fields["photos"].max_files = limit
+        self.fields["photos"].widget.attrs["data-max-files"] = limit
+
+    def clean_photos(self):
+        photos = self.cleaned_data["photos"]
+        if not photos:
+            raise forms.ValidationError(_("Choose at least one photo."))
+        return photos
+
+    def clean_caption(self):
+        return " ".join(self.cleaned_data["caption"].split())
+
+
+class MemoryCaptionForm(forms.ModelForm):
+    class Meta:
+        model = OutingImage
+        fields = ["alt_text"]
+
+    def clean_alt_text(self):
+        return " ".join(self.cleaned_data["alt_text"].split())
 
 
 class ActivityForm(forms.ModelForm):
@@ -334,10 +367,10 @@ class ActivityForm(forms.ModelForm):
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
         if not name:
-            raise forms.ValidationError("Give the activity a name.")
+            raise forms.ValidationError(_("Give the activity a name."))
         if self.outing.activities.filter(name__iexact=name).exists():
             raise forms.ValidationError(
-                "That activity has already been suggested for this outing."
+                _("That activity has already been suggested for this outing.")
             )
         return name
 
@@ -349,19 +382,19 @@ class RegistrationForm(UserCreationForm):
         )
     )
     email = forms.EmailField(
-        label="Email",
+        label=_("Email"),
         max_length=254,
-        help_text="Used to reset your password if you forget it. Never shown to other members.",
+        help_text=_("Used to reset your password if you forget it. Never shown to other members."),
         widget=forms.EmailInput(attrs={"class": "form-control", "autocomplete": "email"}),
     )
     password1 = forms.CharField(
-        label="Password",
+        label=_("Password"),
         widget=forms.PasswordInput(
             attrs={"class": "form-control", "autocomplete": "new-password"}
         ),
     )
     password2 = forms.CharField(
-        label="Confirm password",
+        label=_("Confirm password"),
         widget=forms.PasswordInput(
             attrs={"class": "form-control", "autocomplete": "new-password"}
         ),
@@ -379,7 +412,7 @@ class CircleAuthenticationForm(AuthenticationForm):
 
     error_messages = {
         **AuthenticationForm.error_messages,
-        "invalid_login": (
+        "invalid_login": _(
             "That username or email and password didn’t match. Check them and try again."
         ),
     }
@@ -387,7 +420,7 @@ class CircleAuthenticationForm(AuthenticationForm):
     def __init__(self, request=None, *args, **kwargs):
         super().__init__(request, *args, **kwargs)
         field = self.fields["username"]
-        field.label = "Username or email"
+        field.label = _("Username or email")
         # Emails can be longer than usernames (254 vs 150 characters).
         field.max_length = 254
         field.widget.attrs.update({
@@ -403,7 +436,7 @@ class CirclePasswordResetForm(PasswordResetForm):
     an account: the view shows the same "check your inbox" page either way."""
 
     email = forms.EmailField(
-        label="Email",
+        label=_("Email"),
         max_length=254,
         widget=forms.EmailInput(
             attrs={"class": "form-control", "autocomplete": "email", "autofocus": True}
@@ -416,8 +449,8 @@ class CircleSetPasswordForm(SetPasswordForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["new_password1"].label = "New password"
-        self.fields["new_password2"].label = "Confirm new password"
+        self.fields["new_password1"].label = _("New password")
+        self.fields["new_password2"].label = _("Confirm new password")
         for field in self.fields.values():
             field.widget.attrs.update({"class": "form-control", "autocomplete": "new-password"})
 
@@ -430,14 +463,14 @@ class InviteMemberForm(forms.Form):
     """
 
     username = forms.CharField(
-        label="Member's username",
+        label=_("Member's username"),
         required=False,
         widget=forms.TextInput(
-            attrs={"class": "form-control", "placeholder": "Enter their username"}
+            attrs={"class": "form-control", "placeholder": _("Enter their username")}
         ),
     )
     friends = forms.ModelMultipleChoiceField(
-        label="Invite friends",
+        label=_("Invite friends"),
         queryset=get_user_model().objects.none(),
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
@@ -461,7 +494,7 @@ class InviteMemberForm(forms.Form):
         if invited_user and invited_user not in invitees:
             invitees.append(invited_user)
         if not invitees and not self.errors:
-            raise forms.ValidationError("Enter a username or pick at least one friend.")
+            raise forms.ValidationError(_("Enter a username or pick at least one friend."))
         cleaned_data["invitees"] = invitees
         return cleaned_data
 
@@ -474,16 +507,16 @@ class InviteMemberForm(forms.Form):
         try:
             invited_user = User.objects.get(username__iexact=username)
         except User.DoesNotExist:
-            raise forms.ValidationError("No account found with that username.")
+            raise forms.ValidationError(_("No account found with that username."))
 
         if invited_user == self.outing.owner:
-            raise forms.ValidationError("You already own this outing.")
+            raise forms.ValidationError(_("You already own this outing."))
         if self.outing.invited_members.filter(pk=invited_user.pk).exists():
-            raise forms.ValidationError("That person is already invited.")
+            raise forms.ValidationError(_("That person is already invited."))
         if self.outing.join_requests.filter(
             user=invited_user, status=JoinRequest.APPROVED
         ).exists():
-            raise forms.ValidationError("That person is already a member.")
+            raise forms.ValidationError(_("That person is already a member."))
 
         self.cleaned_data["invited_user"] = invited_user
         return username
@@ -493,54 +526,54 @@ class OutingFilterForm(forms.Form):
     """GET filters for the outing list. Invalid values are simply ignored."""
 
     VISIBILITY_CHOICES = [
-        ("all", "All outings"),
-        (Outing.PUBLIC, "Public"),
-        (Outing.PRIVATE, "Private"),
-        ("mine", "My outings"),
+        ("all", _("All outings")),
+        (Outing.PUBLIC, _("Public")),
+        (Outing.PRIVATE, _("Private")),
+        ("mine", _("My outings")),
     ]
     SHOW_ACTIVE = "active"
     SHOW_ARCHIVED = "archived"
     SHOW_ALL = "all"
     SHOW_CHOICES = [
-        (SHOW_ACTIVE, "Current"),
-        (SHOW_ARCHIVED, "Archived"),
-        (SHOW_ALL, "Current and archived"),
+        (SHOW_ACTIVE, _("Current")),
+        (SHOW_ARCHIVED, _("Archived")),
+        (SHOW_ALL, _("Current and archived")),
     ]
 
     q = forms.CharField(
-        label="Search", required=False, max_length=100,
+        label=_("Search"), required=False, max_length=100,
         widget=forms.TextInput(attrs={
             "class": "form-control", "type": "search",
-            "placeholder": "Search titles, places, activities…",
+            "placeholder": _("Search titles, places, activities…"),
         }),
     )
     place = forms.CharField(
-        required=False, max_length=100,
-        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. Brighton"}),
+        label=_("Place"), required=False, max_length=100,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": _("e.g. Brighton")}),
     )
     activity = forms.CharField(
-        required=False, max_length=100,
-        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. kayaking"}),
+        label=_("Activity"), required=False, max_length=100,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": _("e.g. kayaking")}),
     )
     date_from = forms.DateField(
-        label="From", required=False,
+        label=pgettext_lazy("date range", "From"), required=False,
         widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
     )
     date_to = forms.DateField(
-        label="To", required=False,
+        label=pgettext_lazy("date range", "To"), required=False,
         widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
     )
     status = forms.ChoiceField(
-        required=False,
-        choices=[("", "Any status")] + Outing.STATUS_CHOICES,
+        label=_("Status"), required=False,
+        choices=[("", _("Any status"))] + Outing.STATUS_CHOICES,
         widget=forms.Select(attrs={"class": "form-select"}),
     )
     visibility = forms.ChoiceField(
-        required=False, choices=VISIBILITY_CHOICES,
+        label=_("Visibility"), required=False, choices=VISIBILITY_CHOICES,
         widget=forms.Select(attrs={"class": "form-select"}),
     )
     show = forms.ChoiceField(
-        required=False, choices=SHOW_CHOICES,
+        label=pgettext_lazy("filter", "Show"), required=False, choices=SHOW_CHOICES,
         widget=forms.Select(attrs={"class": "form-select"}),
     )
 
@@ -550,7 +583,7 @@ class OutingFilterForm(forms.Form):
         cleaned_data = super().clean()
         start, end = cleaned_data.get("date_from"), cleaned_data.get("date_to")
         if start and end and end < start:
-            self.add_error("date_to", "The end of the range is before its start.")
+            self.add_error("date_to", _("The end of the range is before its start."))
         return cleaned_data
 
     def values(self):
@@ -599,20 +632,20 @@ class OutingMessageForm(forms.ModelForm):
     class Meta:
         model = OutingMessage
         fields = ["body"]
-        labels = {"body": "Message"}
-        error_messages = {"body": {"required": "Write something first."}}
+        labels = {"body": _("Message")}
+        error_messages = {"body": {"required": _("Write something first.")}}
         widgets = {
             "body": forms.Textarea(attrs={
                 "class": "form-control", "rows": 2,
                 "maxlength": OutingMessage.MAX_LENGTH,
-                "placeholder": "Running late? Parked outside? Tell the group…",
+                "placeholder": _("Running late? Parked outside? Tell the group…"),
             }),
         }
 
     def clean_body(self):
         body = self.cleaned_data["body"].strip()
         if not body:
-            raise forms.ValidationError("Write something first.")
+            raise forms.ValidationError(_("Write something first."))
         return body
 
 
@@ -620,19 +653,19 @@ class ActivityCommentForm(forms.ModelForm):
     class Meta:
         model = ActivityComment
         fields = ["body"]
-        labels = {"body": "Comment"}
+        labels = {"body": _("Comment")}
         widgets = {
             "body": forms.Textarea(attrs={
                 "class": "form-control form-control-sm", "rows": 2,
                 "maxlength": ActivityComment.MAX_LENGTH,
-                "placeholder": "Add a comment…",
+                "placeholder": _("Add a comment…"),
             }),
         }
 
     def clean_body(self):
         body = self.cleaned_data["body"].strip()
         if not body:
-            raise forms.ValidationError("Write something first.")
+            raise forms.ValidationError(_("Write something first."))
         return body
 
 
@@ -651,11 +684,11 @@ def parse_ranking(data, activities, max_rank=Outing.MAX_RANK):
         try:
             rank = int(raw)
         except ValueError:
-            raise forms.ValidationError("Choose a rank from the list.")
+            raise forms.ValidationError(_("Choose a rank from the list."))
         if not 1 <= rank <= limit:
-            raise forms.ValidationError(f"Ranks go from 1 to {limit}.")
+            raise forms.ValidationError(_("Ranks go from 1 to %(limit)s.") % {"limit": limit})
         if rank in used:
-            raise forms.ValidationError("Give each choice a different rank.")
+            raise forms.ValidationError(_("Give each choice a different rank."))
         used.add(rank)
         ranking[activity] = rank
     return ranking
@@ -663,8 +696,9 @@ def parse_ranking(data, activities, max_rank=Outing.MAX_RANK):
 
 class ProfileForm(forms.ModelForm):
     email = forms.EmailField(
+        label=_("Email"),
         required=False,
-        help_text=(
+        help_text=_(
             "Used to reset your password and, if you opt in, for notification emails. "
             "Never shown to other members."
         ),
@@ -674,6 +708,7 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = ["display_name", "home_area", "bio", "email_notifications"]
+        labels = {"display_name": _("Display name")}
         widgets = {
             "display_name": forms.TextInput(attrs={"class": "form-control"}),
             "home_area": forms.TextInput(attrs={"class": "form-control"}),
@@ -694,7 +729,7 @@ class ProfileForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         if cleaned_data.get("email_notifications") and not cleaned_data.get("email"):
-            self.add_error("email", "Add an email address to receive notification emails.")
+            self.add_error("email", _("Add an email address to receive notification emails."))
         return cleaned_data
 
     def save(self, commit=True):
@@ -708,9 +743,9 @@ class ProfileForm(forms.ModelForm):
 
 class FriendRequestForm(forms.Form):
     username = forms.CharField(
-        label="Add a friend by username",
+        label=_("Add a friend by username"),
         max_length=150,
-        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Their username"}),
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": _("Their username")}),
     )
 
     def __init__(self, *args, user, **kwargs):
@@ -721,7 +756,7 @@ class FriendRequestForm(forms.Form):
         username = self.cleaned_data["username"].strip().lstrip("@")
         target = find_member_by_username(username)
         if target.pk == self.user.pk:
-            raise forms.ValidationError("You can't add yourself.")
+            raise forms.ValidationError(_("You can't add yourself."))
         self.cleaned_data["target"] = target
         return username
 
@@ -739,11 +774,11 @@ def find_member_by_username(username):
         return target
     matches = list(active.filter(username__iexact=username)[:2])
     if not matches:
-        raise forms.ValidationError("No account found with that username.")
+        raise forms.ValidationError(_("No account found with that username."))
     if len(matches) > 1:
         raise forms.ValidationError(
-            "More than one account matches that name in different capitals. "
-            "Pick the right person from the search results."
+            _("More than one account matches that name in different capitals. "
+              "Pick the right person from the search results.")
         )
     return matches[0]
 
@@ -760,11 +795,11 @@ def check_date_range(form, cleaned_data):
     proposed_date = cleaned_data.get("proposed_date")
     end_date = cleaned_data.get("end_date")
     if end_date and proposed_date and end_date < proposed_date:
-        form.add_error("end_date", "The end date cannot be before the proposed date.")
+        form.add_error("end_date", _("The end date cannot be before the proposed date."))
 
 
-RSVP_PAST = "The RSVP deadline cannot be in the past."
-RSVP_AFTER_OUTING = "The RSVP deadline must be on or before the outing's date."
+RSVP_PAST = _("The RSVP deadline cannot be in the past.")
+RSVP_AFTER_OUTING = _("The RSVP deadline must be on or before the outing's date.")
 
 
 def check_rsvp_deadline(deadline, original=None):
@@ -797,38 +832,38 @@ class NextMeetupForm(forms.Form):
         max_length=200, widget=forms.TextInput(attrs={"class": "form-control"})
     )
     proposed_date = forms.DateField(
-        label="Date",
+        label=_("Date"),
         widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
     )
     end_date = forms.DateField(
-        label="End date",
+        label=_("End date"),
         required=False,
         widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
     )
     start_time = forms.TimeField(
-        label="Start time",
+        label=_("Start time"),
         required=False,
         widget=forms.TimeInput(attrs={"class": "form-control", "type": "time"}, format="%H:%M"),
     )
     # Starts blank: the old deadline belonged to the old date, never carried over.
     rsvp_deadline = forms.DateField(
-        label="RSVP by",
+        label=_("RSVP by"),
         required=False,
         widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
     )
     keep_location = forms.BooleanField(
-        label="Meet at the same place",
+        label=_("Meet at the same place"),
         required=False,
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
     members = forms.ModelMultipleChoiceField(
-        label="Invite",
+        label=_("Invite"),
         queryset=get_user_model().objects.none(),
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
     )
     activities = forms.ModelMultipleChoiceField(
-        label="Carry over ideas",
+        label=_("Carry over ideas"),
         queryset=Activity.objects.none(),
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
@@ -866,13 +901,13 @@ class NextMeetupForm(forms.Form):
     def clean_title(self):
         title = self.cleaned_data["title"].strip()
         if not title:
-            raise forms.ValidationError("Give the meetup a name.")
+            raise forms.ValidationError(_("Give the meetup a name."))
         return title
 
     def clean_proposed_date(self):
         proposed_date = self.cleaned_data["proposed_date"]
         if proposed_date < date.today():
-            raise forms.ValidationError("The proposed date cannot be in the past.")
+            raise forms.ValidationError(_("The proposed date cannot be in the past."))
         return proposed_date
 
     def clean_rsvp_deadline(self):
@@ -892,10 +927,10 @@ class CircleForm(forms.ModelForm):
     class Meta:
         model = Circle
         fields = ["name", "description"]
-        labels = {"name": "Circle name", "description": "What's this group about?"}
+        labels = {"name": _("Circle name"), "description": _("What's this group about?")}
         widgets = {
             "name": forms.TextInput(
-                attrs={"class": "form-control", "placeholder": "e.g. Sunday hikers"}
+                attrs={"class": "form-control", "placeholder": _("e.g. Sunday hikers")}
             ),
             "description": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
         }
@@ -903,7 +938,7 @@ class CircleForm(forms.ModelForm):
     def clean_name(self):
         name = " ".join(self.cleaned_data["name"].split())
         if not name:
-            raise forms.ValidationError("Give the circle a name.")
+            raise forms.ValidationError(_("Give the circle a name."))
         return name
 
 
@@ -916,13 +951,13 @@ class CircleMemberForm(forms.Form):
     """
 
     username = forms.CharField(
-        label="Member's username",
+        label=_("Member's username"),
         required=False,
         max_length=150,
-        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Their username"}),
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": _("Their username")}),
     )
     friends = forms.ModelMultipleChoiceField(
-        label="Invite friends",
+        label=_("Invite friends"),
         queryset=get_user_model().objects.none(),
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
@@ -944,10 +979,10 @@ class CircleMemberForm(forms.Form):
             return ""
         person = find_member_by_username(username)
         if self.circle.memberships.filter(user=person).exists():
-            raise forms.ValidationError("That person is already in this circle.")
+            raise forms.ValidationError(_("That person is already in this circle."))
         if self.circle.invitations.pending().filter(user=person).exists():
             raise forms.ValidationError(
-                "That person already has an invitation waiting. They need to accept it."
+                _("That person already has an invitation waiting. They need to accept it.")
             )
         self.cleaned_data["named_user"] = person
         return username
@@ -959,7 +994,7 @@ class CircleMemberForm(forms.Form):
         if named and named not in people:
             people.append(named)
         if not people and not self.errors:
-            raise forms.ValidationError("Enter a username or pick at least one friend.")
+            raise forms.ValidationError(_("Enter a username or pick at least one friend."))
         cleaned_data["new_members"] = people
         return cleaned_data
 
@@ -968,10 +1003,10 @@ class CircleIdeaForm(forms.ModelForm):
     class Meta:
         model = CircleIdea
         fields = ["title", "notes"]
-        labels = {"title": "Idea", "notes": "Notes"}
+        labels = {"title": _("Idea"), "notes": _("Notes")}
         widgets = {
             "title": forms.TextInput(
-                attrs={"class": "form-control", "placeholder": "e.g. Night market food crawl"}
+                attrs={"class": "form-control", "placeholder": _("e.g. Night market food crawl")}
             ),
             "notes": forms.Textarea(attrs={"class": "form-control", "rows": 2}),
         }
@@ -983,9 +1018,9 @@ class CircleIdeaForm(forms.ModelForm):
     def clean_title(self):
         title = " ".join(self.cleaned_data["title"].split())
         if not title:
-            raise forms.ValidationError("Write the idea first.")
+            raise forms.ValidationError(_("Write the idea first."))
         if self.circle.ideas.filter(title__iexact=title, done_at__isnull=True).exists():
-            raise forms.ValidationError("That idea is already on the list.")
+            raise forms.ValidationError(_("That idea is already on the list."))
         return title
 
 
@@ -993,25 +1028,25 @@ class CircleOutingOptionsForm(forms.Form):
     """Extra choices when planning an outing from a circle (prefix "circle")."""
 
     members = forms.ModelMultipleChoiceField(
-        label="Invite circle members",
+        label=_("Invite circle members"),
         queryset=get_user_model().objects.none(),
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
     )
     ideas = forms.ModelMultipleChoiceField(
-        label="Add ideas from the bucket list as activities",
+        label=_("Add ideas from the bucket list as activities"),
         queryset=CircleIdea.objects.none(),
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
     )
     mark_ideas_done = forms.BooleanField(
-        label="Tick the chosen ideas off the bucket list",
+        label=_("Tick the chosen ideas off the bucket list"),
         required=False,
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
     auto_invite = forms.BooleanField(
-        label="Auto-include new circle members",
-        help_text=(
+        label=_("Auto-include new circle members"),
+        help_text=_(
             "People who join the circle later are invited while this outing is upcoming. "
             "Untick it for a smaller sub-group outing."
         ),

@@ -12,6 +12,7 @@ from django.db.models import Case, Exists, F, IntegerField, OuterRef, Q, Value, 
 from django.db.models.functions import Coalesce, Lower
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from .geocoding import geocode, geocoding_enabled
 from .images import ImageProcessingError, make_thumbnail
@@ -21,6 +22,7 @@ from .maps import (
     resolve_short_link,
     validate_location,
 )
+from .notifications import render_notice
 
 
 logger = logging.getLogger(__name__)
@@ -137,45 +139,44 @@ class Outing(models.Model):
     PRIVATE = "private"
     PUBLIC = "public"
     VISIBILITY_CHOICES = [
-        (PRIVATE, "Private"),
-        (PUBLIC, "Public"),
+        (PRIVATE, _("Private")),
+        (PUBLIC, _("Public")),
     ]
-    MAX_GALLERY_IMAGES = 5
 
     PLANNED = "planned"
     CONFIRMED = "confirmed"
     COMPLETED = "completed"
     STATUS_CHOICES = [
-        (PLANNED, "Planned"),
-        (CONFIRMED, "Confirmed"),
-        (COMPLETED, "Completed"),
+        (PLANNED, _("Planned")),
+        (CONFIRMED, _("Confirmed")),
+        (COMPLETED, _("Completed")),
     ]
 
     VOTE_SINGLE = "single"
     VOTE_MULTIPLE = "multiple"
     VOTE_RANKED = "ranked"
     VOTING_MODE_CHOICES = [
-        (VOTE_SINGLE, "One vote each"),
-        (VOTE_MULTIPLE, "Vote for any number (approval)"),
-        (VOTE_RANKED, "Rank your top choices"),
+        (VOTE_SINGLE, _("One vote each")),
+        (VOTE_MULTIPLE, _("Vote for any number (approval)")),
+        (VOTE_RANKED, _("Rank your top choices")),
     ]
     #: Ranked ballots hold up to this many choices; 1st gets MAX_RANK points.
     MAX_RANK = 3
 
     REMINDER_CHOICES = [
-        (60, "1 hour before"),
-        (180, "3 hours before"),
-        (1440, "1 day before"),
-        (2880, "2 days before"),
-        (10080, "1 week before"),
+        (60, _("1 hour before")),
+        (180, _("3 hours before")),
+        (1440, _("1 day before")),
+        (2880, _("2 days before")),
+        (10080, _("1 week before")),
     ]
 
     COORDS_PARSED = "parsed"
     COORDS_GEOCODED = "geocoded"
     COORDINATE_SOURCE_CHOICES = [
-        ("", "None"),
-        (COORDS_PARSED, "From the location text or link"),
-        (COORDS_GEOCODED, "Looked up from the place name"),
+        ("", _("None")),
+        (COORDS_PARSED, _("From the location text or link")),
+        (COORDS_GEOCODED, _("Looked up from the place name")),
     ]
 
     title = models.CharField(max_length=200)
@@ -185,40 +186,40 @@ class Outing(models.Model):
     start_time = models.TimeField(
         null=True,
         blank=True,
-        help_text="Optional. Leave blank for an all-day outing.",
+        help_text=_("Optional. Leave blank for an all-day outing."),
     )
     # Last day people can ask to join (inclusive, site time zone). Optional;
     # see rsvp_closed. Organizer invites and request reviews ignore it.
     rsvp_deadline = models.DateField(
-        "RSVP by",
+        _("RSVP by"),
         null=True,
         blank=True,
-        help_text="Optional. Join requests close after this day. You can still invite people.",
+        help_text=_("Optional. Join requests close after this day. You can still invite people."),
     )
     # Set by send_outing_reminders when the "RSVPs close tomorrow" notice goes
     # out; OutingForm.save() resets it when the deadline changes.
     rsvp_reminder_sent_at = models.DateTimeField(null=True, blank=True)
     reminder_minutes = models.PositiveIntegerField(
-        "reminder",
+        _("reminder"),
         null=True,
         blank=True,
         choices=REMINDER_CHOICES,
-        help_text="When to remind everyone who's going.",
+        help_text=_("When to remind everyone who's going."),
     )
     # Set by the send_outing_reminders command; reset when the time changes.
     reminder_sent_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PLANNED)
     archived_at = models.DateTimeField(null=True, blank=True)
     voting_mode = models.CharField(
-        "voting style", max_length=10, choices=VOTING_MODE_CHOICES, default=VOTE_SINGLE
+        _("voting style"), max_length=10, choices=VOTING_MODE_CHOICES, default=VOTE_SINGLE
     )
     location = models.CharField(
-        "meeting location",
+        _("meeting location"),
         max_length=MAX_LOCATION_LENGTH,
         blank=True,
         default="",
         validators=[validate_location],
-        help_text=(
+        help_text=_(
             "A place name or address, coordinates, or a Google Maps "
             "(or other map) link."
         ),
@@ -272,9 +273,9 @@ class Outing(models.Model):
     # Opt-out for circle outings: people who join the circle later are invited
     # too, while the outing is upcoming. See meetups.auto_invite_new_circle_members.
     auto_invite_circle_members = models.BooleanField(
-        "auto-include new circle members",
+        _("auto-include new circle members"),
         default=False,
-        help_text="Invite people who join the circle later (while this outing is upcoming).",
+        help_text=_("Invite people who join the circle later (while this outing is upcoming)."),
     )
     # People the organizer removed by hand. Auto-invites skip them until they
     # are invited directly again (invite_member / an approved join request).
@@ -375,9 +376,9 @@ class Outing(models.Model):
         """Why ``status`` can't be set (a message), or "" if it can."""
         proposed_date = proposed_date or self.proposed_date
         if status not in dict(self.STATUS_CHOICES):
-            return "Unknown status."
+            return _("Unknown status.")
         if status == self.COMPLETED and (not proposed_date or proposed_date > date.today()):
-            return "An outing can only be marked completed once it has started."
+            return _("An outing can only be marked completed once it has started.")
         return ""
 
     def can_archive(self):
@@ -500,10 +501,27 @@ class Outing(models.Model):
         )
         return [self.owner, *members]
 
-    def remaining_gallery_slots(self):
-        if not self.pk:
-            return self.MAX_GALLERY_IMAGES
-        return max(self.MAX_GALLERY_IMAGES - self.images.count(), 0)
+    # --- Memories (shared album, see memory_views.py) -----------------------
+
+    @property
+    def memories_unlocked(self):
+        """Open for photos: marked completed, or its last day has passed.
+
+        Worked out every time, never stored, so undoing either simply closes
+        the album to new photos and leaves the existing ones alone.
+        """
+        return self.status == self.COMPLETED or self.is_past
+
+    @property
+    def memories_open_on(self):
+        """The first day the album is open by date alone, or None."""
+        return self.last_day + timedelta(days=1) if self.last_day else None
+
+    def can_add_memories(self, user):
+        return self.memories_unlocked and not self.is_archived and self.can_plan(user)
+
+    def remaining_memory_slots(self):
+        return max(settings.MEMORIES_MAX_PER_OUTING - self.images.count(), 0)
 
     def media_files(self):
         """(name, storage) pairs for every uploaded file owned by this outing."""
@@ -516,6 +534,8 @@ class Outing(models.Model):
 
 
 class OutingImage(models.Model):
+    """A photo in the outing's shared Memories album."""
+
     outing = models.ForeignKey(
         Outing,
         on_delete=models.CASCADE,
@@ -523,14 +543,28 @@ class OutingImage(models.Model):
     )
     image = models.ImageField(upload_to=outing_image_upload_to)
     thumbnail = models.ImageField(upload_to=outing_thumbnail_upload_to, blank=True)
-    alt_text = models.CharField("caption", max_length=200, blank=True)
+    alt_text = models.CharField(_("caption"), max_length=200, blank=True)
     position = models.PositiveSmallIntegerField(default=0)
+    # Null once the uploader's account is gone; the photo stays in the album.
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="uploaded_memories",
+    )
 
     class Meta:
         ordering = ["position", "id"]
 
     def __str__(self):
         return f"Image for {self.outing.title}"
+
+    def can_manage(self, user):
+        """Edit the caption or delete: the uploader, or the outing's organizer."""
+        return user.is_authenticated and (
+            self.uploaded_by_id == user.pk or self.outing.is_owner(user)
+        )
 
     @property
     def thumbnail_url(self):
@@ -629,9 +663,9 @@ class JoinRequest(models.Model):
     APPROVED = "approved"
     REJECTED = "rejected"
     STATUS_CHOICES = [
-        (PENDING, "Pending"),
-        (APPROVED, "Approved"),
-        (REJECTED, "Rejected"),
+        (PENDING, _("Pending")),
+        (APPROVED, _("Approved")),
+        (REJECTED, _("Rejected")),
     ]
 
     outing = models.ForeignKey(
@@ -869,10 +903,10 @@ class CircleInvitation(models.Model):
     DECLINED = "declined"
     CANCELLED = "cancelled"
     STATUS_CHOICES = [
-        (PENDING, "Pending"),
-        (ACCEPTED, "Accepted"),
-        (DECLINED, "Declined"),
-        (CANCELLED, "Cancelled"),
+        (PENDING, _("Pending")),
+        (ACCEPTED, _("Accepted")),
+        (DECLINED, _("Declined")),
+        (CANCELLED, _("Cancelled")),
     ]
 
     circle = models.ForeignKey(Circle, on_delete=models.CASCADE, related_name="invitations")
@@ -950,15 +984,17 @@ class Profile(models.Model):
         related_name="profile",
     )
     display_name = models.CharField(max_length=80, blank=True)
-    bio = models.TextField("about me", max_length=500, blank=True)
+    bio = models.TextField(_("about me"), max_length=500, blank=True)
     home_area = models.CharField(
-        "usually around", max_length=120, blank=True,
-        help_text="A neighbourhood or city, so friends know where you're based.",
+        _("usually around"), max_length=120, blank=True,
+        help_text=_("A neighbourhood or city, so friends know where you're based."),
     )
     email_notifications = models.BooleanField(
         default=False,
-        help_text="Also email me my notifications (needs an email address).",
+        help_text=_("Also email me my notifications (needs an email address)."),
     )
+    # A settings.LANGUAGES code, or "" until they choose (see language.py).
+    language = models.CharField(max_length=10, blank=True, default="", editable=False)
 
     def __str__(self):
         return self.name
@@ -997,7 +1033,7 @@ class Friendship(models.Model):
 
     PENDING = "pending"
     ACCEPTED = "accepted"
-    STATUS_CHOICES = [(PENDING, "Pending"), (ACCEPTED, "Accepted")]
+    STATUS_CHOICES = [(PENDING, _("Pending")), (ACCEPTED, _("Accepted"))]
 
     from_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -1150,20 +1186,20 @@ class Notification(models.Model):
     CIRCLE_JOINED = "circle_joined"
     RSVP_CLOSING = "rsvp_closing"
     KIND_CHOICES = [
-        (INVITED, "Invitation"),
-        (JOIN_REQUESTED, "Join request"),
-        (JOIN_APPROVED, "Join request approved"),
-        (JOIN_REJECTED, "Join request declined"),
-        (ACTIVITY_ADDED, "New activity"),
-        (COMMENT_ADDED, "New comment"),
-        (STATUS_CHANGED, "Status change"),
-        (REMINDER, "Reminder"),
-        (FRIEND_REQUEST, "Friend request"),
-        (FRIEND_ACCEPTED, "Friend request accepted"),
-        (CIRCLE_ADDED, "Added to a circle"),
-        (CIRCLE_INVITED, "Circle invitation"),
-        (CIRCLE_JOINED, "Joined your circle"),
-        (RSVP_CLOSING, "RSVPs closing"),
+        (INVITED, _("Invitation")),
+        (JOIN_REQUESTED, _("Join request")),
+        (JOIN_APPROVED, _("Join request approved")),
+        (JOIN_REJECTED, _("Join request declined")),
+        (ACTIVITY_ADDED, _("New activity")),
+        (COMMENT_ADDED, _("New comment")),
+        (STATUS_CHANGED, _("Status change")),
+        (REMINDER, _("Reminder")),
+        (FRIEND_REQUEST, _("Friend request")),
+        (FRIEND_ACCEPTED, _("Friend request accepted")),
+        (CIRCLE_ADDED, _("Added to a circle")),
+        (CIRCLE_INVITED, _("Circle invitation")),
+        (CIRCLE_JOINED, _("Joined your circle")),
+        (RSVP_CLOSING, _("RSVPs closing")),
     ]
 
     recipient = models.ForeignKey(
@@ -1186,7 +1222,11 @@ class Notification(models.Model):
         blank=True,
         related_name="notifications",
     )
+    # English text for the admin and as a fallback; pages show ``text``.
     message = models.CharField(max_length=300)
+    # notifications.notice() payload, translated for whoever reads it. Empty
+    # for plain-string messages and for rows older than the payload.
+    message_data = models.JSONField(default=dict, blank=True, editable=False)
     # A site-relative path ("/12/#activities"); checked again before redirecting.
     url = models.CharField(max_length=300, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -1200,6 +1240,16 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.recipient}: {self.message}"
+
+    @property
+    def text(self):
+        """The message in the active language."""
+        if self.message_data:
+            try:
+                return render_notice(self.message_data)
+            except (KeyError, TypeError, ValueError):
+                logger.warning("Bad message_data on notification %s", self.pk)
+        return self.message
 
     @property
     def is_unread(self):

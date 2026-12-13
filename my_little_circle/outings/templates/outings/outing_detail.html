@@ -1,50 +1,46 @@
 {% extends "outings/base.html" %}
-{% load outings_extras %}
+{% load i18n outings_extras %}
 
 {% block title %}{{ outing.title }} | Our Little Circle{% endblock %}
 
 {% block content %}
-<nav class="mb-3" aria-label="Breadcrumb">
-    <a href="{% url 'outing_list' %}" class="btn btn-ghost btn-sm ps-1">{% icon "arrow-left" 16 %} All outings</a>
+<nav class="mb-3" aria-label="{% translate "Breadcrumb" %}">
+    <a href="{% url 'outing_list' %}" class="btn btn-ghost btn-sm ps-1">{% icon "arrow-left" 16 %} {% translate "All outings" %}</a>
 </nav>
 
 {% if outing.archived_at %}
     <div class="alert alert-warning mb-4" data-testid="archived-notice">
         {% icon "archive" %}
-        <div>This outing was archived on {{ outing.archived_at|date:"M j, Y" }}. It's read-only: no new activities, votes, or comments.</div>
+        <div>{% blocktranslate trimmed with day=outing.archived_at|date:_("M j, Y") %}This outing was archived on {{ day }}. It's read-only: no new activities, votes, comments, or photos.{% endblocktranslate %}</div>
     </div>
 {% endif %}
 
 {% if suggest_next %}
-    <section class="next-callout mb-4" data-testid="plan-next-callout" aria-label="Plan the next meetup">
+    <section class="next-callout mb-4" data-testid="plan-next-callout" aria-label="{% translate "Plan the next meetup" %}">
         <span class="place-icon" aria-hidden="true">{% icon "calendar" 18 %}</span>
         <div class="next-callout-text">
-            <strong>{% if outing.status == "completed" %}That's a wrap.{% else %}This one's behind you.{% endif %} Keep the group going?</strong>
-            <span class="small">Start the next meetup with the same people. Votes and photos start fresh.</span>
+            <strong>{% if outing.status == "completed" %}{% translate "That's a wrap. Keep the group going?" %}{% else %}{% translate "This one's behind you. Keep the group going?" %}{% endif %}</strong>
+            <span class="small">{% translate "Start the next meetup with the same people. Votes and photos start fresh." %}</span>
         </div>
-        <a href="{% url 'outing_plan_next' outing.public_id %}" class="btn btn-primary btn-sm">{% icon "plus" 16 %} Plan the next meetup</a>
+        <a href="{% url 'outing_plan_next' outing.public_id %}" class="btn btn-primary btn-sm">{% icon "plus" 16 %} {% translate "Plan the next meetup" %}</a>
     </section>
 {% endif %}
 
 <div class="row g-4">
     <div class="col-lg-8 d-flex flex-column gap-4">
         <article class="surface overflow-hidden">
-            {% with photos=outing.images.all %}
             {% if outing.banner_image %}
-                <img src="{{ outing.banner_image.url }}" class="detail-cover" alt="Banner for {{ outing.title }}">
-            {% elif photos %}
-                {% include "outings/_gallery_carousel.html" with photos=photos hero=True %}
+                <img src="{{ outing.banner_image.url }}" class="detail-cover" alt="{% blocktranslate trimmed with title=outing.title %}Banner for {{ title }}{% endblocktranslate %}">
             {% else %}
                 <div class="detail-cover detail-cover-placeholder cover-tone-{{ outing.pk|mod:5 }}" aria-hidden="true"></div>
             {% endif %}
-            {% endwith %}
 
             <div class="surface-body">
                 <div class="d-flex flex-wrap gap-xs mb-2">
                     {% if outing.visibility == "public" %}
-                        <span class="pill pill-public" data-testid="privacy-badge">{% icon "globe" %} Public</span>
+                        <span class="pill pill-public" data-testid="privacy-badge">{% icon "globe" %} {% translate "Public" %}</span>
                     {% else %}
-                        <span class="pill pill-private" data-testid="privacy-badge">{% icon "lock" %} Private</span>
+                        <span class="pill pill-private" data-testid="privacy-badge">{% icon "lock" %} {% translate "Private" %}</span>
                     {% endif %}
                     {% include "outings/_status_badge.html" %}
                     {% if circle %}<a href="{{ circle.get_absolute_url }}" class="pill pill-member text-decoration-none" data-testid="circle-chip">{% icon "users" %} {{ circle.name }}</a>{% endif %}
@@ -52,77 +48,77 @@
                 <h1 class="page-title mb-2">{{ outing.title }}</h1>
                 <p class="d-flex align-items-center gap-2 text-muted mb-4">
                     {% avatar outing.owner "sm" %}
-                    <span>Organized by
-                        {% if user.is_authenticated %}<a href="{% url 'profile_detail' outing.owner.username %}" class="link-quiet fw-550">{{ outing.owner|display_name }}</a>{% else %}<span class="fw-550 text-body">{{ outing.owner|display_name }}</span>{% endif %}
+                    <span>{% url 'profile_detail' outing.owner.username as owner_url %}
+                        {% if user.is_authenticated %}{% blocktranslate trimmed with name=outing.owner|display_name %}Organized by <a href="{{ owner_url }}" class="link-quiet fw-550">{{ name }}</a>{% endblocktranslate %}{% else %}{% blocktranslate trimmed with name=outing.owner|display_name %}Organized by <span class="fw-550 text-body">{{ name }}</span>{% endblocktranslate %}{% endif %}
                     </span>
                 </p>
 
                 {% if previous_outing or follow_ups %}
                     <p class="lineage" data-testid="outing-lineage">
-                        {% if previous_outing %}<span>Follows on from <a href="{{ previous_outing.get_absolute_url }}">{{ previous_outing.title }}</a>{% if previous_outing.proposed_date %} ({{ previous_outing.proposed_date|date:"M j" }}){% endif %}</span>{% endif %}
-                        {% for next in follow_ups %}<span>Next meetup: <a href="{{ next.get_absolute_url }}">{{ next.title }}</a>{% if next.proposed_date %} ({{ next.proposed_date|date:"M j" }}){% endif %}</span>{% endfor %}
+                        {% if previous_outing %}<span>{% blocktranslate trimmed with link=previous_outing.get_absolute_url title=previous_outing.title %}Follows on from <a href="{{ link }}">{{ title }}</a>{% endblocktranslate %}{% if previous_outing.proposed_date %} ({{ previous_outing.proposed_date|date:_("M j") }}){% endif %}</span>{% endif %}
+                        {% for next in follow_ups %}<span>{% blocktranslate trimmed with link=next.get_absolute_url title=next.title %}Next meetup: <a href="{{ link }}">{{ title }}</a>{% endblocktranslate %}{% if next.proposed_date %} ({{ next.proposed_date|date:_("M j") }}){% endif %}</span>{% endfor %}
                     </p>
                 {% endif %}
 
                 <dl class="facts">
                     <div class="fact">
-                        <dt>{% icon "calendar" 16 %} When</dt>
+                        <dt>{% icon "calendar" 16 %} {% translate "When" %}</dt>
                         <dd>
                             {% if outing.proposed_date %}
-                                {% if outing.end_date %}{{ outing.proposed_date|date:"M j" }} – {{ outing.end_date|date:"M j, Y" }}{% else %}{{ outing.proposed_date|date:"D, M j, Y" }}{% endif %}
-                            {% else %}To be decided{% endif %}
+                                {% if outing.end_date %}{{ outing.proposed_date|date:_("M j") }} – {{ outing.end_date|date:_("M j, Y") }}{% else %}{{ outing.proposed_date|date:_("D, M j, Y") }}{% endif %}
+                            {% else %}{% translate "To be decided" %}{% endif %}
                         </dd>
                     </div>
                     <div class="fact">
-                        <dt>{% icon "clock" 16 %} Time</dt>
-                        <dd>{% if outing.start_time %}<span data-testid="start-time">Starts {{ outing.start_time|time:"g:i A" }}</span>{% else %}All day{% endif %}</dd>
+                        <dt>{% icon "clock" 16 %} {% translate "Time" %}</dt>
+                        <dd>{% if outing.start_time %}<span data-testid="start-time">{% blocktranslate trimmed with time=outing.start_time|time:_("g:i A") %}Starts {{ time }}{% endblocktranslate %}</span>{% else %}{% translate "All day" %}{% endif %}</dd>
                     </div>
                     <div class="fact">
-                        <dt>{% icon "bell" 16 %} Reminder</dt>
+                        <dt>{% icon "bell" 16 %} {% translate "Reminder" %}</dt>
                         <dd>
                             {% if outing.reminder_minutes %}
-                                <span data-testid="reminder-note">{{ outing.get_reminder_minutes_display }}{% if outing.reminder_sent_at %} <span class="text-muted">(sent)</span>{% endif %}</span>
-                            {% else %}<span class="text-muted">None</span>{% endif %}
+                                <span data-testid="reminder-note">{{ outing.get_reminder_minutes_display }}{% if outing.reminder_sent_at %} <span class="text-muted">{% translate "(sent)" %}</span>{% endif %}</span>
+                            {% else %}<span class="text-muted">{% translate "None" %}</span>{% endif %}
                         </dd>
                     </div>
                     {% if outing.rsvp_deadline %}
                         <div class="fact" data-testid="rsvp-deadline">
                             {% if outing.rsvp_closed %}
-                                <dt>{% icon "inbox" 16 %} RSVPs closed</dt>
-                                <dd>{{ outing.rsvp_deadline|date:"D, M j" }}</dd>
+                                <dt>{% icon "inbox" 16 %} {% translate "RSVPs closed" %}</dt>
+                                <dd>{{ outing.rsvp_deadline|date:_("D, M j") }}</dd>
                             {% else %}
-                                <dt>{% icon "inbox" 16 %} RSVP by</dt>
-                                <dd>{{ outing.rsvp_deadline|date:"D, M j" }}</dd>
+                                <dt>{% icon "inbox" 16 %} {% translate "RSVP by" %}</dt>
+                                <dd>{{ outing.rsvp_deadline|date:_("D, M j") }}</dd>
                             {% endif %}
                         </div>
                     {% endif %}
                 </dl>
                 {% if outing.proposed_date %}
                     <a href="{% url 'outing_ics' outing.public_id %}" class="btn btn-light btn-sm mt-3" download data-testid="ics-link">
-                        {% icon "download" 16 %} Add to calendar (.ics)
+                        {% icon "download" 16 %} {% translate "Add to calendar (.ics)" %}
                     </a>
                 {% endif %}
 
                 {# Phones: surface the main action here instead of below the activity list. #}
                 <div class="mobile-actions d-lg-none">
                     {% if is_owner %}
-                        <a href="{% url 'outing_update' outing.public_id %}" class="btn btn-primary btn-sm">{% icon "edit" 15 %} Edit</a>
-                        <a href="{% url 'invite_member' outing.public_id %}" class="btn btn-light btn-sm">{% icon "user-plus" 15 %} Invite</a>
-                        <a href="#organizer-tools" class="btn btn-light btn-sm">{% icon "settings" 15 %} More tools{% if pending_count %} <span class="count-badge">{{ pending_count }}</span>{% endif %}</a>
+                        <a href="{% url 'outing_update' outing.public_id %}" class="btn btn-primary btn-sm">{% icon "edit" 15 %} {% translate "Edit" %}</a>
+                        <a href="{% url 'invite_member' outing.public_id %}" class="btn btn-light btn-sm">{% icon "user-plus" 15 %} {% translate "Invite" %}</a>
+                        <a href="#organizer-tools" class="btn btn-light btn-sm">{% icon "settings" 15 %} {% translate "More tools" %}{% if pending_count %} <span class="count-badge">{{ pending_count }}</span>{% endif %}</a>
                     {% elif user.is_authenticated and not is_participant and outing.accepts_join_requests and not user_join_request %}
                         <form method="post" action="{% url 'join_outing' outing.public_id %}" class="d-grid m-0">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{% url 'outing_detail' outing.public_id %}">
-                            <button type="submit" class="btn btn-primary" data-busy-text="Sending…">{% icon "user-plus" 16 %} Request to join</button>
+                            <button type="submit" class="btn btn-primary" data-busy-text="{% translate "Sending…" %}">{% icon "user-plus" 16 %} {% translate "Request to join" %}</button>
                         </form>
                     {% elif not user.is_authenticated %}
-                        <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">Log in to join</a>
+                        <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">{% translate "Log in to join" %}</a>
                     {% endif %}
                 </div>
 
                 {% if outing.description %}
                     <section class="mt-4">
-                        <h2 class="section-title">About this outing</h2>
+                        <h2 class="section-title">{% translate "About this outing" %}</h2>
                         <p class="mb-0 prose">{{ outing.description|linebreaksbr }}</p>
                     </section>
                 {% endif %}
@@ -133,34 +129,30 @@
             </div>
         </article>
 
-        {% if outing.banner_image and outing.images.all %}
-            <section class="surface surface-body" aria-labelledby="photos-heading">
-                <h2 class="section-title" id="photos-heading">Photos <span class="text-muted fw-normal">({{ outing.images.all|length }})</span></h2>
-                {% include "outings/_gallery_carousel.html" with photos=outing.images.all %}
-            </section>
-        {% endif %}
+        {# The album leads once it's open or has photos; before that it's a note below the ideas. #}
+        {% if can_see_memories %}{% if memories or outing.memories_unlocked %}{% include "outings/_memories.html" %}{% endif %}{% endif %}
 
         <section class="surface" id="activities" aria-labelledby="activities-heading">
             <div class="surface-body pb-0">
                 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
                     <div>
-                        <h2 class="section-title mb-1" id="activities-heading">Activity ideas</h2>
+                        <h2 class="section-title mb-1" id="activities-heading">{% translate "Activity ideas" %}</h2>
                         {% if can_plan %}
                             <p class="text-muted small mb-0" data-testid="voting-help">
                                 {% if outing.voting_mode == "ranked" %}
-                                    Ranked voting: pick your top {{ rank_range|length }} and save. 1st choice earns {{ rank_range|length }} point{{ rank_range|length|pluralize }}, the next one fewer.
+                                    {% blocktranslate trimmed count n=rank_range|length %}Ranked voting: pick your top {{ n }} and save. 1st choice earns {{ n }} point, the next one fewer.{% plural %}Ranked voting: pick your top {{ n }} and save. 1st choice earns {{ n }} points, the next one fewer.{% endblocktranslate %}
                                 {% elif outing.voting_mode == "multiple" %}
-                                    Vote for as many ideas as you like. Click a vote again to withdraw it.
+                                    {% translate "Vote for as many ideas as you like. Click a vote again to withdraw it." %}
                                 {% else %}
-                                    You get one vote. Click your vote again to withdraw it.
+                                    {% translate "You get one vote. Click your vote again to withdraw it." %}
                                 {% endif %}
                             </p>
                         {% elif not is_participant and not outing.archived_at %}
-                            <p class="text-muted small mb-0">Join this outing to vote and suggest ideas.</p>
+                            <p class="text-muted small mb-0">{% translate "Join this outing to vote and suggest ideas." %}</p>
                         {% endif %}
                     </div>
                     {% if can_plan and activity_list %}
-                        <a href="{% url 'activity_create' outing.public_id %}" class="btn btn-outline-primary btn-sm">{% icon "plus" 16 %} Suggest an activity</a>
+                        <a href="{% url 'activity_create' outing.public_id %}" class="btn btn-outline-primary btn-sm">{% icon "plus" 16 %} {% translate "Suggest an activity" %}</a>
                     {% endif %}
                 </div>
             </div>
@@ -178,19 +170,19 @@
                                 <div class="min-w-0">
                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                         <h3 class="activity-name">{{ activity.name }}</h3>
-                                        {% if activity.id in leading_ids %}<span class="pill pill-leading">{% icon "star" %} Leading</span>{% endif %}
+                                        {% if activity.id in leading_ids %}<span class="pill pill-leading">{% icon "star" %} {% translate "Leading" %}</span>{% endif %}
                                     </div>
                                     {% if activity.description %}<p class="activity-desc">{{ activity.description }}</p>{% endif %}
                                     {% if activity.suggested_by %}
-                                        <div class="activity-by">{% avatar activity.suggested_by "xs" %} Suggested by {{ activity.suggested_by|display_name }}</div>
+                                        <div class="activity-by">{% avatar activity.suggested_by "xs" %} {% blocktranslate trimmed with name=activity.suggested_by|display_name %}Suggested by {{ name }}{% endblocktranslate %}</div>
                                     {% endif %}
                                 </div>
                                 <div class="activity-actions">
                                     {% if can_plan %}
                                         {% if outing.voting_mode == "ranked" %}
-                                            <label class="visually-hidden" for="rank-{{ activity.id }}">Your rank for {{ activity.name }}</label>
+                                            <label class="visually-hidden" for="rank-{{ activity.id }}">{% blocktranslate trimmed with name=activity.name %}Your rank for {{ name }}{% endblocktranslate %}</label>
                                             <select name="rank-{{ activity.id }}" id="rank-{{ activity.id }}" form="rankingForm" class="form-select form-select-sm rank-select{% if activity.user_rank %} has-rank{% endif %}">
-                                                <option value="">Rank…</option>
+                                                <option value="">{% translate "Rank…" %}</option>
                                                 {% for rank in rank_range %}
                                                     <option value="{{ rank }}"{% if activity.user_rank == rank %} selected{% endif %}>#{{ rank }}</option>
                                                 {% endfor %}
@@ -201,8 +193,8 @@
                                                 <input type="hidden" name="next" value="{% url 'outing_detail' outing.public_id %}#activity-{{ activity.id }}">
                                                 <button type="submit" class="btn btn-sm vote-btn {% if activity.user_has_voted %}is-voted{% else %}btn-outline-primary{% endif %}"
                                                         aria-pressed="{% if activity.user_has_voted %}true{% else %}false{% endif %}"
-                                                        aria-label="{% if activity.user_has_voted %}Withdraw your vote for{% else %}Vote for{% endif %} {{ activity.name }}">
-                                                    {% if activity.user_has_voted %}{% icon "check" 15 %} Voted{% else %}Vote{% endif %}
+                                                        aria-label="{% if activity.user_has_voted %}{% blocktranslate trimmed with name=activity.name %}Withdraw your vote for {{ name }}{% endblocktranslate %}{% else %}{% blocktranslate trimmed with name=activity.name %}Vote for {{ name }}{% endblocktranslate %}{% endif %}">
+                                                    {% if activity.user_has_voted %}{% icon "check" 15 %} {% translate "Voted" %}{% else %}{% translate "Vote" %}{% endif %}
                                                 </button>
                                             </form>
                                         {% endif %}
@@ -210,8 +202,8 @@
                                     {% if is_owner or activity.suggested_by_id == user.id %}
                                         <form method="post" action="{% url 'activity_delete' activity.id %}" class="m-0">
                                             {% csrf_token %}
-                                            <button type="submit" class="btn btn-ghost btn-sm btn-icon" aria-label="Remove {{ activity.name }}" title="Remove idea"
-                                                    data-confirm="Remove “{{ activity.name }}” and its votes?">{% icon "trash" 16 %}</button>
+                                            <button type="submit" class="btn btn-ghost btn-sm btn-icon" aria-label="{% blocktranslate trimmed with name=activity.name %}Remove {{ name }}{% endblocktranslate %}" title="{% translate "Remove idea" %}"
+                                                    data-confirm="{% blocktranslate trimmed with name=activity.name %}Remove “{{ name }}” and its votes?{% endblocktranslate %}">{% icon "trash" 16 %}</button>
                                         </form>
                                     {% endif %}
                                 </div>
@@ -223,7 +215,7 @@
                                 {% if is_participant %}
                                     {% with comments=activity.comments.all %}
                                     <details class="comments" {% if comments %}data-has-comments{% endif %}>
-                                        <summary>{% icon "message" 15 %} {% if comments %}{{ comments|length }} comment{{ comments|length|pluralize }}{% else %}Comment{% endif %}</summary>
+                                        <summary>{% icon "message" 15 %} {% if comments %}{% blocktranslate trimmed count n=comments|length %}{{ n }} comment{% plural %}{{ n }} comments{% endblocktranslate %}{% else %}{% translate "Comment" %}{% endif %}</summary>
                                         <div class="comments-body">
                                             {% for comment in comments %}
                                                 <div class="comment" id="comment-{{ comment.id }}">
@@ -231,11 +223,11 @@
                                                     <div class="min-w-0 flex-grow-1">
                                                         <div class="comment-meta">
                                                             <a href="{% url 'profile_detail' comment.author.username %}" class="link-quiet fw-550">{{ comment.author|display_name }}</a>
-                                                            <span>· {{ comment.created_at|timesince }} ago</span>
+                                                            <span>· {% blocktranslate trimmed with when=comment.created_at|timesince %}{{ when }} ago{% endblocktranslate %}</span>
                                                             {% if comment.author_id == user.id or is_owner %}
                                                                 <form method="post" action="{% url 'comment_delete' comment.id %}" class="d-inline m-0">
                                                                     {% csrf_token %}
-                                                                    <button type="submit" class="btn btn-link btn-sm text-danger p-0 ms-1 align-baseline" data-confirm="Delete this comment?">Delete</button>
+                                                                    <button type="submit" class="btn btn-link btn-sm text-danger p-0 ms-1 align-baseline" data-confirm="{% translate "Delete this comment?" %}">{% translate "Delete" %}</button>
                                                                 </form>
                                                             {% endif %}
                                                         </div>
@@ -243,15 +235,15 @@
                                                     </div>
                                                 </div>
                                             {% empty %}
-                                                <p class="small text-muted mb-2">No comments yet. Start the conversation.</p>
+                                                <p class="small text-muted mb-2">{% translate "No comments yet. Start the conversation." %}</p>
                                             {% endfor %}
                                             {% if can_plan %}
                                                 <form method="post" action="{% url 'comment_create' activity.id %}" class="comment-form">
                                                     {% csrf_token %}
-                                                    <label class="visually-hidden" for="comment-body-{{ activity.id }}">Comment on {{ activity.name }}</label>
+                                                    <label class="visually-hidden" for="comment-body-{{ activity.id }}">{% blocktranslate trimmed with name=activity.name %}Comment on {{ name }}{% endblocktranslate %}</label>
                                                     <textarea name="body" id="comment-body-{{ activity.id }}" class="form-control form-control-sm" rows="1"
-                                                              maxlength="1000" placeholder="Add a comment…" required></textarea>
-                                                    <button type="submit" class="btn btn-sm btn-primary">Post</button>
+                                                              maxlength="1000" placeholder="{% translate "Add a comment…" %}" required></textarea>
+                                                    <button type="submit" class="btn btn-sm btn-primary">{% translate "Post" %}</button>
                                                 </form>
                                             {% endif %}
                                         </div>
@@ -264,23 +256,25 @@
                 </ul>
                 {% if can_plan and outing.voting_mode == "ranked" %}
                     <div class="activity-footer">
-                        <button type="submit" form="rankingForm" class="btn btn-primary btn-sm" data-busy-text="Saving…">{% icon "check" 16 %} Save my ranking</button>
-                        <span class="small text-muted">Set every idea back to “Rank…” and save to withdraw.</span>
+                        <button type="submit" form="rankingForm" class="btn btn-primary btn-sm" data-busy-text="{% translate "Saving…" %}">{% icon "check" 16 %} {% translate "Save my ranking" %}</button>
+                        <span class="small text-muted">{% translate "Set every idea back to “Rank…” and save to withdraw." %}</span>
                     </div>
                 {% endif %}
             {% else %}
                 <div class="empty-state py-4">
                     <div class="empty-icon">{% icon "lightbulb" %}</div>
-                    <h3>No activity ideas yet</h3>
+                    <h3>{% translate "No activity ideas yet" %}</h3>
                     {% if can_plan %}
-                        <p>What should the group do? Suggest the first idea and everyone can vote on it.</p>
-                        <a href="{% url 'activity_create' outing.public_id %}" class="btn btn-primary">{% icon "plus" 16 %} Suggest an activity</a>
+                        <p>{% translate "What should the group do? Suggest the first idea and everyone can vote on it." %}</p>
+                        <a href="{% url 'activity_create' outing.public_id %}" class="btn btn-primary">{% icon "plus" 16 %} {% translate "Suggest an activity" %}</a>
                     {% else %}
-                        <p class="mb-0">Participants haven't suggested anything yet.</p>
+                        <p class="mb-0">{% translate "Participants haven't suggested anything yet." %}</p>
                     {% endif %}
                 </div>
             {% endif %}
         </section>
+
+        {% if can_see_memories and not memories and not outing.memories_unlocked %}{% include "outings/_memories.html" %}{% endif %}
 
         {% if can_chat %}
             {# Participant-only chat. Works as plain POST + redirect; app.js hook 10 adds polling and in-place sending. #}
@@ -288,27 +282,27 @@
                      data-chat data-poll-url="{% url 'outing_chat_messages' outing.public_id %}"
                      data-last-id="{{ chat_last_id }}" data-poll-seconds="{{ chat_poll_seconds }}">
                 <div class="surface-body pb-0">
-                    <h2 class="section-title mb-1 d-flex flex-wrap align-items-center gap-2" id="chat-heading">Outing chat{% if chat_unread_count %} <span class="pill pill-chat" data-testid="chat-unread">{{ chat_unread_count }} new since your last visit</span>{% endif %}</h2>
-                    <p class="text-muted small mb-0">Only people going can see this. Handy for “running 10 minutes late” or “I’m parked outside”.</p>
+                    <h2 class="section-title mb-1 d-flex flex-wrap align-items-center gap-2" id="chat-heading">{% translate "Outing chat" %}{% if chat_unread_count %} <span class="pill pill-chat" data-testid="chat-unread">{% blocktranslate trimmed with n=chat_unread_count %}{{ n }} new since your last visit{% endblocktranslate %}</span>{% endif %}</h2>
+                    <p class="text-muted small mb-0">{% translate "Only people going can see this. Handy for “running 10 minutes late” or “I’m parked outside”." %}</p>
                 </div>
                 {% if chat_has_older %}
                     <div class="chat-older" data-chat-older-wrap>
-                        <span class="small text-muted" data-chat-older-note>Showing the latest {{ chat_page_size }} messages.</span>
-                        <button type="button" class="btn btn-ghost btn-sm" data-chat-older hidden>{% icon "chevron-down" 15 "chev-up" %} Load older messages</button>
+                        <span class="small text-muted" data-chat-older-note>{% blocktranslate trimmed with n=chat_page_size %}Showing the latest {{ n }} messages.{% endblocktranslate %}</span>
+                        <button type="button" class="btn btn-ghost btn-sm" data-chat-older hidden>{% icon "chevron-down" 15 "chev-up" %} {% translate "Load older messages" %}</button>
                     </div>
                 {% endif %}
-                <ol class="chat-log" data-chat-log tabindex="0" aria-label="Chat messages" aria-live="polite" aria-relevant="additions">{% for message in chat_messages %}{% include "outings/_chat_message.html" %}{% endfor %}</ol>
-                <p class="chat-empty small text-muted" data-chat-empty{% if chat_messages %} hidden{% endif %}>No messages yet. Say hi, or tell everyone how you’re getting there.</p>
+                <ol class="chat-log" data-chat-log tabindex="0" aria-label="{% translate "Chat messages" %}" aria-live="polite" aria-relevant="additions">{% for message in chat_messages %}{% include "outings/_chat_message.html" %}{% endfor %}</ol>
+                <p class="chat-empty small text-muted" data-chat-empty{% if chat_messages %} hidden{% endif %}>{% translate "No messages yet. Say hi, or tell everyone how you’re getting there." %}</p>
                 {% if chat_can_post %}
                     <form method="post" action="{% url 'outing_chat_send' outing.public_id %}" class="chat-form" data-chat-form data-no-busy>
                         {% csrf_token %}
-                        <label class="visually-hidden" for="{{ chat_form.body.id_for_label }}">Message everyone going</label>
+                        <label class="visually-hidden" for="{{ chat_form.body.id_for_label }}">{% translate "Message everyone going" %}</label>
                         {{ chat_form.body }}
-                        <button type="submit" class="btn btn-primary btn-sm">{% icon "message" 15 %} Send</button>
+                        <button type="submit" class="btn btn-primary btn-sm">{% icon "message" 15 %} {% translate "Send" %}</button>
                     </form>
                     <p class="chat-status small" data-chat-status role="status" aria-live="polite"></p>
                 {% else %}
-                    <p class="chat-readonly small text-muted" data-testid="chat-readonly">This outing is archived, so its chat is read-only.</p>
+                    <p class="chat-readonly small text-muted" data-testid="chat-readonly">{% translate "This outing is archived, so its chat is read-only." %}</p>
                 {% endif %}
             </section>
         {% endif %}
@@ -318,14 +312,14 @@
         <div class="sticky-aside d-flex flex-column gap-4">
         {% if is_owner %}
             <section class="surface surface-body" id="organizer-tools" aria-labelledby="organizer-heading">
-                <h2 class="side-title mb-3" id="organizer-heading">Organizer tools</h2>
+                <h2 class="side-title mb-3" id="organizer-heading">{% translate "Organizer tools" %}</h2>
                 <div class="d-grid gap-2">
-                    <a href="{% url 'outing_update' outing.public_id %}" class="btn btn-primary">{% icon "edit" 16 %} Edit outing &amp; photos</a>
-                    <a href="{% url 'invite_member' outing.public_id %}" class="btn btn-light">{% icon "user-plus" 16 %} Invite people</a>
-                    <a href="{% url 'outing_plan_next' outing.public_id %}" class="btn btn-light" data-testid="plan-next-link">{% icon "calendar" 16 %} Plan the next meetup</a>
+                    <a href="{% url 'outing_update' outing.public_id %}" class="btn btn-primary">{% icon "edit" 16 %} {% translate "Edit outing" %}</a>
+                    <a href="{% url 'invite_member' outing.public_id %}" class="btn btn-light">{% icon "user-plus" 16 %} {% translate "Invite people" %}</a>
+                    <a href="{% url 'outing_plan_next' outing.public_id %}" class="btn btn-light" data-testid="plan-next-link">{% icon "calendar" 16 %} {% translate "Plan the next meetup" %}</a>
                     {% if outing.visibility == "public" %}
                         <a href="{% url 'join_request_list' outing.public_id %}" class="btn btn-light">
-                            {% icon "inbox" 16 %} Join requests
+                            {% icon "inbox" 16 %} {% translate "Join requests" %}
                             {% if pending_count %}<span class="count-badge">{{ pending_count }}</span>{% endif %}
                         </a>
                     {% endif %}
@@ -333,20 +327,20 @@
 
                 <form method="post" action="{% url 'outing_set_status' outing.public_id %}" class="mt-3" data-testid="status-form">
                     {% csrf_token %}
-                    <label class="form-label small" for="quickStatus">Status</label>
+                    <label class="form-label small" for="quickStatus">{% translate "Status" %}</label>
                     <div class="input-group input-group-sm">
                         <select name="status" id="quickStatus" class="form-select">
                             {% for value, label in status_choices %}
                                 <option value="{{ value }}"{% if outing.status == value %} selected{% endif %}>{{ label }}</option>
                             {% endfor %}
                         </select>
-                        <button type="submit" class="btn btn-light">Update</button>
+                        <button type="submit" class="btn btn-light">{% translate "Update" %}</button>
                     </div>
-                    <div class="form-text">Everyone going is notified of changes.</div>
+                    <div class="form-text">{% translate "Everyone going is notified of changes." %}</div>
                 </form>
 
                 {% if outing.rsvp_closed and outing.visibility == "public" %}
-                    <p class="small text-muted mt-3 mb-0" data-testid="rsvp-closed-owner">RSVPs closed on {{ outing.rsvp_deadline|date:"M j" }}, so the Request to join button is hidden. You can still invite people and review requests.</p>
+                    <p class="small text-muted mt-3 mb-0" data-testid="rsvp-closed-owner">{% blocktranslate trimmed with day=outing.rsvp_deadline|date:_("M j") %}RSVPs closed on {{ day }}, so the Request to join button is hidden. You can still invite people and review requests.{% endblocktranslate %}</p>
                 {% endif %}
 
                 <div class="tool-footer">
@@ -354,16 +348,16 @@
                         <form method="post" action="{% url 'outing_archive' outing.public_id %}" class="m-0">
                             {% csrf_token %}
                             <input type="hidden" name="action" value="unarchive">
-                            <button type="submit" class="btn btn-ghost btn-sm">{% icon "archive" 15 %} Unarchive</button>
+                            <button type="submit" class="btn btn-ghost btn-sm">{% icon "archive" 15 %} {% translate "Unarchive" %}</button>
                         </form>
                     {% elif outing.can_archive %}
                         <form method="post" action="{% url 'outing_archive' outing.public_id %}" class="m-0">
                             {% csrf_token %}
                             <input type="hidden" name="action" value="archive">
-                            <button type="submit" class="btn btn-ghost btn-sm">{% icon "archive" 15 %} Archive</button>
+                            <button type="submit" class="btn btn-ghost btn-sm">{% icon "archive" 15 %} {% translate "Archive" %}</button>
                         </form>
                     {% endif %}
-                    <button type="button" class="btn btn-ghost btn-sm text-danger ms-auto" data-bs-toggle="modal" data-bs-target="#deleteOutingModal">{% icon "trash" 15 %} Delete outing</button>
+                    <button type="button" class="btn btn-ghost btn-sm text-danger ms-auto" data-bs-toggle="modal" data-bs-target="#deleteOutingModal">{% icon "trash" 15 %} {% translate "Delete outing" %}</button>
                 </div>
             </section>
 
@@ -371,17 +365,17 @@
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h2 class="modal-title fs-5" id="deleteOutingModalLabel">Delete this outing?</h2>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <h2 class="modal-title fs-5" id="deleteOutingModalLabel">{% translate "Delete this outing?" %}</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate "Close" %}"></button>
                         </div>
                         <div class="modal-body">
-                            Delete <strong>{{ outing.title }}</strong> with its photos, activities, votes, and join requests? This can’t be undone.
+                            {% blocktranslate trimmed with title=outing.title %}Delete <strong>{{ title }}</strong> with its photos, activities, votes, and join requests? This can’t be undone.{% endblocktranslate %}
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
                             <form method="post" action="{% url 'outing_delete' outing.public_id %}" class="m-0">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-danger" data-busy-text="Deleting…">Delete outing</button>
+                                <button type="submit" class="btn btn-danger" data-busy-text="{% translate "Deleting…" %}">{% translate "Delete outing" %}</button>
                             </form>
                         </div>
                     </div>
@@ -389,43 +383,43 @@
             </div>
         {% elif is_participant %}
             <section class="surface surface-body rsvp-card">
-                <span class="pill pill-member">{% icon "check" %} You're going</span>
-                <p class="small text-muted mt-2 mb-0">Vote on ideas and join the conversation below. You'll be notified about changes.</p>
-                <a href="{% url 'outing_plan_next' outing.public_id %}" class="btn btn-light btn-sm mt-3" data-testid="plan-next-link">{% icon "calendar" 15 %} Plan the next meetup</a>
+                <span class="pill pill-member">{% icon "check" %} {% translate "You're going" %}</span>
+                <p class="small text-muted mt-2 mb-0">{% translate "Vote on ideas and join the conversation below. You'll be notified about changes." %}</p>
+                <a href="{% url 'outing_plan_next' outing.public_id %}" class="btn btn-light btn-sm mt-3" data-testid="plan-next-link">{% icon "calendar" 15 %} {% translate "Plan the next meetup" %}</a>
             </section>
         {% elif user.is_authenticated and outing.visibility == "public" and not outing.archived_at %}
             <section class="surface surface-body rsvp-card">
                 {% if user_join_request.status == "pending" %}
-                    <span class="pill pill-pending">{% icon "clock" %} Request sent</span>
-                    <p class="small text-muted mt-2 mb-0">{{ outing.owner|display_name }} will review it. You'll get a notification when they decide.</p>
+                    <span class="pill pill-pending">{% icon "clock" %} {% translate "Request sent" %}</span>
+                    <p class="small text-muted mt-2 mb-0">{% blocktranslate trimmed with name=outing.owner|display_name %}{{ name }} will review it. You'll get a notification when they decide.{% endblocktranslate %}</p>
                 {% elif user_join_request.status == "rejected" %}
-                    <span class="pill pill-muted">{% icon "x" %} Request declined</span>
-                    <p class="small text-muted mt-2 mb-0">The organizer declined your request for this outing.</p>
+                    <span class="pill pill-muted">{% icon "x" %} {% translate "Request declined" %}</span>
+                    <p class="small text-muted mt-2 mb-0">{% translate "The organizer declined your request for this outing." %}</p>
                 {% elif outing.rsvp_closed %}
-                    <span class="pill pill-muted" data-testid="rsvp-closed">{% icon "clock" %} RSVPs closed</span>
-                    <p class="small text-muted mt-2 mb-0">Join requests closed on {{ outing.rsvp_deadline|date:"M j" }}. Ask {{ outing.owner|display_name }} if you’d still like to come.</p>
+                    <span class="pill pill-muted" data-testid="rsvp-closed">{% icon "clock" %} {% translate "RSVPs closed" %}</span>
+                    <p class="small text-muted mt-2 mb-0">{% blocktranslate trimmed with day=outing.rsvp_deadline|date:_("M j") name=outing.owner|display_name %}Join requests closed on {{ day }}. Ask {{ name }} if you’d still like to come.{% endblocktranslate %}</p>
                 {% else %}
-                    <h2 class="section-title mb-1">Want to come along?</h2>
-                    <p class="small text-muted">Ask to join, then vote on activities and chat with the group.</p>
+                    <h2 class="section-title mb-1">{% translate "Want to come along?" %}</h2>
+                    <p class="small text-muted">{% translate "Ask to join, then vote on activities and chat with the group." %}</p>
                     <form method="post" action="{% url 'join_outing' outing.public_id %}" class="d-grid">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="{% url 'outing_detail' outing.public_id %}">
-                        <button type="submit" class="btn btn-primary" data-busy-text="Sending…">{% icon "user-plus" 16 %} Request to join</button>
+                        <button type="submit" class="btn btn-primary" data-busy-text="{% translate "Sending…" %}">{% icon "user-plus" 16 %} {% translate "Request to join" %}</button>
                     </form>
-                    {% if outing.rsvp_deadline %}<p class="small text-muted mt-2 mb-0" data-testid="rsvp-by-note">RSVP by {{ outing.rsvp_deadline|date:"D, M j" }}.</p>{% endif %}
+                    {% if outing.rsvp_deadline %}<p class="small text-muted mt-2 mb-0" data-testid="rsvp-by-note">{% blocktranslate trimmed with day=outing.rsvp_deadline|date:_("D, M j") %}RSVP by {{ day }}.{% endblocktranslate %}</p>{% endif %}
                 {% endif %}
             </section>
         {% elif not user.is_authenticated %}
             <section class="surface surface-body rsvp-card">
-                <h2 class="section-title mb-1">Join the planning</h2>
+                <h2 class="section-title mb-1">{% translate "Join the planning" %}</h2>
                 {% if outing.visibility == "public" and outing.rsvp_closed %}
-                    <p class="small text-muted">RSVPs for this outing closed on {{ outing.rsvp_deadline|date:"M j" }}. Log in if you’ve been invited.</p>
+                    <p class="small text-muted">{% blocktranslate trimmed with day=outing.rsvp_deadline|date:_("M j") %}RSVPs for this outing closed on {{ day }}. Log in if you’ve been invited.{% endblocktranslate %}</p>
                 {% else %}
-                    <p class="small text-muted">Log in or create a free account to ask to join, vote, and comment.</p>
+                    <p class="small text-muted">{% translate "Log in or create a free account to ask to join, vote, and comment." %}</p>
                 {% endif %}
                 <div class="d-grid gap-2">
-                    <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">Log in</a>
-                    <a href="{% url 'register' %}?next={{ request.path|urlencode }}" class="btn btn-light">Create an account</a>
+                    <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">{% translate "Log in" %}</a>
+                    <a href="{% url 'register' %}?next={{ request.path|urlencode }}" class="btn btn-light">{% translate "Create an account" %}</a>
                 </div>
             </section>
         {% endif %}
@@ -434,11 +428,11 @@
 
         <section class="surface surface-body" aria-labelledby="people-heading">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <h2 class="side-title mb-0" id="people-heading">Who's going <span class="count-soft">{{ participants|length }}</span></h2>
-                {% if is_owner %}<a href="{% url 'invite_member' outing.public_id %}" class="small fw-550 text-decoration-none">Invite</a>{% endif %}
+                <h2 class="side-title mb-0" id="people-heading">{% translate "Who's going" %} <span class="count-soft">{{ participants|length }}</span></h2>
+                {% if is_owner %}<a href="{% url 'invite_member' outing.public_id %}" class="small fw-550 text-decoration-none">{% translate "Invite" %}</a>{% endif %}
             </div>
             {% if circle and outing.auto_invite_circle_members %}
-                <p class="small text-muted mb-2" data-testid="auto-invite-note">New members of {{ circle.name }} are invited automatically while this outing is upcoming.</p>
+                <p class="small text-muted mb-2" data-testid="auto-invite-note">{% blocktranslate trimmed with circle_name=circle.name %}New members of {{ circle_name }} are invited automatically while this outing is upcoming.{% endblocktranslate %}</p>
             {% endif %}
             <ul class="people-list">
                 {% for member in participants %}
@@ -450,13 +444,13 @@
                             {% else %}
                                 <span class="fw-550 text-truncate d-block">{{ member|display_name }}</span>
                             {% endif %}
-                            <span class="small text-muted">{% if member.pk == outing.owner_id %}Organizer{% elif member.pk == user.pk %}You{% else %}Going{% endif %}</span>
+                            <span class="small text-muted">{% if member.pk == outing.owner_id %}{% translate "Organizer" %}{% elif member.pk == user.pk %}{% translate "You" %}{% else %}{% translate "Going" %}{% endif %}</span>
                         </div>
                         {% if is_owner and member.pk != outing.owner_id %}
                             <form method="post" action="{% url 'remove_member' outing.public_id member.pk %}" class="m-0">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-ghost btn-sm btn-icon" aria-label="Remove {{ member|display_name }}" title="Remove from outing"
-                                        data-confirm="Remove {{ member|display_name }} from this outing? Their votes will be removed too.">{% icon "x" 16 %}</button>
+                                <button type="submit" class="btn btn-ghost btn-sm btn-icon" aria-label="{% blocktranslate trimmed with name=member|display_name %}Remove {{ name }}{% endblocktranslate %}" title="{% translate "Remove from outing" %}"
+                                        data-confirm="{% blocktranslate trimmed with name=member|display_name %}Remove {{ name }} from this outing? Their votes will be removed too.{% endblocktranslate %}">{% icon "x" 16 %}</button>
                             </form>
                         {% endif %}
                     </li>

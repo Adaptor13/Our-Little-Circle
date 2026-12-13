@@ -1,7 +1,8 @@
 from django import template
-from django.utils.html import format_html
+from django.utils.html import format_html, json_script
 from django.utils.safestring import mark_safe
 
+from ..js_strings import js_strings as _js_strings
 from ..models import display_name as _display_name
 
 register = template.Library()
@@ -116,6 +117,12 @@ def avatar(user, size="md"):
         '<span class="avatar avatar-{}" style="--avatar-hue: {}" aria-hidden="true">{}</span>',
         size, hue, initials(user),
     )
+
+
+@register.simple_tag
+def js_strings():
+    """The scripts' sentences as JSON in the page's language (see js_strings.py)."""
+    return json_script(_js_strings(), "olc-strings")
 
 
 @register.filter

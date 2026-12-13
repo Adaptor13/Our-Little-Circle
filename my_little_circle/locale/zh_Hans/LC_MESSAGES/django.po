@@ -11,156 +11,3354 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Skip to content"
-msgstr "跳到主要内容"
+#: templates/404.html
+msgid "Page not found"
+msgstr "找不到页面"
 
-msgid "Main"
-msgstr "主导航"
+#: templates/404.html
+msgid "We couldn't find that page"
+msgstr "我们找不到这个页面"
 
-msgid "Language"
-msgstr "语言"
+#: templates/404.html
+msgid "The link may be old, or the outing may be private or deleted. If someone shared a private outing with you, make sure you're logged in as the person they invited."
+msgstr "链接可能已过期，或者该出游是私密的或已被删除。如果有人与你分享了私密出游，请确认你登录的是受邀的账户。"
 
-msgid "New outing"
-msgstr "新建出游"
+#: templates/404.html
+msgid "Browse outings"
+msgstr "浏览出游"
 
-msgid "Notifications"
-msgstr "通知"
-
-msgid "%(n)s unread"
-msgstr "%(n)s 条未读"
-
-msgid "Account menu for %(name)s"
-msgstr "%(name)s 的账户菜单"
-
-msgid "Signed in as <strong>@%(username)s</strong>"
-msgstr "已登录为 <strong>@%(username)s</strong>"
-
-msgid "Your profile"
-msgstr "个人资料"
-
-msgid "Friends"
-msgstr "好友"
-
-msgid "Edit profile"
-msgstr "编辑资料"
-
-msgid "Log out"
-msgstr "退出登录"
-
+#: templates/404.html
+#: templates/registration/login.html
+#: templates/registration/password_reset_complete.html
+#: templates/registration/password_reset_form.html
+#: templates/registration/register.html
+#: outings/templates/outings/base.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
 msgid "Log in"
 msgstr "登录"
 
-msgid "Sign up"
-msgstr "注册"
+#: templates/500.html
+msgid "Something went wrong"
+msgstr "出错了"
 
-msgid "Toggle navigation"
-msgstr "切换导航"
+#: templates/500.html
+msgid "Something went wrong on our side"
+msgstr "我们这边出了点问题"
 
-msgid "Outings"
-msgstr "出游"
+#: templates/500.html
+msgid "It's not you. Please try again in a moment. If it keeps happening, let the site owner know what you were doing."
+msgstr "这不是你的问题。请稍后再试。如果一直这样，请告诉网站管理员你当时在做什么。"
 
-msgid "My outings"
-msgstr "我的出游"
+#: templates/500.html
+msgid "Back to outings"
+msgstr "返回出游列表"
 
-msgid "Map"
-msgstr "地图"
-
-msgid "Circles"
-msgstr "圈子"
-
-msgid "Close"
-msgstr "关闭"
-
-msgid "Footer"
-msgstr "页脚"
-
+#: templates/registration/_password_toggle.html
+#: templates/registration/login.html
+#: templates/registration/password_reset_confirm.html
+#: templates/registration/register.html
 msgid "Show"
 msgstr "显示"
 
+#: templates/registration/_password_toggle.html
 msgid "Hide"
 msgstr "隐藏"
 
+#: templates/registration/_password_toggle.html
+#: templates/registration/login.html
+#: templates/registration/password_reset_confirm.html
+#: templates/registration/register.html
 msgid "Show password"
 msgstr "显示密码"
 
+#: templates/registration/_password_toggle.html
 msgid "Hide password"
 msgstr "隐藏密码"
 
+#: templates/registration/login.html
 msgid "Welcome back"
 msgstr "欢迎回来"
 
+#: templates/registration/login.html
 msgid "Log in to see your outings and your circle."
 msgstr "登录查看你的出游和圈子。"
 
+#: templates/registration/login.html
+#: outings/forms.py
 msgid "That username or email and password didn’t match. Check them and try again."
 msgstr "用户名或邮箱与密码不匹配。请检查后重试。"
 
+#: templates/registration/login.html
 msgid "Log in to continue."
 msgstr "请登录以继续。"
 
+#: templates/registration/login.html
+#: outings/forms.py
 msgid "Username or email"
 msgstr "用户名或邮箱"
 
+#: templates/registration/login.html
+#: templates/registration/register.html
+#: outings/forms.py
 msgid "Password"
 msgstr "密码"
 
+#: templates/registration/login.html
+#: templates/registration/password_reset_form.html
 msgid "Forgot your password?"
 msgstr "忘记密码？"
 
+#: templates/registration/login.html
 msgid "Logging in…"
 msgstr "正在登录…"
 
+#: templates/registration/login.html
 msgid "New here?"
 msgstr "第一次来？"
 
+#: templates/registration/login.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
 msgid "Create an account"
 msgstr "创建账户"
 
-msgid "Create account"
-msgstr "创建账户"
+#: templates/registration/password_reset_complete.html
+msgid "Password changed"
+msgstr "密码已更改"
 
-msgid "Create your account"
-msgstr "创建你的账户"
+#: templates/registration/password_reset_complete.html
+msgid "Log in with your username and your new password."
+msgstr "请用你的用户名和新密码登录。"
 
-msgid "Plan outings, invite friends, and vote on what to do."
-msgstr "计划出游、邀请好友，一起投票决定做什么。"
+#: templates/registration/password_reset_confirm.html
+msgid "Choose a new password"
+msgstr "设置新密码"
 
+#: templates/registration/password_reset_confirm.html
+msgid "You'll use it to log in from now on."
+msgstr "以后你将用它登录。"
+
+#: templates/registration/password_reset_confirm.html
+#: templates/registration/register.html
 msgid "Please fix the highlighted field below."
 msgid_plural "Please fix the highlighted fields below."
 msgstr[0] "请修正下面标出的字段。"
 
-msgid "Create an account and we’ll take you straight back."
-msgstr "创建账户后，我们会直接带你回来。"
-
-msgid "Username"
-msgstr "用户名"
-
-msgid "Friends use this to invite you. Letters, digits and @ . + - _ only."
-msgstr "好友通过它邀请你。只能使用字母、数字和 @ . + - _。"
-
-msgid "Email"
-msgstr "邮箱"
-
+#: templates/registration/password_reset_confirm.html
+#: templates/registration/register.html
 msgid "At least 8 characters. Avoid common words or only numbers."
 msgstr "至少 8 个字符。避免常见词或纯数字。"
 
+#: templates/registration/password_reset_confirm.html
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/profile_form.html
+msgid "Saving…"
+msgstr "正在保存…"
+
+#: templates/registration/password_reset_confirm.html
+msgid "Save new password"
+msgstr "保存新密码"
+
+#: templates/registration/password_reset_confirm.html
+msgid "This link has expired"
+msgstr "此链接已失效"
+
+#: templates/registration/password_reset_confirm.html
+msgid "Reset links work once and only for a limited time."
+msgstr "重置链接只能使用一次，且有时间限制。"
+
+#: templates/registration/password_reset_confirm.html
+msgid "The link may have been used already, or a newer one was sent. Request a fresh link and use the most recent email."
+msgstr "该链接可能已被使用，或者已发送了更新的链接。请重新申请，并使用最近收到的邮件。"
+
+#: templates/registration/password_reset_confirm.html
+msgid "Send a new link"
+msgstr "发送新链接"
+
+#: templates/registration/password_reset_confirm.html
+#: templates/registration/password_reset_done.html
+msgid "Back to log in"
+msgstr "返回登录"
+
+#: templates/registration/password_reset_done.html
+msgid "Check your inbox"
+msgstr "请查看收件箱"
+
+#: templates/registration/password_reset_done.html
+msgid "If an account uses that email, a reset link is on its way."
+msgstr "如果有账户使用该邮箱，重置链接已在发送途中。"
+
+#: templates/registration/password_reset_done.html
+msgid "Open the email from Our Little Circle and follow the link to choose a new password. The link works once and expires after %(n)s hour."
+msgid_plural "Open the email from Our Little Circle and follow the link to choose a new password. The link works once and expires after %(n)s hours."
+msgstr[0] "打开来自 Our Little Circle 的邮件，点击链接设置新密码。链接只能使用一次，%(n)s 小时后失效。"
+
+#: templates/registration/password_reset_done.html
+msgid "Nothing arrived after a few minutes? Check your spam folder, or <a href=\"%(reset_url)s\">send another link</a>."
+msgstr "几分钟后还没收到？请检查垃圾邮件文件夹，或<a href=\"%(reset_url)s\">重新发送链接</a>。"
+
+#: templates/registration/password_reset_done.html
+msgid "Local development: emails print in the terminal running <code>manage.py runserver</code>. Copy the link from there."
+msgstr "本地开发：邮件会显示在运行 <code>manage.py runserver</code> 的终端中。请从那里复制链接。"
+
+#: templates/registration/password_reset_email.txt
+msgid "Hi %(username)s,"
+msgstr "%(username)s，你好！"
+
+#: templates/registration/password_reset_email.txt
+msgid "Someone asked to reset the password for your %(site_name)s account. If that was you, choose a new password here:"
+msgstr "有人申请重置你的 %(site_name)s 账户密码。如果是你本人，请在这里设置新密码："
+
+#: templates/registration/password_reset_email.txt
+msgid "Your username is: %(username)s"
+msgstr "你的用户名是：%(username)s"
+
+#: templates/registration/password_reset_email.txt
+msgid "The link works once and expires after %(n)s hour. If you didn't ask for this, ignore this email: your password stays the same."
+msgid_plural "The link works once and expires after %(n)s hours. If you didn't ask for this, ignore this email: your password stays the same."
+msgstr[0] "链接只能使用一次，%(n)s 小时后失效。如果这不是你的申请，请忽略此邮件：你的密码不会改变。"
+
+#: templates/registration/password_reset_form.html
+msgid "Reset your password"
+msgstr "重置密码"
+
+#: templates/registration/password_reset_form.html
+msgid "Enter the email on your account and we'll send you a link to choose a new one."
+msgstr "输入你账户的邮箱，我们会发送链接让你设置新密码。"
+
+#: templates/registration/password_reset_form.html
+msgid "Enter a valid email address."
+msgstr "请输入有效的邮箱地址。"
+
+#: templates/registration/password_reset_form.html
+#: templates/registration/register.html
+#: outings/forms.py
+msgid "Email"
+msgstr "邮箱"
+
+#: templates/registration/password_reset_form.html
+msgid "The email also reminds you of your username."
+msgstr "邮件中也会提醒你的用户名。"
+
+#: templates/registration/password_reset_form.html
+msgid "Sending link…"
+msgstr "正在发送链接…"
+
+#: templates/registration/password_reset_form.html
+msgid "Send reset link"
+msgstr "发送重置链接"
+
+#: templates/registration/password_reset_form.html
+msgid "Remembered it?"
+msgstr "想起来了？"
+
+#: templates/registration/password_reset_form.html
+msgid "No email on your account? Ask a friend in your circle, or the site admin, to help you back in."
+msgstr "账户没有填写邮箱？请让圈子里的好友或网站管理员帮你恢复登录。"
+
+#: templates/registration/password_reset_subject.txt
+msgid "Reset your %(site_name)s password"
+msgstr "重置你的 %(site_name)s 密码"
+
+#: templates/registration/register.html
+msgid "Create account"
+msgstr "创建账户"
+
+#: templates/registration/register.html
+msgid "Create your account"
+msgstr "创建你的账户"
+
+#: templates/registration/register.html
+msgid "Plan outings, invite friends, and vote on what to do."
+msgstr "计划出游、邀请好友，一起投票决定做什么。"
+
+#: templates/registration/register.html
+msgid "Create an account and we’ll take you straight back."
+msgstr "创建账户后，我们会直接带你回来。"
+
+#: templates/registration/register.html
+#: outings/templates/outings/outing_list.html
+msgid "Username"
+msgstr "用户名"
+
+#: templates/registration/register.html
+msgid "Friends use this to invite you. Letters, digits and @ . + - _ only."
+msgstr "好友通过它邀请你。只能使用字母、数字和 @ . + - _。"
+
+#: templates/registration/register.html
+#: outings/forms.py
 msgid "Confirm password"
 msgstr "确认密码"
 
+#: templates/registration/register.html
 msgid "Creating account…"
 msgstr "正在创建账户…"
 
+#: templates/registration/register.html
 msgid "Already have an account?"
 msgstr "已有账户？"
 
+#: outings/templates/outings/_chat_message.html
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
 msgid "You"
 msgstr "你"
 
+#: outings/templates/outings/_chat_message.html
+msgid "M j, Y, g:i A"
+msgstr "Y年n月j日 H:i"
+
+#: outings/templates/outings/_chat_message.html
+msgid "M j, g:i A"
+msgstr "n月j日 H:i"
+
+#: outings/templates/outings/_chat_message.html
 msgid "Delete this message"
 msgstr "删除这条消息"
 
+#: outings/templates/outings/_chat_message.html
 msgid "Delete message"
 msgstr "删除消息"
 
+#: outings/templates/outings/_chat_message.html
 msgid "Delete this message?"
 msgstr "删除这条消息？"
+
+#: outings/templates/outings/_circle_outing_options.html
+msgid "Your circle"
+msgstr "你的圈子"
+
+#: outings/templates/outings/_circle_outing_options.html
+msgid "Everyone you tick is invited when you create the outing."
+msgstr "创建出游时，你勾选的每个人都会收到邀请。"
+
+#: outings/templates/outings/_circle_outing_options.html
+msgid "It's just you in this circle so far. You can invite people after creating the outing."
+msgstr "这个圈子目前只有你一人。创建出游后你可以再邀请别人。"
+
+#: outings/templates/outings/_circle_outing_options.html
+msgid "The bucket list is empty. Ideas added on the circle page show up here."
+msgstr "心愿清单是空的。在圈子页面添加的点子会显示在这里。"
+
+#: outings/templates/outings/_gallery_carousel.html
+#: outings/templates/outings/_memories.html
+#: outings/templates/outings/circle_detail.html
+msgid "a former member"
+msgstr "前成员"
+
+#: outings/templates/outings/_gallery_carousel.html
+#: outings/templates/outings/_memories.html
+#: outings/templates/outings/circle_detail.html
+msgid "Added by %(name)s"
+msgstr "由 %(name)s 添加"
+
+#: outings/templates/outings/_gallery_carousel.html
+msgid "Previous photo"
+msgstr "上一张照片"
+
+#: outings/templates/outings/_gallery_carousel.html
+msgid "Next photo"
+msgstr "下一张照片"
+
+#: outings/templates/outings/_list_vote_button.html
+msgid "Your #%(rank)s"
+msgstr "你的第 %(rank)s 选择"
+
+#: outings/templates/outings/_list_vote_button.html
+msgid "Rank choices"
+msgstr "给选项排名"
+
+#: outings/templates/outings/_list_vote_button.html
+msgid "Your vote"
+msgstr "你的投票"
+
+#: outings/templates/outings/_list_vote_button.html
+msgid "Vote for this"
+msgstr "投这一项"
+
+#: outings/templates/outings/_meeting_place.html
+#: outings/templates/outings/outing_form.html
+msgid "Meeting place"
+msgstr "集合地点"
+
+#: outings/templates/outings/_meeting_place.html
+#: outings/templates/outings/outing_list.html
+#: outings/templates/outings/outing_map.html
+#: outings/js_strings.py
+msgid "Pinned location"
+msgstr "已标记的位置"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "Map position is approximate"
+msgstr "地图位置为大致位置"
+
+#: outings/templates/outings/_meeting_place.html
+#: outings/templates/outings/outing_map.html
+msgid "Loading map…"
+msgstr "正在加载地图…"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "Map of %(place)s"
+msgstr "%(place)s 的地图"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "We couldn't look up this short share link yet, so there's no map preview. The buttons below still open it."
+msgstr "我们暂时无法解析这个短链接，所以没有地图预览。下面的按钮仍可打开它。"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "To retry, save the outing again, or paste the full Google Maps link or the address instead."
+msgstr "如需重试，请再次保存出游，或改为粘贴完整的 Google 地图链接或地址。"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "Get directions"
+msgstr "获取路线"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "Open in Google Maps"
+msgstr "在 Google 地图中打开"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "Apple Maps"
+msgstr "Apple 地图"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "Open location link"
+msgstr "打开位置链接"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "On a phone, “Get directions” opens your maps app and starts from your current GPS position."
+msgstr "在手机上，“获取路线”会打开地图应用，并从你当前的 GPS 位置出发。"
+
+#: outings/templates/outings/_memories.html
+msgid "Memories"
+msgstr "回忆"
+
+#: outings/templates/outings/_memories.html
+msgid "This outing is archived, so no new photos can be added."
+msgstr "此出游已归档，无法再添加照片。"
+
+#: outings/templates/outings/_memories.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "D, M j"
+msgstr "n月j日 l"
+
+#: outings/templates/outings/_memories.html
+msgid "Everyone going can add photos here from %(day)s, or as soon as the organizer marks the outing as completed."
+msgstr "从 %(day)s起，或组织者将出游标记为已完成后，所有参加者都可以在这里添加照片。"
+
+#: outings/templates/outings/_memories.html
+msgid "Everyone going can add photos here once the organizer marks the outing as completed."
+msgstr "组织者将出游标记为已完成后，所有参加者都可以在这里添加照片。"
+
+#: outings/templates/outings/_memories.html
+msgid "One album for everyone who went. Only people on this outing can see it."
+msgstr "大家共用的相册，只有参加这次出游的人能看到。"
+
+#: outings/templates/outings/_memories.html
+#: outings/forms.py
+msgid "Add photos"
+msgstr "添加照片"
+
+#: outings/templates/outings/_memories.html
+msgid "Room for %(n)s more photo."
+msgid_plural "Room for %(n)s more photos."
+msgstr[0] "还可以添加 %(n)s 张照片。"
+
+#: outings/templates/outings/_memories.html
+msgid "We shrink big photos and strip their location data before saving."
+msgstr "保存前，我们会缩小大尺寸照片并删除其中的位置信息。"
+
+#: outings/templates/outings/_memories.html
+#: outings/forms.py
+msgid "Caption"
+msgstr "说明"
+
+#: outings/templates/outings/_memories.html
+#: outings/templates/outings/activity_form.html
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/templates/outings/profile_form.html
+msgid "(optional)"
+msgstr "（选填）"
+
+#: outings/templates/outings/_memories.html
+msgid "Uploading…"
+msgstr "正在上传…"
+
+#: outings/templates/outings/_memories.html
+msgid "Add to album"
+msgstr "添加到相册"
+
+#: outings/templates/outings/_memories.html
+#: outings/memory_views.py
+msgid "This album is full. Remove a photo to add another."
+msgstr "相册已满。移除一张照片后才能再添加。"
+
+#: outings/templates/outings/_memories.html
+msgid "Show photo %(n)s"
+msgstr "显示第 %(n)s 张照片"
+
+#: outings/templates/outings/_memories.html
+msgid "Photo added by %(name)s"
+msgstr "%(name)s 添加的照片"
+
+#: outings/templates/outings/_memories.html
+msgid "Describe this photo"
+msgstr "描述这张照片"
+
+#: outings/templates/outings/_memories.html
+msgid "Save"
+msgstr "保存"
+
+#: outings/templates/outings/_memories.html
+msgid "Remove photo"
+msgstr "移除照片"
+
+#: outings/templates/outings/_memories.html
+msgid "Remove photo %(n)s"
+msgstr "移除第 %(n)s 张照片"
+
+#: outings/templates/outings/_memories.html
+msgid "Remove this photo from the album? This can’t be undone."
+msgstr "要从相册中移除这张照片吗？此操作无法撤销。"
+
+#: outings/templates/outings/_memories.html
+#: outings/templates/outings/base.html
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Close"
+msgstr "关闭"
+
+#: outings/templates/outings/_memories.html
+msgid "No photos yet. Add the first one."
+msgstr "还没有照片，来添加第一张吧。"
+
+#: outings/templates/outings/_rsvp_badge.html
+#: outings/templates/outings/outing_detail.html
+msgid "RSVPs closed"
+msgstr "报名已截止"
+
+#: outings/templates/outings/_rsvp_badge.html
+msgid "RSVP by today"
+msgstr "今天截止报名"
+
+#: outings/templates/outings/_rsvp_badge.html
+msgid "RSVP by tomorrow"
+msgstr "明天截止报名"
+
+#: outings/templates/outings/_rsvp_badge.html
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_list.html
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/outing_detail.html
+msgid "M j"
+msgstr "n月j日"
+
+#: outings/templates/outings/_rsvp_badge.html
+msgid "RSVP by %(day)s"
+msgstr "%(day)s截止报名"
+
+#: outings/templates/outings/_share_link.html
+msgid "Share this outing"
+msgstr "分享这次出游"
+
+#: outings/templates/outings/_share_link.html
+msgid "Outing link"
+msgstr "出游链接"
+
+#: outings/templates/outings/_share_link.html
+#: outings/js_strings.py
+msgid "Copied!"
+msgstr "已复制！"
+
+#: outings/templates/outings/_share_link.html
+msgid "Copy link"
+msgstr "复制链接"
+
+#: outings/templates/outings/_share_link.html
+msgid "Share…"
+msgstr "分享…"
+
+#: outings/templates/outings/_share_link.html
+msgid "Email link"
+msgstr "用邮件发送链接"
+
+#: outings/templates/outings/_share_link.html
+msgid "Show QR code"
+msgstr "显示二维码"
+
+#: outings/templates/outings/_share_link.html
+msgid "QR code for the link to %(title)s"
+msgstr "%(title)s 链接的二维码"
+
+#: outings/templates/outings/_share_link.html
+msgid "Couldn't show the QR code here. Copy the link above instead."
+msgstr "这里无法显示二维码。请改为复制上面的链接。"
+
+#: outings/templates/outings/_share_link.html
+msgid "Scan with a phone camera to open the outing."
+msgstr "用手机相机扫描即可打开这次出游。"
+
+#: outings/templates/outings/_share_link.html
+msgid "Only invited people can see it."
+msgstr "只有受邀的人才能看到。"
+
+#: outings/templates/outings/_share_link.html
+msgid "Download PNG"
+msgstr "下载 PNG"
+
+#: outings/templates/outings/_share_link.html
+msgid "Download SVG"
+msgstr "下载 SVG"
+
+#: outings/templates/outings/_share_link.html
+msgid "Anyone with the link can see this outing. They'll be asked to log in or sign up to join."
+msgstr "任何拿到链接的人都能看到这次出游。想参加的话需要登录或注册。"
+
+#: outings/templates/outings/_share_link.html
+msgid "This outing is private: only you and invited people can open it. Others will see “not found”, so <a href=\"%(invite_url)s\">invite them</a> first."
+msgstr "这次出游是私密的：只有你和受邀的人才能打开。其他人会看到“找不到”，所以请先<a href=\"%(invite_url)s\">邀请他们</a>。"
+
+#: outings/templates/outings/_share_link.html
+msgid "This outing is private: only you, the organizer and invited people can open it. Others will see “not found”."
+msgstr "这次出游是私密的：只有你、组织者和受邀的人才能打开。其他人会看到“找不到”。"
+
+#: outings/templates/outings/_status_badge.html
+#: outings/models.py
+msgid "Confirmed"
+msgstr "已确定"
+
+#: outings/templates/outings/_status_badge.html
+#: outings/models.py
+msgid "Completed"
+msgstr "已完成"
+
+#: outings/templates/outings/_status_badge.html
+#: outings/models.py
+msgid "Planned"
+msgstr "计划中"
+
+#: outings/templates/outings/_status_badge.html
+#: outings/forms.py
+msgid "Archived"
+msgstr "已归档"
+
+#: outings/templates/outings/_unread_chat_badge.html
+msgid "%(n)s new message"
+msgid_plural "%(n)s new messages"
+msgstr[0] "%(n)s 条新消息"
+
+#: outings/templates/outings/_vote_tally.html
+msgid "Ranked: 1st choice = 3 points, 2nd = 2, 3rd = 1"
+msgstr "排名制：第 1 选择 = 3 分，第 2 = 2 分，第 3 = 1 分"
+
+#: outings/templates/outings/_vote_tally.html
+msgid "%(n)s pt"
+msgid_plural "%(n)s pts"
+msgstr[0] "%(n)s 分"
+
+#: outings/templates/outings/_vote_tally.html
+msgid "%(n)s ballot"
+msgid_plural "%(n)s ballots"
+msgstr[0] "%(n)s 张选票"
+
+#: outings/templates/outings/_vote_tally.html
+msgid "%(n)s vote"
+msgid_plural "%(n)s votes"
+msgstr[0] "%(n)s 票"
+
+#: outings/templates/outings/activity_form.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Suggest an activity"
+msgstr "提议活动"
+
+#: outings/templates/outings/activity_form.html
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/invite_member_form.html
+#: outings/templates/outings/join_request_list.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+msgid "Back to %(title)s"
+msgstr "返回 %(title)s"
+
+#: outings/templates/outings/activity_form.html
+msgid "Everyone going to <strong>%(title)s</strong> can vote on it."
+msgstr "参加 <strong>%(title)s</strong> 的每个人都可以为它投票。"
+
+#: outings/templates/outings/activity_form.html
+#: outings/forms.py
+msgid "Activity"
+msgstr "活动"
+
+#: outings/templates/outings/activity_form.html
+msgid "Keep it short, for example “Kayaking” or “Dinner at the night market”."
+msgstr "简短一点，例如“划皮艇”或“夜市晚餐”。"
+
+#: outings/templates/outings/activity_form.html
+msgid "Details"
+msgstr "详情"
+
+#: outings/templates/outings/activity_form.html
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/invite_member_form.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_list.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/templates/outings/profile_detail.html
+#: outings/templates/outings/profile_form.html
+msgid "Cancel"
+msgstr "取消"
+
+#: outings/templates/outings/activity_form.html
+msgid "Adding…"
+msgstr "正在添加…"
+
+#: outings/templates/outings/activity_form.html
+msgid "Suggest activity"
+msgstr "提议活动"
+
+#: outings/templates/outings/base.html
+msgid "Skip to content"
+msgstr "跳到主要内容"
+
+#: outings/templates/outings/base.html
+msgid "Main"
+msgstr "主导航"
+
+#: outings/templates/outings/base.html
+msgid "Language"
+msgstr "语言"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_list.html
+#: outings/templates/outings/outing_map.html
+msgid "New outing"
+msgstr "新建出游"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/notification_list.html
+msgid "Notifications"
+msgstr "通知"
+
+#: outings/templates/outings/base.html
+msgid "%(n)s unread"
+msgstr "%(n)s 条未读"
+
+#: outings/templates/outings/base.html
+msgid "Account menu for %(name)s"
+msgstr "%(name)s 的账户菜单"
+
+#: outings/templates/outings/base.html
+msgid "Signed in as <strong>@%(username)s</strong>"
+msgstr "已登录为 <strong>@%(username)s</strong>"
+
+#: outings/templates/outings/base.html
+msgid "Your profile"
+msgstr "个人资料"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/profile_detail.html
+msgid "Friends"
+msgstr "好友"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/profile_detail.html
+#: outings/templates/outings/profile_form.html
+msgid "Edit profile"
+msgstr "编辑资料"
+
+#: outings/templates/outings/base.html
+msgid "Log out"
+msgstr "退出登录"
+
+#: outings/templates/outings/base.html
+msgid "Sign up"
+msgstr "注册"
+
+#: outings/templates/outings/base.html
+msgid "Toggle navigation"
+msgstr "切换导航"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/outing_list.html
+msgid "Outings"
+msgstr "出游"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/outing_list.html
+#: outings/forms.py
+msgid "My outings"
+msgstr "我的出游"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/outing_map.html
+msgid "Map"
+msgstr "地图"
+
+#: outings/templates/outings/base.html
+msgid "Circles"
+msgstr "圈子"
+
+#: outings/templates/outings/base.html
+msgid "Footer"
+msgstr "页脚"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+msgid "Breadcrumb"
+msgstr "页面路径"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/circle_list.html
+msgid "Your circles"
+msgstr "你的圈子"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Members only"
+msgstr "仅限成员"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_form.html
+msgid "Plan a meetup"
+msgstr "计划聚会"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Everyone in the circle is invited by default."
+msgstr "默认邀请圈子里的所有人。"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Coming up"
+msgstr "即将到来"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/profile_detail.html
+msgid "D, M j, Y"
+msgstr "Y年n月j日 l"
+
+#: outings/templates/outings/circle_detail.html
+msgid "%(day)s, organized by %(name)s"
+msgstr "%(day)s，由 %(name)s 组织"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Nothing planned yet."
+msgstr "还没有计划。"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_plan_next.html
+msgid "Plan the next meetup"
+msgstr "计划下次聚会"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Bucket list"
+msgstr "心愿清单"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Done"
+msgstr "完成"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+msgid "Remove %(name)s"
+msgstr "移除 %(name)s"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+msgid "Remove idea"
+msgstr "移除点子"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Remove “%(name)s” from the bucket list?"
+msgstr "要从心愿清单中移除“%(name)s”吗？"
+
+#: outings/templates/outings/circle_detail.html
+msgid "No ideas yet. Add the places and plans you keep saying “we should do that some time” about."
+msgstr "还没有点子。把那些总说“改天一起去”的地方和计划加进来吧。"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Add an idea"
+msgstr "添加点子"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Add"
+msgstr "添加"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Done together"
+msgstr "一起完成的"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Put back"
+msgstr "放回清单"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Past meetups"
+msgstr "过去的聚会"
+
+#: outings/templates/outings/circle_detail.html
+msgid "No date"
+msgstr "无日期"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Members"
+msgstr "成员"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+#: outings/forms.py
+msgid "Invite"
+msgstr "邀请"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_list.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Organizer"
+msgstr "组织者"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Member"
+msgstr "成员"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Remove from circle"
+msgstr "移出圈子"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Remove %(name)s from this circle? They stay on any outings they're already invited to."
+msgstr "要将 %(name)s 移出这个圈子吗？对方仍会保留在已受邀的出游中。"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Invited"
+msgstr "已邀请"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Invited %(day)s, waiting to accept"
+msgstr "%(day)s已邀请，等待接受"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Cancel the invitation for %(name)s"
+msgstr "取消对 %(name)s 的邀请"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Cancel invitation"
+msgstr "取消邀请"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_members_form.html
+msgid "Cancel the invitation for %(name)s?"
+msgstr "要取消对 %(name)s 的邀请吗？"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+msgid "Organizer tools"
+msgstr "组织者工具"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/invite_member_form.html
+#: outings/templates/outings/outing_detail.html
+msgid "Invite people"
+msgstr "邀请他人"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_form.html
+msgid "Edit circle"
+msgstr "编辑圈子"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Delete circle"
+msgstr "删除圈子"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Delete this circle?"
+msgstr "要删除这个圈子吗？"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Delete <strong>%(name)s</strong> and its bucket list? Its outings stay as they are; they just won't belong to a circle any more."
+msgstr "要删除 <strong>%(name)s</strong> 及其心愿清单吗？它的出游会保持不变，只是不再属于任何圈子。"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Deleting…"
+msgstr "正在删除…"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Leave %(name)s? You'll stay on outings you're already invited to."
+msgstr "要退出 %(name)s 吗？你仍会保留在已受邀的出游中。"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Leave this circle"
+msgstr "退出这个圈子"
+
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/outing_form.html
+msgid "Edit %(title)s"
+msgstr "编辑 %(title)s"
+
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/circle_list.html
+msgid "New circle"
+msgstr "新建圈子"
+
+#: outings/templates/outings/circle_form.html
+msgid "Circles are private: only members can see them."
+msgstr "圈子是私密的：只有成员能看到。"
+
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/outing_form.html
+msgid "Save changes"
+msgstr "保存更改"
+
+#: outings/templates/outings/circle_form.html
+msgid "Create circle"
+msgstr "创建圈子"
+
+#: outings/templates/outings/circle_list.html
+msgid "Lasting groups for the people you keep meeting up with: one place for members, ideas, and every outing."
+msgstr "为经常见面的人建立的长期小组：成员、点子和每次出游都在一处。"
+
+#: outings/templates/outings/circle_list.html
+msgid "Invitations"
+msgstr "邀请"
+
+#: outings/templates/outings/circle_list.html
+msgid "%(name)s invited you."
+msgstr "%(name)s 邀请了你。"
+
+#: outings/templates/outings/circle_list.html
+msgid "You're invited."
+msgstr "你收到了邀请。"
+
+#: outings/templates/outings/circle_list.html
+msgid "%(n)s member so far."
+msgid_plural "%(n)s members so far."
+msgstr[0] "目前有 %(n)s 位成员。"
+
+#: outings/templates/outings/circle_list.html
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/join_request_list.html
+#: outings/templates/outings/profile_detail.html
+msgid "Decline"
+msgstr "拒绝"
+
+#: outings/templates/outings/circle_list.html
+msgid "Joining…"
+msgstr "正在加入…"
+
+#: outings/templates/outings/circle_list.html
+#: outings/templates/outings/friend_list.html
+msgid "Accept"
+msgstr "接受"
+
+#: outings/templates/outings/circle_list.html
+msgid "%(n)s member, next up: %(title)s on %(day)s"
+msgid_plural "%(n)s members, next up: %(title)s on %(day)s"
+msgstr[0] "%(n)s 位成员，下次：%(day)s %(title)s"
+
+#: outings/templates/outings/circle_list.html
+msgid "%(n)s member, nothing planned yet"
+msgid_plural "%(n)s members, nothing planned yet"
+msgstr[0] "%(n)s 位成员，还没有计划"
+
+#: outings/templates/outings/circle_list.html
+msgid "No circles yet"
+msgstr "还没有圈子"
+
+#: outings/templates/outings/circle_list.html
+msgid "Start one for your regular crew. Then plan meetups with everyone invited in one go, and keep a shared bucket list of things to do."
+msgstr "为你的固定伙伴建一个吧。之后计划聚会时可一次邀请所有人，还能共享一份心愿清单。"
+
+#: outings/templates/outings/circle_list.html
+msgid "Start a circle"
+msgstr "创建圈子"
+
+#: outings/templates/outings/circle_members_form.html
+msgid "Invite people to %(name)s"
+msgstr "邀请他人加入 %(name)s"
+
+#: outings/templates/outings/circle_members_form.html
+msgid "Members can see <strong>%(name)s</strong>, add bucket-list ideas, and plan meetups for the group. People join once they accept your invitation. Then they're also invited to upcoming circle outings set to include new members."
+msgstr "成员可以查看 <strong>%(name)s</strong>、添加心愿点子，并为大家计划聚会。对方接受邀请后才会加入。之后，凡是设置为包含新成员的圈子出游，也会自动邀请他们。"
+
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/invite_member_form.html
+msgid "Your friends"
+msgstr "你的好友"
+
+#: outings/templates/outings/circle_members_form.html
+msgid "All your friends are already in this circle or invited. You can still invite anyone by username."
+msgstr "你的好友都已在这个圈子里或已受邀。你仍可通过用户名邀请任何人。"
+
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/invite_member_form.html
+msgid "Tip: <a href=\"%(friends_url)s\">add friends</a> to invite them with one click."
+msgstr "提示：<a href=\"%(friends_url)s\">添加好友</a>后，一键即可邀请他们。"
+
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/invite_member_form.html
+msgid "Or invite by username"
+msgstr "或通过用户名邀请"
+
+#: outings/templates/outings/circle_members_form.html
+msgid "Skip for now"
+msgstr "暂时跳过"
+
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/outing_list.html
+msgid "Inviting…"
+msgstr "正在邀请…"
+
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/invite_member_form.html
+msgid "Send invitations"
+msgstr "发送邀请"
+
+#: outings/templates/outings/circle_members_form.html
+msgid "Waiting to accept"
+msgstr "等待接受"
+
+#: outings/templates/outings/circle_members_form.html
+msgid "Invited %(day)s"
+msgstr "%(day)s已邀请"
+
+#: outings/templates/outings/friend_list.html
+msgid "Friends can be invited to your outings in one click."
+msgstr "一键即可邀请好友参加你的出游。"
+
+#: outings/templates/outings/friend_list.html
+msgid "Search friends and members"
+msgstr "搜索好友和会员"
+
+#: outings/templates/outings/friend_list.html
+msgid "Find friends"
+msgstr "查找好友"
+
+#: outings/templates/outings/friend_list.html
+msgid "Name or username"
+msgstr "姓名或用户名"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/outing_list.html
+#: outings/forms.py
+msgid "Search"
+msgstr "搜索"
+
+#: outings/templates/outings/friend_list.html
+msgid "Clear"
+msgstr "清除"
+
+#: outings/templates/outings/friend_list.html
+msgid "Showing friends matching “%(query)s”"
+msgstr "显示与“%(query)s”匹配的好友"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/profile_detail.html
+msgid "Remove %(name)s from your friends?"
+msgstr "要将 %(name)s 从好友中移除吗？"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/profile_detail.html
+msgid "Unfriend"
+msgstr "解除好友"
+
+#: outings/templates/outings/friend_list.html
+msgid "None of your friends match “%(query)s”."
+msgstr "没有好友与“%(query)s”匹配。"
+
+#: outings/templates/outings/friend_list.html
+msgid "No friends yet"
+msgstr "还没有好友"
+
+#: outings/templates/outings/friend_list.html
+msgid "Search for someone by name or username above. Once they accept, you can invite them to outings in one click."
+msgstr "在上方按姓名或用户名查找。对方接受后，你就能一键邀请他们参加出游。"
+
+#: outings/templates/outings/friend_list.html
+msgid "Other people"
+msgstr "其他人"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/profile_detail.html
+msgid "Request sent"
+msgstr "已发送请求"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/invite_member_form.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+#: outings/templates/outings/profile_detail.html
+msgid "Sending…"
+msgstr "正在发送…"
+
+#: outings/templates/outings/friend_list.html
+msgid "Accept request"
+msgstr "接受请求"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/profile_detail.html
+msgid "Add friend"
+msgstr "添加好友"
+
+#: outings/templates/outings/friend_list.html
+msgid "Type at least %(search_min_length)s characters to search everyone."
+msgstr "至少输入 %(search_min_length)s 个字符才能搜索所有人。"
+
+#: outings/templates/outings/friend_list.html
+msgid "No one else matches “%(query)s”. Check the spelling, or ask them for their username."
+msgstr "没有其他人与“%(query)s”匹配。请检查拼写，或向对方询问用户名。"
+
+#: outings/templates/outings/friend_list.html
+msgid "Requests for you"
+msgstr "收到的请求"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/notification_list.html
+#: outings/templates/outings/outing_detail.html
+msgid "%(when)s ago"
+msgstr "%(when)s前"
+
+#: outings/templates/outings/friend_list.html
+msgid "No pending requests."
+msgstr "没有待处理的请求。"
+
+#: outings/templates/outings/friend_list.html
+msgid "Requests you sent"
+msgstr "你发送的请求"
+
+#: outings/templates/outings/friend_list.html
+msgid "Waiting for them to accept"
+msgstr "等待对方接受"
+
+#: outings/templates/outings/friend_list.html
+msgid "You haven't sent any requests."
+msgstr "你还没有发送任何请求。"
+
+#: outings/templates/outings/invite_member_form.html
+msgid "Invited members can see <strong>%(title)s</strong>, suggest activities, and vote."
+msgstr "受邀成员可以查看 <strong>%(title)s</strong>、提议活动并投票。"
+
+#: outings/templates/outings/invite_member_form.html
+msgid "All your friends are already part of this outing. You can still invite anyone by username."
+msgstr "你的好友都已在这次出游中。你仍可通过用户名邀请任何人。"
+
+#: outings/templates/outings/invite_member_form.html
+msgid "Use the username they registered with."
+msgstr "请使用对方注册时的用户名。"
+
+#: outings/templates/outings/join_request_list.html
+#: outings/templates/outings/outing_detail.html
+msgid "Join requests"
+msgstr "加入请求"
+
+#: outings/templates/outings/join_request_list.html
+msgid "People who asked to join <strong>%(title)s</strong>. Approved members can vote and comment, and everyone is notified of your decision."
+msgstr "申请加入 <strong>%(title)s</strong> 的人。获批准的成员可以投票和评论，你的决定会通知对方。"
+
+#: outings/templates/outings/join_request_list.html
+msgid "@%(username)s, asked %(when)s ago"
+msgstr "@%(username)s，%(when)s前申请"
+
+#: outings/templates/outings/join_request_list.html
+msgid "Approve"
+msgstr "批准"
+
+#: outings/templates/outings/join_request_list.html
+msgid "Decline %(name)s's request? They won't be able to ask again."
+msgstr "要拒绝 %(name)s 的请求吗？对方将无法再次申请。"
+
+#: outings/templates/outings/join_request_list.html
+msgid "No pending requests"
+msgstr "没有待处理的请求"
+
+#: outings/templates/outings/join_request_list.html
+msgid "When someone asks to join this public outing, they'll appear here and you'll get a notification."
+msgstr "当有人申请加入这次公开出游时，会显示在这里，你也会收到通知。"
+
+#: outings/templates/outings/notification_list.html
+msgid "Invites, requests, new ideas and reminders for your outings."
+msgstr "与你的出游有关的邀请、请求、新点子和提醒。"
+
+#: outings/templates/outings/notification_list.html
+msgid "Mark all as read"
+msgstr "全部标为已读"
+
+#: outings/templates/outings/notification_list.html
+msgid "Unread:"
+msgstr "未读："
+
+#: outings/templates/outings/notification_list.html
+msgid "You're all caught up"
+msgstr "没有未读通知"
+
+#: outings/templates/outings/notification_list.html
+msgid "When someone invites you, replies, or an outing is coming up, you'll see it here."
+msgstr "有人邀请你、回复你，或出游即将开始时，都会显示在这里。"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/forms.py
+msgid "All outings"
+msgstr "所有出游"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/views.py
+msgid "M j, Y"
+msgstr "Y年n月j日"
+
+#: outings/templates/outings/outing_detail.html
+msgid "This outing was archived on %(day)s. It's read-only: no new activities, votes, comments, or photos."
+msgstr "此出游已于 %(day)s归档，现为只读：不能再添加活动、投票、评论或照片。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "That's a wrap. Keep the group going?"
+msgstr "圆满结束。要继续约大家吗？"
+
+#: outings/templates/outings/outing_detail.html
+msgid "This one's behind you. Keep the group going?"
+msgstr "这次出游已经过去。要继续约大家吗？"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Start the next meetup with the same people. Votes and photos start fresh."
+msgstr "和同一群人开始下次聚会。投票和照片将重新开始。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Banner for %(title)s"
+msgstr "%(title)s 的横幅图片"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+#: outings/templates/outings/profile_detail.html
+#: outings/forms.py
+#: outings/models.py
+msgid "Public"
+msgstr "公开"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+#: outings/templates/outings/profile_detail.html
+#: outings/forms.py
+#: outings/models.py
+msgid "Private"
+msgstr "私密"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Organized by <a href=\"%(owner_url)s\" class=\"link-quiet fw-550\">%(name)s</a>"
+msgstr "组织者：<a href=\"%(owner_url)s\" class=\"link-quiet fw-550\">%(name)s</a>"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Organized by <span class=\"fw-550 text-body\">%(name)s</span>"
+msgstr "组织者：<span class=\"fw-550 text-body\">%(name)s</span>"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Follows on from <a href=\"%(link)s\">%(title)s</a>"
+msgstr "接续 <a href=\"%(link)s\">%(title)s</a>"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Next meetup: <a href=\"%(link)s\">%(title)s</a>"
+msgstr "下次聚会：<a href=\"%(link)s\">%(title)s</a>"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+msgid "When"
+msgstr "时间安排"
+
+#: outings/templates/outings/outing_detail.html
+msgid "To be decided"
+msgstr "待定"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Time"
+msgstr "时间"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "g:i A"
+msgstr "H:i"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Starts %(time)s"
+msgstr "%(time)s 开始"
+
+#: outings/templates/outings/outing_detail.html
+msgid "All day"
+msgstr "全天"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/models.py
+msgid "Reminder"
+msgstr "提醒"
+
+#: outings/templates/outings/outing_detail.html
+msgid "(sent)"
+msgstr "（已发送）"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/models.py
+msgid "None"
+msgstr "无"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/forms.py
+#: outings/models.py
+msgid "RSVP by"
+msgstr "报名截止"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Add to calendar (.ics)"
+msgstr "添加到日历 (.ics)"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Edit"
+msgstr "编辑"
+
+#: outings/templates/outings/outing_detail.html
+msgid "More tools"
+msgstr "更多工具"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Request to join"
+msgstr "申请加入"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Log in to join"
+msgstr "登录后加入"
+
+#: outings/templates/outings/outing_detail.html
+msgid "About this outing"
+msgstr "关于这次出游"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Activity ideas"
+msgstr "活动点子"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Ranked voting: pick your top %(n)s and save. 1st choice earns %(n)s point, the next one fewer."
+msgid_plural "Ranked voting: pick your top %(n)s and save. 1st choice earns %(n)s points, the next one fewer."
+msgstr[0] "排名投票：选出你的前 %(n)s 名并保存。第 1 选择得 %(n)s 分，之后依次少 1 分。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Vote for as many ideas as you like. Click a vote again to withdraw it."
+msgstr "喜欢多少就投多少。再次点击即可撤回投票。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "You get one vote. Click your vote again to withdraw it."
+msgstr "你有一票。再次点击即可撤回投票。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Join this outing to vote and suggest ideas."
+msgstr "加入这次出游即可投票和提议点子。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Leading"
+msgstr "领先"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Suggested by %(name)s"
+msgstr "由 %(name)s 提议"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Your rank for %(name)s"
+msgstr "你给 %(name)s 的排名"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Rank…"
+msgstr "排名…"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Withdraw your vote for %(name)s"
+msgstr "撤回你对 %(name)s 的投票"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Vote for %(name)s"
+msgstr "投票给 %(name)s"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Voted"
+msgstr "已投票"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Vote"
+msgstr "投票"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Remove “%(name)s” and its votes?"
+msgstr "要移除“%(name)s”及其投票吗？"
+
+#: outings/templates/outings/outing_detail.html
+msgid "%(n)s comment"
+msgid_plural "%(n)s comments"
+msgstr[0] "%(n)s 条评论"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/forms.py
+msgid "Comment"
+msgstr "评论"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Delete this comment?"
+msgstr "要删除这条评论吗？"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Delete"
+msgstr "删除"
+
+#: outings/templates/outings/outing_detail.html
+msgid "No comments yet. Start the conversation."
+msgstr "还没有评论。来开个头吧。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Comment on %(name)s"
+msgstr "评论 %(name)s"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/forms.py
+msgid "Add a comment…"
+msgstr "添加评论…"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Post"
+msgstr "发布"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Save my ranking"
+msgstr "保存我的排名"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Set every idea back to “Rank…” and save to withdraw."
+msgstr "把所有点子改回“排名…”并保存，即可撤回。"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "No activity ideas yet"
+msgstr "还没有活动点子"
+
+#: outings/templates/outings/outing_detail.html
+msgid "What should the group do? Suggest the first idea and everyone can vote on it."
+msgstr "大家该做点什么呢？提出第一个点子，让大家来投票。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Participants haven't suggested anything yet."
+msgstr "参与者还没有提议任何活动。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Outing chat"
+msgstr "出游聊天"
+
+#: outings/templates/outings/outing_detail.html
+msgid "%(n)s new since your last visit"
+msgstr "自你上次访问以来有 %(n)s 条新消息"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Only people going can see this. Handy for “running 10 minutes late” or “I’m parked outside”."
+msgstr "只有参加的人能看到。适合说“我晚到 10 分钟”或“我的车停在外面”。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Showing the latest %(n)s messages."
+msgstr "显示最近 %(n)s 条消息。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Load older messages"
+msgstr "加载更早的消息"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Chat messages"
+msgstr "聊天消息"
+
+#: outings/templates/outings/outing_detail.html
+msgid "No messages yet. Say hi, or tell everyone how you’re getting there."
+msgstr "还没有消息。打个招呼，或告诉大家你怎么过去。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Message everyone going"
+msgstr "给所有参加者发消息"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Send"
+msgstr "发送"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/chat.py
+msgid "This outing is archived, so its chat is read-only."
+msgstr "这次出游已归档，聊天为只读。"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+msgid "Edit outing"
+msgstr "编辑出游"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/forms.py
+msgid "Status"
+msgstr "状态"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Update"
+msgstr "更新"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Everyone going is notified of changes."
+msgstr "更改会通知所有参加的人。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "RSVPs closed on %(day)s, so the Request to join button is hidden. You can still invite people and review requests."
+msgstr "报名已于%(day)s截止，所以“申请加入”按钮已隐藏。你仍可邀请他人和审核请求。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Unarchive"
+msgstr "取消归档"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Archive"
+msgstr "归档"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Delete outing"
+msgstr "删除出游"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Delete this outing?"
+msgstr "要删除这次出游吗？"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Delete <strong>%(title)s</strong> with its photos, activities, votes, and join requests? This can’t be undone."
+msgstr "要删除 <strong>%(title)s</strong> 及其照片、活动、投票和加入请求吗？此操作无法撤销。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "You're going"
+msgstr "你已参加"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Vote on ideas and join the conversation below. You'll be notified about changes."
+msgstr "在下面为点子投票并参与讨论。有变动时你会收到通知。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "%(name)s will review it. You'll get a notification when they decide."
+msgstr "%(name)s 会进行审核。有结果时你会收到通知。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Request declined"
+msgstr "请求被拒绝"
+
+#: outings/templates/outings/outing_detail.html
+msgid "The organizer declined your request for this outing."
+msgstr "组织者拒绝了你加入这次出游的请求。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Join requests closed on %(day)s. Ask %(name)s if you’d still like to come."
+msgstr "加入请求已于%(day)s截止。如果仍想参加，请联系 %(name)s。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Want to come along?"
+msgstr "想一起来吗？"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Ask to join, then vote on activities and chat with the group."
+msgstr "申请加入，然后为活动投票并和大家聊天。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "RSVP by %(day)s."
+msgstr "请在%(day)s前报名。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Join the planning"
+msgstr "一起来计划"
+
+#: outings/templates/outings/outing_detail.html
+msgid "RSVPs for this outing closed on %(day)s. Log in if you’ve been invited."
+msgstr "这次出游的报名已于%(day)s截止。如果你已受邀，请登录。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Log in or create a free account to ask to join, vote, and comment."
+msgstr "登录或创建免费账户，即可申请加入、投票和评论。"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Who's going"
+msgstr "谁会去"
+
+#: outings/templates/outings/outing_detail.html
+msgid "New members of %(circle_name)s are invited automatically while this outing is upcoming."
+msgstr "在这次出游开始前，%(circle_name)s 的新成员会被自动邀请。"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Going"
+msgstr "参加"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Remove from outing"
+msgstr "移出出游"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Remove %(name)s from this outing? Their votes will be removed too."
+msgstr "要将 %(name)s 移出这次出游吗？对方的投票也会一并移除。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Plan a meetup for %(name)s"
+msgstr "为 %(name)s 计划聚会"
+
+#: outings/templates/outings/outing_form.html
+msgid "Back to outing"
+msgstr "返回出游"
+
+#: outings/templates/outings/outing_form.html
+msgid "For <strong>%(name)s</strong>. Pick who's invited and which bucket-list ideas to put to a vote."
+msgstr "为 <strong>%(name)s</strong> 计划。选择邀请谁，以及把哪些心愿点子拿来投票。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Set the basics now. Friends can suggest and vote on activities once it's created."
+msgstr "先填好基本信息。创建后，好友可以提议活动并投票。"
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/templates/outings/profile_form.html
+msgid "Please fix the highlighted fields."
+msgstr "请修正标出的字段。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Any photos you picked need to be chosen again: browsers can't keep files across a reload."
+msgstr "之前选择的照片需要重新选择：页面重新加载后，浏览器无法保留文件。"
+
+#: outings/templates/outings/outing_form.html
+msgid "The basics"
+msgstr "基本信息"
+
+#: outings/templates/outings/outing_form.html
+msgid "Give it a name people will recognise in a notification."
+msgstr "起一个在通知里一眼能认出的名字。"
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+msgid "Title"
+msgstr "标题"
+
+#: outings/templates/outings/outing_form.html
+msgid "Description"
+msgstr "描述"
+
+#: outings/templates/outings/outing_form.html
+msgid "What to bring, the rough plan, anything people should know."
+msgstr "要带什么、大致安排，以及大家需要知道的事。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Pick a date. Add a time for a calendar alarm."
+msgstr "选择日期。填写时间可获得日历提醒。"
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/forms.py
+msgid "Date"
+msgstr "日期"
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/forms.py
+msgid "End date"
+msgstr "结束日期"
+
+#: outings/templates/outings/outing_form.html
+msgid "Leave blank for a one-day outing."
+msgstr "只有一天的出游请留空。"
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/forms.py
+msgid "Start time"
+msgstr "开始时间"
+
+#: outings/templates/outings/outing_form.html
+msgid "Leave blank for an all-day outing."
+msgstr "全天出游请留空。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Everyone going gets a notification, and the calendar file gets an alarm."
+msgstr "所有参加者都会收到通知，日历文件也会带有提醒。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Public outings stop taking join requests after this day. You can still invite people."
+msgstr "过了这一天，公开出游将不再接受加入请求。你仍可邀请他人。"
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+msgid "Where"
+msgstr "地点"
+
+#: outings/templates/outings/outing_form.html
+msgid "The outing page shows a map and a directions button."
+msgstr "出游页面会显示地图和路线按钮。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Use my location"
+msgstr "使用我的位置"
+
+#: outings/templates/outings/outing_form.html
+msgid "Type a place name or address, or paste a Google Maps link (a share link from the app works too). Coordinates such as <span class=\"coords\">48.8584, 2.2945</span> also work."
+msgstr "输入地名或地址，或粘贴 Google 地图链接（应用里的分享链接也可以）。也可以输入坐标，例如 <span class=\"coords\">48.8584, 2.2945</span>。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Who &amp; how"
+msgstr "谁参加、怎么投票"
+
+#: outings/templates/outings/outing_form.html
+msgid "Who can see it, how far along it is, and how people vote."
+msgstr "谁能看到、进展如何，以及大家怎么投票。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Who can see this outing?"
+msgstr "谁可以看到这次出游？"
+
+#: outings/templates/outings/outing_form.html
+msgid "Anyone can find it and ask to join. You approve each request."
+msgstr "任何人都能找到并申请加入，由你逐一批准。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Only you and people you invite can see it."
+msgstr "只有你和你邀请的人能看到。"
+
+#: outings/templates/outings/outing_form.html
+msgid "“Completed” is available once the outing has started."
+msgstr "出游开始后才能选择“已完成”。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Voting style"
+msgstr "投票方式"
+
+#: outings/templates/outings/outing_form.html
+msgid "Changing the voting style clears existing votes."
+msgstr "更改投票方式会清除已有的投票。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Circle"
+msgstr "圈子"
+
+#: outings/templates/outings/outing_form.html
+#: outings/forms.py
+msgid "Auto-include new circle members"
+msgstr "自动包含圈子新成员"
+
+#: outings/templates/outings/outing_form.html
+msgid "If a circle is picked, people who join it later are invited while this outing is upcoming. Untick for a smaller sub-group."
+msgstr "如果选择了圈子，在出游开始前，之后加入圈子的人也会被邀请。小范围出游请取消勾选。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Cover"
+msgstr "封面"
+
+#: outings/templates/outings/outing_form.html
+msgid "One picture for the top of the page. After the outing, everyone who went can add photos to a shared album."
+msgstr "页面顶部的一张图片。出游结束后，所有参加者都可以往共享相册里添加照片。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Banner image"
+msgstr "横幅图片"
+
+#: outings/templates/outings/outing_form.html
+msgid "Current banner"
+msgstr "当前横幅"
+
+#: outings/templates/outings/outing_form.html
+msgid "Remove current banner"
+msgstr "移除当前横幅"
+
+#: outings/templates/outings/outing_form.html
+msgid "One JPG, PNG, GIF or WebP image, 5 MB or smaller."
+msgstr "一张 JPG、PNG、GIF 或 WebP 图片，不超过 5 MB。"
+
+#: outings/templates/outings/outing_form.html
+msgid "Uploading a new one replaces the current banner."
+msgstr "上传新图片会替换当前横幅。"
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+msgid "Creating…"
+msgstr "正在创建…"
+
+#: outings/templates/outings/outing_form.html
+msgid "Create outing"
+msgstr "创建出游"
+
+#: outings/templates/outings/outing_list.html
+msgid "Pick a day, pick a place, bring your people."
+msgstr "选个日子，选个地方，带上你的伙伴。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Our Little Circle is where friends suggest outings, vote on what to do, and find the meeting spot, so nobody has to scroll back through the group chat."
+msgstr "在 Our Little Circle，朋友们一起提议出游、投票决定做什么、找到集合地点，再也不用翻群聊记录。"
+
+#: outings/templates/outings/outing_list.html
+msgid "How it works"
+msgstr "使用方法"
+
+#: outings/templates/outings/outing_list.html
+msgid "Suggest an outing"
+msgstr "提议一次出游"
+
+#: outings/templates/outings/outing_list.html
+msgid "Pick a date and a place, and choose who can see it."
+msgstr "选好日期和地点，并决定谁能看到。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Invite your circle"
+msgstr "邀请你的圈子"
+
+#: outings/templates/outings/outing_list.html
+msgid "Add friends in one click, or let people ask to join."
+msgstr "一键添加好友，或让别人申请加入。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Vote on what to do"
+msgstr "投票决定做什么"
+
+#: outings/templates/outings/outing_list.html
+msgid "Everyone adds ideas. The most popular one leads."
+msgstr "大家都来出点子，最受欢迎的领先。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Meet up"
+msgstr "碰面"
+
+#: outings/templates/outings/outing_list.html
+msgid "Directions from your phone, a reminder, and a calendar invite."
+msgstr "手机导航、提醒和日历邀请一应俱全。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Public outings"
+msgstr "公开出游"
+
+#: outings/templates/outings/outing_list.html
+msgid "Ask to join any of these. Log in to see outings you've been invited to."
+msgstr "你可以申请加入其中任何一个。登录后可查看邀请你的出游。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Outings you're organizing."
+msgstr "你组织的出游。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Everything you've been invited to, plus public outings you can join."
+msgstr "所有邀请你的出游，以及你可以加入的公开出游。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Public outings you can ask to join."
+msgstr "你可以申请加入的公开出游。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Add an email address to your profile so you can reset your password if you ever forget it."
+msgstr "在个人资料中添加邮箱，忘记密码时就能重置。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Add your email"
+msgstr "添加邮箱"
+
+#: outings/templates/outings/outing_list.html
+msgid "Search and filter outings"
+msgstr "搜索和筛选出游"
+
+#: outings/templates/outings/outing_list.html
+#: outings/forms.py
+msgid "Visibility"
+msgstr "可见范围"
+
+#: outings/templates/outings/outing_list.html
+msgid "All"
+msgstr "全部"
+
+#: outings/templates/outings/outing_list.html
+msgid "Mine"
+msgstr "我的"
+
+#: outings/templates/outings/outing_list.html
+msgid "Filters"
+msgstr "筛选"
+
+#: outings/templates/outings/outing_list.html
+msgid "Clear all filters"
+msgstr "清除所有筛选"
+
+#: outings/templates/outings/outing_list.html
+msgid "Apply filters"
+msgstr "应用筛选"
+
+#: outings/templates/outings/outing_list.html
+msgid "%(n)s outing match your filters"
+msgid_plural "%(n)s outings match your filters"
+msgstr[0] "%(n)s 次出游符合筛选条件"
+
+#: outings/templates/outings/outing_list.html
+msgid "%(n)s outing"
+msgid_plural "%(n)s outings"
+msgstr[0] "%(n)s 次出游"
+
+#: outings/templates/outings/outing_list.html
+msgid "Clear filters"
+msgstr "清除筛选"
+
+#: outings/templates/outings/outing_list.html
+msgid "Meeting place:"
+msgstr "集合地点："
+
+#: outings/templates/outings/outing_list.html
+msgid "Activity ideas (%(n)s)"
+msgstr "活动点子（%(n)s）"
+
+#: outings/templates/outings/outing_list.html
+msgid "Requested"
+msgstr "已申请"
+
+#: outings/templates/outings/outing_list.html
+#: outings/models.py
+msgid "Declined"
+msgstr "已拒绝"
+
+#: outings/templates/outings/outing_list.html
+msgid "More actions for %(title)s"
+msgstr "%(title)s 的更多操作"
+
+#: outings/templates/outings/outing_list.html
+msgid "Pending requests"
+msgstr "待处理的请求"
+
+#: outings/templates/outings/outing_list.html
+msgid "Review join requests"
+msgstr "审核加入请求"
+
+#: outings/templates/outings/outing_list.html
+msgid "<a href=\"%(login_url)s?next=%(next_path)s\">Log in</a> or <a href=\"%(register_url)s\">sign up</a> to ask to join."
+msgstr "<a href=\"%(login_url)s?next=%(next_path)s\">登录</a>或<a href=\"%(register_url)s\">注册</a>后即可申请加入。"
+
+#: outings/templates/outings/outing_list.html
+msgid "<strong>%(title)s</strong> and its photos, activities, votes, and join requests will be permanently deleted. This can’t be undone."
+msgstr "<strong>%(title)s</strong> 及其照片、活动、投票和加入请求将被永久删除。此操作无法撤销。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Invite someone to %(title)s"
+msgstr "邀请他人参加 %(title)s"
+
+#: outings/templates/outings/outing_list.html
+msgid "e.g. ben"
+msgstr "例如 ben"
+
+#: outings/templates/outings/outing_list.html
+msgid "They need an account. To pick from your friends instead, <a href=\"%(invite_url)s\">open the full invite page</a>."
+msgstr "对方需要有账户。想从好友中选择，请<a href=\"%(invite_url)s\">打开完整邀请页面</a>。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Send invite"
+msgstr "发送邀请"
+
+#: outings/templates/outings/outing_list.html
+msgid "No outings match these filters."
+msgstr "没有符合筛选条件的出游。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Try a different search term or widen the date range."
+msgstr "试试其他搜索词，或扩大日期范围。"
+
+#: outings/templates/outings/outing_list.html
+msgid "No outings are available yet."
+msgstr "还没有可用的出游。"
+
+#: outings/templates/outings/outing_list.html
+msgid "You haven't organized anything yet. Start one. It takes less than a minute."
+msgstr "你还没有组织过出游。来创建一个吧，不到一分钟。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Nothing here yet. Start one. It takes less than a minute."
+msgstr "这里还没有内容。来创建一个吧，不到一分钟。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Plan your first outing"
+msgstr "计划你的第一次出游"
+
+#: outings/templates/outings/outing_list.html
+msgid "Public outings will show up here as soon as someone shares one."
+msgstr "有人分享公开出游后，会马上显示在这里。"
+
+#: outings/templates/outings/outing_list.html
+msgid "Public outings will show up here. Sign up to plan your own."
+msgstr "公开出游会显示在这里。注册后即可计划你自己的出游。"
+
+#: outings/templates/outings/outing_map.html
+msgid "Upcoming outings you can see that have a pinned meeting place."
+msgstr "你能看到的、已在地图上标记集合地点的近期出游。"
+
+#: outings/templates/outings/outing_map.html
+msgid "%(n)s other upcoming outing has no map coordinates yet."
+msgid_plural "%(n)s other upcoming outings have no map coordinates yet."
+msgstr[0] "另有 %(n)s 次近期出游还没有地图坐标。"
+
+#: outings/templates/outings/outing_map.html
+msgid "List view"
+msgstr "列表视图"
+
+#: outings/templates/outings/outing_map.html
+msgid "Map of upcoming outings"
+msgstr "近期出游地图"
+
+#: outings/templates/outings/outing_map.html
+msgid "Map data &copy; OpenStreetMap contributors. Directions open Google Maps."
+msgstr "地图数据 &copy; OpenStreetMap 贡献者。路线将在 Google 地图中打开。"
+
+#: outings/templates/outings/outing_map.html
+msgid "On the map"
+msgstr "地图上的出游"
+
+#: outings/templates/outings/outing_map.html
+msgid "approximate"
+msgstr "大致位置"
+
+#: outings/templates/outings/outing_map.html
+msgid "Show on map"
+msgstr "在地图上显示"
+
+#: outings/templates/outings/outing_map.html
+#: outings/js_strings.py
+msgid "Directions"
+msgstr "路线"
+
+#: outings/templates/outings/outing_map.html
+msgid "No upcoming outings with map coordinates yet"
+msgstr "还没有带地图坐标的近期出游"
+
+#: outings/templates/outings/outing_map.html
+msgid "Add a meeting place with coordinates or a Google Maps link, or tap <em>Use my location</em> when editing an outing, and it will appear here."
+msgstr "在编辑出游时添加带坐标或 Google 地图链接的集合地点，或点按<em>使用我的位置</em>，它就会显示在这里。"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Same people, new date. Votes and photos start fresh; you'll be the organizer."
+msgstr "同一群人，新的日期。投票和照片重新开始；由你担任组织者。"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Pick the new date. Everything else can change later from the edit page."
+msgstr "选择新日期。其他内容之后都可以在编辑页面修改。"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Starts blank: last time’s deadline doesn’t carry over."
+msgstr "默认留空：上次的截止日期不会沿用。"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Last time: %(place)s"
+msgstr "上次：%(place)s"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "The last outing had no meeting place. Add one after creating it."
+msgstr "上次出游没有集合地点。创建后再添加吧。"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Who"
+msgstr "参加者"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Everyone you tick is invited and notified. It stays public, like last time."
+msgstr "你勾选的每个人都会收到邀请和通知。和上次一样保持公开。"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Everyone you tick is invited and notified. It stays private, like last time."
+msgstr "你勾选的每个人都会收到邀请和通知。和上次一样保持私密。"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Includes everyone in %(circle_name)s."
+msgstr "包括 %(circle_name)s 的所有人。"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Nobody else was on this outing. You can invite people once it's created."
+msgstr "上次出游没有其他人。创建后你可以邀请别人。"
+
+#: outings/templates/outings/outing_plan_next.html
+#: outings/forms.py
+msgid "Carry over ideas"
+msgstr "沿用点子"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Bring back suggestions you didn't get to. They start with no votes."
+msgstr "把上次没来得及做的提议带回来。票数从零开始。"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Create next meetup"
+msgstr "创建下次聚会"
+
+#: outings/templates/outings/profile_detail.html
+msgid "%(n)s friend"
+msgid_plural "%(n)s friends"
+msgstr[0] "%(n)s 位好友"
+
+#: outings/templates/outings/profile_detail.html
+msgid "My friends"
+msgstr "我的好友"
+
+#: outings/templates/outings/profile_detail.html
+msgid "Accept friend request"
+msgstr "接受好友请求"
+
+#: outings/templates/outings/profile_detail.html
+msgid "Add a short bio so friends know it's you."
+msgstr "添加简短介绍，让好友认出你。"
+
+#: outings/templates/outings/profile_detail.html
+msgid "Outings you're organizing"
+msgstr "你组织的出游"
+
+#: outings/templates/outings/profile_detail.html
+msgid "Outings %(name)s is organizing"
+msgstr "%(name)s 组织的出游"
+
+#: outings/templates/outings/profile_detail.html
+msgid "Date to be decided"
+msgstr "日期待定"
+
+#: outings/templates/outings/profile_detail.html
+msgid "You aren't organizing anything yet."
+msgstr "你还没有组织任何出游。"
+
+#: outings/templates/outings/profile_detail.html
+msgid "Plan an outing"
+msgstr "计划出游"
+
+#: outings/templates/outings/profile_detail.html
+msgid "Nothing you can see right now."
+msgstr "目前没有你能看到的内容。"
+
+#: outings/templates/outings/profile_form.html
+msgid "Back to profile"
+msgstr "返回个人资料"
+
+#: outings/templates/outings/profile_form.html
+msgid "Edit your profile"
+msgstr "编辑你的资料"
+
+#: outings/templates/outings/profile_form.html
+msgid "This is what friends see when they look you up."
+msgstr "好友查看你时会看到这些内容。"
+
+#: outings/templates/outings/profile_form.html
+msgid "Save profile"
+msgstr "保存资料"
+
+#: outings/calendar.py
+msgid "Organized by %(name)s"
+msgstr "组织者：%(name)s"
+
+#: outings/calendar.py
+msgid "Outing page: %(url)s"
+msgstr "出游页面：%(url)s"
+
+#: outings/calendar.py
+msgid "Meeting place: %(place)s"
+msgstr "集合地点：%(place)s"
+
+#: outings/calendar.py
+msgid "Directions: %(url)s"
+msgstr "路线：%(url)s"
+
+#: outings/calendar.py
+msgid "Reminder: %(title)s"
+msgstr "提醒：%(title)s"
+
+#: outings/chat.py
+msgid "You're sending messages quickly. Try again in %(n)s second."
+msgid_plural "You're sending messages quickly. Try again in %(n)s seconds."
+msgstr[0] "你发送消息太快了。请在 %(n)s 秒后重试。"
+
+#: outings/chat_views.py
+#: outings/js_strings.py
+msgid "Message deleted."
+msgstr "消息已删除。"
+
+#: outings/chat_views.py
+msgid "That message couldn't be sent."
+msgstr "消息无法发送。"
+
+#: outings/circle_views.py
+msgid "You joined %(circle)s."
+msgstr "你已加入 %(circle)s。"
+
+#: outings/circle_views.py
+msgid "Idea removed."
+msgstr "点子已移除。"
+
+#: outings/circle_views.py
+msgid "“%(name)s” was deleted. Its outings are still there."
+msgstr "“%(name)s”已删除。它的出游仍然保留。"
+
+#: outings/circle_views.py
+msgid "You declined the invitation to %(circle)s."
+msgstr "你已拒绝加入 %(circle)s 的邀请。"
+
+#: outings/circle_views.py
+msgid "Cancelled the invitation for %(name)s."
+msgstr "已取消对 %(name)s 的邀请。"
+
+#: outings/circle_views.py
+msgid "The organizer can't leave their own circle. Delete it instead if it's done."
+msgstr "组织者不能退出自己的圈子。如果不再需要，请删除它。"
+
+#: outings/circle_views.py
+msgid "%(name)s was removed from the circle."
+msgstr "已将 %(name)s 移出圈子。"
+
+#: outings/circle_views.py
+msgid "Circle saved."
+msgstr "圈子已保存。"
+
+#: outings/circle_views.py
+msgid "You're also invited to %(n)s upcoming circle outing."
+msgid_plural "You're also invited to %(n)s upcoming circle outings."
+msgstr[0] "你还受邀参加 %(n)s 次即将到来的圈子出游。"
+
+#: outings/circle_views.py
+msgid "You left “%(name)s”."
+msgstr "你已退出“%(name)s”。"
+
+#: outings/circle_views.py
+msgid "Added “%(title)s” to the bucket list."
+msgstr "已将“%(title)s”添加到心愿清单。"
+
+#: outings/circle_views.py
+msgid "That idea couldn't be added."
+msgstr "无法添加该点子。"
+
+#: outings/circle_views.py
+msgid "Ticked off “%(title)s”."
+msgstr "已将“%(title)s”标为完成。"
+
+#: outings/circle_views.py
+msgid "“%(title)s” is back on the list."
+msgstr "“%(title)s”已放回清单。"
+
+#: outings/circle_views.py
+msgid "“%(name)s” is ready. Add your people next."
+msgstr "“%(name)s”已创建。接下来添加你的伙伴吧。"
+
+#: outings/circle_views.py
+msgid "Invited %(names)s. They'll join %(circle)s once they accept."
+msgstr "已邀请 %(names)s。对方接受后就会加入 %(circle)s。"
+
+#: outings/circle_views.py
+msgid "“%(title)s” has been created and %(n)s circle member invited."
+msgid_plural "“%(title)s” has been created and %(n)s circle members invited."
+msgstr[0] "“%(title)s”已创建，并邀请了 %(n)s 位圈子成员。"
+
+#: outings/circle_views.py
+#: outings/views.py
+msgid "“%(title)s” has been created."
+msgstr "“%(title)s”已创建。"
+
+#: outings/forms.py
+msgid "Another account already uses that email address. If it's yours, use “Forgot your password?” on the login page."
+msgstr "该邮箱已被其他账户使用。如果是你的，请在登录页面使用“忘记密码？”。"
+
+#: outings/forms.py
+msgid "The RSVP deadline cannot be in the past."
+msgstr "报名截止日期不能是过去的日期。"
+
+#: outings/forms.py
+msgid "The RSVP deadline must be on or before the outing's date."
+msgstr "报名截止日期不能晚于出游日期。"
+
+#: outings/forms.py
+msgid "No circle"
+msgstr "不属于圈子"
+
+#: outings/forms.py
+msgid "Shows this outing on the circle's page. It doesn't invite anyone by itself."
+msgstr "在圈子页面显示这次出游。这本身不会邀请任何人。"
+
+#: outings/forms.py
+msgid "New password"
+msgstr "新密码"
+
+#: outings/forms.py
+msgid "Confirm new password"
+msgstr "确认新密码"
+
+#: outings/forms.py
+msgid "Each image must be 5 MB or smaller."
+msgstr "每张图片不能超过 5 MB。"
+
+#: outings/forms.py
+msgid "Used to reset your password if you forget it. Never shown to other members."
+msgstr "用于忘记密码时重置。绝不会向其他会员显示。"
+
+#: outings/forms.py
+msgid "Member's username"
+msgstr "会员的用户名"
+
+#: outings/forms.py
+msgid "Invite friends"
+msgstr "邀请好友"
+
+#: outings/forms.py
+msgid "Current"
+msgstr "当前"
+
+#: outings/forms.py
+msgid "Current and archived"
+msgstr "当前和已归档"
+
+#: outings/forms.py
+msgid "Place"
+msgstr "地点"
+
+#: outings/forms.py
+msgctxt "date range"
+msgid "From"
+msgstr "从"
+
+#: outings/forms.py
+msgctxt "date range"
+msgid "To"
+msgstr "到"
+
+#: outings/forms.py
+msgctxt "filter"
+msgid "Show"
+msgstr "显示"
+
+#: outings/forms.py
+msgid "Message"
+msgstr "消息"
+
+#: outings/forms.py
+msgid "Used to reset your password and, if you opt in, for notification emails. Never shown to other members."
+msgstr "用于重置密码；如果你选择接收，也用于通知邮件。绝不会向其他会员显示。"
+
+#: outings/forms.py
+msgid "Display name"
+msgstr "显示名称"
+
+#: outings/forms.py
+msgid "Add a friend by username"
+msgstr "通过用户名添加好友"
+
+#: outings/forms.py
+msgid "No account found with that username."
+msgstr "找不到使用该用户名的账户。"
+
+#: outings/forms.py
+msgid "More than one account matches that name in different capitals. Pick the right person from the search results."
+msgstr "有多个账户的名称只有大小写不同。请从搜索结果中选择正确的人。"
+
+#: outings/forms.py
+msgid "The end date cannot be before the proposed date."
+msgstr "结束日期不能早于计划日期。"
+
+#: outings/forms.py
+msgid "Meet at the same place"
+msgstr "在同一地点集合"
+
+#: outings/forms.py
+msgid "Circle name"
+msgstr "圈子名称"
+
+#: outings/forms.py
+msgid "What's this group about?"
+msgstr "这个圈子是做什么的？"
+
+#: outings/forms.py
+msgid "Idea"
+msgstr "点子"
+
+#: outings/forms.py
+msgid "Notes"
+msgstr "备注"
+
+#: outings/forms.py
+msgid "Invite circle members"
+msgstr "邀请圈子成员"
+
+#: outings/forms.py
+msgid "Add ideas from the bucket list as activities"
+msgstr "把心愿清单中的点子添加为活动"
+
+#: outings/forms.py
+msgid "Tick the chosen ideas off the bucket list"
+msgstr "在心愿清单中将所选点子标为完成"
+
+#: outings/forms.py
+msgid "People who join the circle later are invited while this outing is upcoming. Untick it for a smaller sub-group outing."
+msgstr "在出游开始前，之后加入圈子的人也会被邀请。小范围出游请取消勾选。"
+
+#: outings/forms.py
+msgid "That image couldn't be processed. Try another file."
+msgstr "无法处理该图片。请换一个文件。"
+
+#: outings/forms.py
+msgid "The proposed date cannot be in the past."
+msgstr "计划日期不能是过去的日期。"
+
+#: outings/forms.py
+msgid "Choose at least one photo."
+msgstr "请至少选择一张照片。"
+
+#: outings/forms.py
+msgid "Give the activity a name."
+msgstr "请给活动起个名字。"
+
+#: outings/forms.py
+msgid "That activity has already been suggested for this outing."
+msgstr "这次出游已经有人提议过该活动。"
+
+#: outings/forms.py
+msgid "Enter a username or pick at least one friend."
+msgstr "请输入用户名，或至少选择一位好友。"
+
+#: outings/forms.py
+#: outings/views.py
+msgid "You already own this outing."
+msgstr "你就是这次出游的组织者。"
+
+#: outings/forms.py
+msgid "That person is already invited."
+msgstr "该用户已受邀。"
+
+#: outings/forms.py
+msgid "That person is already a member."
+msgstr "该用户已是成员。"
+
+#: outings/forms.py
+msgid "The end of the range is before its start."
+msgstr "范围的结束日期早于开始日期。"
+
+#: outings/forms.py
+#: outings/js_strings.py
+msgid "Write something first."
+msgstr "请先写点内容。"
+
+#: outings/forms.py
+msgid "Give each choice a different rank."
+msgstr "请给每个选项不同的名次。"
+
+#: outings/forms.py
+msgid "Add an email address to receive notification emails."
+msgstr "请添加邮箱以接收通知邮件。"
+
+#: outings/forms.py
+msgid "You can't add yourself."
+msgstr "不能添加你自己。"
+
+#: outings/forms.py
+msgid "Give the meetup a name."
+msgstr "请给聚会起个名字。"
+
+#: outings/forms.py
+msgid "Give the circle a name."
+msgstr "请给圈子起个名字。"
+
+#: outings/forms.py
+msgid "That person is already in this circle."
+msgstr "该用户已在这个圈子里。"
+
+#: outings/forms.py
+msgid "That person already has an invitation waiting. They need to accept it."
+msgstr "该用户已有待接受的邀请，需要由对方接受。"
+
+#: outings/forms.py
+msgid "Write the idea first."
+msgstr "请先写下点子。"
+
+#: outings/forms.py
+msgid "That idea is already on the list."
+msgstr "该点子已在清单中。"
+
+#: outings/forms.py
+msgid "Choose no more than %(n)s image."
+msgid_plural "Choose no more than %(n)s images."
+msgstr[0] "最多选择 %(n)s 张图片。"
+
+#: outings/forms.py
+msgid "No reminder"
+msgstr "不提醒"
+
+#: outings/forms.py
+msgid "Choose a rank from the list."
+msgstr "请从列表中选择名次。"
+
+#: outings/forms.py
+msgid "Ranks go from 1 to %(limit)s."
+msgstr "名次范围为 1 到 %(limit)s。"
+
+#: outings/forms.py
+msgid "e.g. Central Park Boathouse, NYC — or paste a Google Maps link"
+msgstr "例如 Central Park Boathouse, NYC，或粘贴 Google 地图链接"
+
+#: outings/forms.py
+msgid "Applies to the photos you add now"
+msgstr "用于这次添加的照片"
+
+#: outings/forms.py
+msgid "Enter their username"
+msgstr "输入对方的用户名"
+
+#: outings/forms.py
+msgid "Search titles, places, activities…"
+msgstr "搜索标题、地点、活动…"
+
+#: outings/forms.py
+msgid "e.g. Brighton"
+msgstr "例如 Brighton"
+
+#: outings/forms.py
+msgid "e.g. kayaking"
+msgstr "例如 划皮艇"
+
+#: outings/forms.py
+msgid "Any status"
+msgstr "任意状态"
+
+#: outings/forms.py
+msgid "Running late? Parked outside? Tell the group…"
+msgstr "要迟到了？车停在外面？告诉大家…"
+
+#: outings/forms.py
+msgid "Their username"
+msgstr "对方的用户名"
+
+#: outings/forms.py
+msgid "e.g. Sunday hikers"
+msgstr "例如 周日徒步队"
+
+#: outings/forms.py
+msgid "e.g. Night market food crawl"
+msgstr "例如 夜市美食之旅"
+
+#: outings/js_strings.py
+msgid "Link copied to your clipboard."
+msgstr "链接已复制到剪贴板。"
+
+#: outings/js_strings.py
+msgid "Couldn't copy automatically. The link is selected: press Ctrl+C (or ⌘C)."
+msgstr "无法自动复制。链接已选中：请按 Ctrl+C（或 ⌘C）。"
+
+#: outings/js_strings.py
+msgid "Sharing isn't available in this browser. The link was copied instead, so you can paste it anywhere."
+msgstr "此浏览器不支持分享。已改为复制链接，你可以粘贴到任何地方。"
+
+#: outings/js_strings.py
+msgid "Sharing isn't available in this browser. Copy the link above to share it."
+msgstr "此浏览器不支持分享。请复制上面的链接来分享。"
+
+#: outings/js_strings.py
+msgid "Couldn't open your device's share sheet. The link was copied instead, so you can paste it anywhere."
+msgstr "无法打开设备的分享面板。已改为复制链接，你可以粘贴到任何地方。"
+
+#: outings/js_strings.py
+msgid "Couldn't open your device's share sheet. Copy the link above to share it."
+msgstr "无法打开设备的分享面板。请复制上面的链接来分享。"
+
+#: outings/js_strings.py
+msgid "This chat isn't available any more. Reload the page."
+msgstr "此聊天已不可用。请重新加载页面。"
+
+#: outings/js_strings.py
+msgid "That message couldn't be sent. Try again."
+msgstr "消息无法发送。请重试。"
+
+#: outings/js_strings.py
+msgid "You seem to be offline, so the message wasn't sent."
+msgstr "你似乎已离线，消息未发送。"
+
+#: outings/js_strings.py
+msgid "That message couldn't be deleted."
+msgstr "无法删除该消息。"
+
+#: outings/js_strings.py
+msgid "You seem to be offline, so the message wasn't deleted."
+msgstr "你似乎已离线，消息未删除。"
+
+#: outings/js_strings.py
+msgid "This is the start of the chat."
+msgstr "这是聊天的开头。"
+
+#: outings/js_strings.py
+msgid "Older messages couldn't be loaded. Try again."
+msgstr "无法加载更早的消息。请重试。"
+
+#: outings/js_strings.py
+msgid "<strong>Drop photos here</strong> or <span class=\"filepond--label-action\">browse</span>"
+msgstr "<strong>将照片拖到这里</strong>或<span class=\"filepond--label-action\">浏览</span>"
+
+#: outings/js_strings.py
+msgid "JPG, PNG, GIF or WebP, up to 5 MB each"
+msgstr "JPG、PNG、GIF 或 WebP，每张不超过 5 MB"
+
+#: outings/js_strings.py
+msgid "<strong>Drop a banner image</strong> or <span class=\"filepond--label-action\">browse</span>"
+msgstr "<strong>拖入横幅图片</strong>或<span class=\"filepond--label-action\">浏览</span>"
+
+#: outings/js_strings.py
+msgid "A wide photo works best, up to 5 MB"
+msgstr "宽幅照片效果最佳，不超过 5 MB"
+
+#: outings/js_strings.py
+msgid "Only JPG, PNG, GIF or WebP images"
+msgstr "仅支持 JPG、PNG、GIF 或 WebP 图片"
+
+#: outings/js_strings.py
+msgid "Use a JPG, PNG, GIF or WebP image"
+msgstr "请使用 JPG、PNG、GIF 或 WebP 图片"
+
+#: outings/js_strings.py
+msgid "This image is over 5 MB"
+msgstr "这张图片超过 5 MB"
+
+#: outings/js_strings.py
+msgid "Images must be 5 MB or smaller"
+msgstr "图片不能超过 5 MB"
+
+#: outings/js_strings.py
+msgid "Some of these files can't be used"
+msgstr "其中部分文件无法使用"
+
+#: outings/js_strings.py
+msgid "Loading"
+msgstr "正在加载"
+
+#: outings/js_strings.py
+msgid "Couldn't load this file"
+msgstr "无法加载此文件"
+
+#: outings/js_strings.py
+msgid "Preparing…"
+msgstr "正在准备…"
+
+#: outings/js_strings.py
+msgid "tap to cancel"
+msgstr "点按取消"
+
+#: outings/js_strings.py
+msgid "tap to retry"
+msgstr "点按重试"
+
+#: outings/js_strings.py
+msgid "Remove"
+msgstr "移除"
+
+#: outings/js_strings.py
+msgid "Too many photos"
+msgstr "照片太多"
+
+#: outings/js_strings.py
+msgid "Total size too large"
+msgstr "总大小过大"
+
+#: outings/js_strings.py
+msgid "Checking the size"
+msgstr "正在检查大小"
+
+#: outings/js_strings.py
+msgid "Size not available"
+msgstr "无法获取大小"
+
+#: outings/js_strings.py
+msgid "Tip: “Use my current location” works over https or on localhost."
+msgstr "提示：“使用我的当前位置”需要通过 https 或在 localhost 上使用。"
+
+#: outings/js_strings.py
+msgid "Location permission was denied. Allow it in your browser settings, or type the place instead."
+msgstr "位置权限被拒绝。请在浏览器设置中允许，或直接输入地点。"
+
+#: outings/js_strings.py
+msgid "Your position isn't available right now. Try again, or type the place instead."
+msgstr "目前无法获取你的位置。请重试，或直接输入地点。"
+
+#: outings/js_strings.py
+msgid "Finding your position took too long. Try again."
+msgstr "定位超时。请重试。"
+
+#: outings/js_strings.py
+msgid "Couldn't get your location."
+msgstr "无法获取你的位置。"
+
+#: outings/js_strings.py
+msgid "Finding your location…"
+msgstr "正在定位…"
+
+#: outings/js_strings.py
+msgid "Location set to your current position."
+msgstr "已设为你当前的位置。"
+
+#: outings/js_strings.py
+msgid "Location set to your current position (accurate to about %(meters)s m)."
+msgstr "已设为你当前的位置（精度约 %(meters)s 米）。"
+
+#: outings/js_strings.py
+msgid "Undo"
+msgstr "撤销"
+
+#: outings/js_strings.py
+msgid "Restored the previous location."
+msgstr "已恢复之前的位置。"
+
+#: outings/js_strings.py
+msgid "approximate: found from the place name"
+msgstr "大致位置：根据地名查找"
+
+#: outings/js_strings.py
+msgid "Zoom in"
+msgstr "放大"
+
+#: outings/js_strings.py
+msgid "Zoom out"
+msgstr "缩小"
+
+#: outings/js_strings.py
+msgid "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors"
+msgstr "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> 贡献者"
+
+#: outings/language.py
+msgid "This password is too short. It must contain at least %d character."
+msgid_plural "This password is too short. It must contain at least %d characters."
+msgstr[0] "密码太短。至少需要 %d 个字符。"
+
+#: outings/language.py
+msgid "mar"
+msgstr "3月"
+
+#: outings/management/commands/send_outing_reminders.py
+msgid "D j M"
+msgstr "n月j日 l"
+
+#: outings/management/commands/send_outing_reminders.py
+msgid "Reminder: %(outing)s is on %(day)s at %(time)s."
+msgstr "提醒：%(outing)s 将于%(day)s %(time)s 开始。"
+
+#: outings/management/commands/send_outing_reminders.py
+msgid "Reminder: %(outing)s is on %(day)s."
+msgstr "提醒：%(outing)s 将于%(day)s进行。"
+
+#: outings/management/commands/send_outing_reminders.py
+msgid "RSVPs for %(outing)s close tomorrow (%(day)s). %(n)s join request waiting for you."
+msgid_plural "RSVPs for %(outing)s close tomorrow (%(day)s). %(n)s join requests waiting for you."
+msgstr[0] "%(outing)s 的报名明天（%(day)s）截止。有 %(n)s 个加入请求等你处理。"
+
+#: outings/management/commands/send_outing_reminders.py
+msgid "RSVPs for %(outing)s close tomorrow (%(day)s)."
+msgstr "%(outing)s 的报名明天（%(day)s）截止。"
+
+#: outings/management/commands/send_outing_reminders.py
+msgid "RSVPs for %(outing)s close tomorrow (%(day)s). Share the link if anyone else wants to come."
+msgstr "%(outing)s 的报名明天（%(day)s）截止。如果还有人想来，请分享链接。"
+
+#: outings/maps.py
+msgid "Google Maps link"
+msgstr "Google 地图链接"
+
+#: outings/maps.py
+msgid "The location can't contain line breaks."
+msgstr "位置不能包含换行。"
+
+#: outings/maps.py
+msgid "Only web links (http/https) or geo: coordinates are allowed. To enter a place, type its name or address instead."
+msgstr "只允许网页链接（http/https）或 geo: 坐标。要输入地点，请直接填写名称或地址。"
+
+#: outings/maps.py
+msgid "Enter a place name, address, coordinates or a map link."
+msgstr "请输入地名、地址、坐标或地图链接。"
+
+#: outings/maps.py
+msgid "Keep the location under %(max)s characters."
+msgstr "位置不能超过 %(max)s 个字符。"
+
+#: outings/maps.py
+msgid "Links can't contain spaces. Paste the link on its own."
+msgstr "链接不能包含空格。请只粘贴链接本身。"
+
+#: outings/maps.py
+msgid "That geo: link has no usable coordinates."
+msgstr "该 geo: 链接没有可用的坐标。"
+
+#: outings/maps.py
+msgid "That doesn't look like a valid link."
+msgstr "这看起来不是有效的链接。"
+
+#: outings/meetups.py
+msgid "%(name)s invited you to %(outing)s (%(circle)s)."
+msgstr "%(name)s 邀请你参加 %(outing)s（%(circle)s）。"
+
+#: outings/meetups.py
+msgid "%(name)s invited you to join the circle %(circle)s."
+msgstr "%(name)s 邀请你加入圈子 %(circle)s。"
+
+#: outings/meetups.py
+msgid "%(name)s planned the next meetup: %(outing)s."
+msgstr "%(name)s 计划了下次聚会：%(outing)s。"
+
+#: outings/meetups.py
+msgid "You're invited to %(outing)s: it includes everyone in %(circle)s."
+msgstr "你受邀参加 %(outing)s：它包含 %(circle)s 的所有人。"
+
+#: outings/meetups.py
+msgid "%(name)s joined your circle %(circle)s."
+msgstr "%(name)s 加入了你的圈子 %(circle)s。"
+
+#: outings/memory_views.py
+msgid "Photo removed."
+msgstr "照片已移除。"
+
+#: outings/memory_views.py
+msgid "The album opens after the outing, or once the organizer marks it as completed."
+msgstr "相册会在出游结束后，或组织者将其标记为已完成后开放。"
+
+#: outings/memory_views.py
+msgid "Some photos didn't fit: the album is full."
+msgstr "部分照片未能添加：相册已满。"
+
+#: outings/memory_views.py
+msgid "Caption saved."
+msgstr "说明已保存。"
+
+#: outings/memory_views.py
+msgid "%(n)s photo added to the album."
+msgid_plural "%(n)s photos added to the album."
+msgstr[0] "已将 %(n)s 张照片添加到相册。"
+
+#: outings/models.py
+msgid "reminder"
+msgstr "提醒"
+
+#: outings/models.py
+msgid "voting style"
+msgstr "投票方式"
+
+#: outings/models.py
+msgid "meeting location"
+msgstr "集合地点"
+
+#: outings/models.py
+msgid "auto-include new circle members"
+msgstr "自动包含圈子新成员"
+
+#: outings/models.py
+msgid "caption"
+msgstr "说明"
+
+#: outings/models.py
+msgid "about me"
+msgstr "关于我"
+
+#: outings/models.py
+msgid "usually around"
+msgstr "常在地区"
+
+#: outings/models.py
+msgid "One vote each"
+msgstr "每人一票"
+
+#: outings/models.py
+msgid "Vote for any number (approval)"
+msgstr "可投任意多项（赞成制）"
+
+#: outings/models.py
+msgid "Rank your top choices"
+msgstr "为你的首选排名"
+
+#: outings/models.py
+msgid "1 hour before"
+msgstr "提前 1 小时"
+
+#: outings/models.py
+msgid "3 hours before"
+msgstr "提前 3 小时"
+
+#: outings/models.py
+msgid "1 day before"
+msgstr "提前 1 天"
+
+#: outings/models.py
+msgid "2 days before"
+msgstr "提前 2 天"
+
+#: outings/models.py
+msgid "1 week before"
+msgstr "提前 1 周"
+
+#: outings/models.py
+msgid "From the location text or link"
+msgstr "来自位置文本或链接"
+
+#: outings/models.py
+msgid "Looked up from the place name"
+msgstr "根据地名查找"
+
+#: outings/models.py
+msgid "Optional. Leave blank for an all-day outing."
+msgstr "选填。全天出游请留空。"
+
+#: outings/models.py
+msgid "Optional. Join requests close after this day. You can still invite people."
+msgstr "选填。过了这一天将不再接受加入请求。你仍可邀请他人。"
+
+#: outings/models.py
+msgid "When to remind everyone who's going."
+msgstr "何时提醒所有参加的人。"
+
+#: outings/models.py
+msgid "A place name or address, coordinates, or a Google Maps (or other map) link."
+msgstr "地名或地址、坐标，或 Google 地图（或其他地图）链接。"
+
+#: outings/models.py
+msgid "Invite people who join the circle later (while this outing is upcoming)."
+msgstr "邀请之后加入圈子的人（在出游开始前）。"
+
+#: outings/models.py
+msgid "Unknown status."
+msgstr "未知状态。"
+
+#: outings/models.py
+msgid "An outing can only be marked completed once it has started."
+msgstr "出游开始后才能标为已完成。"
+
+#: outings/models.py
+msgid "Pending"
+msgstr "待处理"
+
+#: outings/models.py
+msgid "Approved"
+msgstr "已批准"
+
+#: outings/models.py
+msgid "Rejected"
+msgstr "已拒绝"
+
+#: outings/models.py
+msgid "Accepted"
+msgstr "已接受"
+
+#: outings/models.py
+msgid "Cancelled"
+msgstr "已取消"
+
+#: outings/models.py
+msgid "A neighbourhood or city, so friends know where you're based."
+msgstr "社区或城市，让好友知道你在哪一带。"
+
+#: outings/models.py
+msgid "Also email me my notifications (needs an email address)."
+msgstr "同时通过邮件发送通知（需要邮箱地址）。"
+
+#: outings/models.py
+msgid "Invitation"
+msgstr "邀请"
+
+#: outings/models.py
+msgid "Join request"
+msgstr "加入请求"
+
+#: outings/models.py
+msgid "Join request approved"
+msgstr "加入请求已批准"
+
+#: outings/models.py
+msgid "Join request declined"
+msgstr "加入请求被拒绝"
+
+#: outings/models.py
+msgid "New activity"
+msgstr "新活动"
+
+#: outings/models.py
+msgid "New comment"
+msgstr "新评论"
+
+#: outings/models.py
+msgid "Status change"
+msgstr "状态变更"
+
+#: outings/models.py
+msgid "Friend request"
+msgstr "好友请求"
+
+#: outings/models.py
+msgid "Friend request accepted"
+msgstr "好友请求已接受"
+
+#: outings/models.py
+msgid "Added to a circle"
+msgstr "已加入圈子"
+
+#: outings/models.py
+msgid "Circle invitation"
+msgstr "圈子邀请"
+
+#: outings/models.py
+msgid "Joined your circle"
+msgstr "加入了你的圈子"
+
+#: outings/models.py
+msgid "RSVPs closing"
+msgstr "报名即将截止"
+
+#: outings/notifications.py
+msgid "%(name)s added you to the circle %(circle)s."
+msgstr "%(name)s 将你加入了圈子 %(circle)s。"
+
+#: outings/notifications.py
+msgid "You can turn these emails off on your profile."
+msgstr "你可以在个人资料中关闭这些邮件。"
+
+#: outings/sharing.py
+msgid "Join me for “%(title)s” on Our Little Circle"
+msgstr "在 Our Little Circle 和我一起参加“%(title)s”"
+
+#: outings/views.py
+msgid "Activity removed."
+msgstr "活动已移除。"
+
+#: outings/views.py
+msgid "%(outing)s is now %(status)s."
+msgstr "%(outing)s 的状态现在是：%(status)s。"
+
+#: outings/views.py
+msgid "Comment removed."
+msgstr "评论已移除。"
+
+#: outings/views.py
+msgid "%(name)s accepted your friend request."
+msgstr "%(name)s 接受了你的好友请求。"
+
+#: outings/views.py
+msgid "This outing is archived, so it's read-only. The organizer can unarchive it."
+msgstr "这次出游已归档，为只读。组织者可以取消归档。"
+
+#: outings/views.py
+msgid "We couldn't look up that short map link, so there's no map preview yet. Save again later to retry, or paste the full Google Maps link or address."
+msgstr "我们无法解析该地图短链接，所以暂时没有地图预览。稍后再次保存可重试，或粘贴完整的 Google 地图链接或地址。"
+
+#: outings/views.py
+msgid "“%(title)s” was deleted."
+msgstr "“%(title)s”已删除。"
+
+#: outings/views.py
+msgid "This outing uses ranked voting: rank your choices below."
+msgstr "这次出游使用排名投票：请在下面给选项排名。"
+
+#: outings/views.py
+msgid "This outing is archived and isn't taking new members."
+msgstr "这次出游已归档，不再接受新成员。"
+
+#: outings/views.py
+msgid "That button didn't send a valid choice. Reload the page and try again."
+msgstr "该按钮没有发送有效选项。请重新加载页面后重试。"
+
+#: outings/views.py
+msgid "You can't remove yourself from your own outing."
+msgstr "你不能把自己移出自己的出游。"
+
+#: outings/views.py
+msgid "%(name)s was removed from the outing."
+msgstr "已将 %(name)s 移出这次出游。"
+
+#: outings/views.py
+msgid "This outing doesn't use ranked voting."
+msgstr "这次出游不使用排名投票。"
+
+#: outings/views.py
+msgid "Your ranking was saved."
+msgstr "你的排名已保存。"
+
+#: outings/views.py
+msgid "Your ranking was cleared."
+msgstr "你的排名已清除。"
+
+#: outings/views.py
+msgid "Comment added."
+msgstr "评论已添加。"
+
+#: outings/views.py
+msgid "Marked %(n)s notification as read."
+msgid_plural "Marked %(n)s notifications as read."
+msgstr[0] "已将 %(n)s 条通知标为已读。"
+
+#: outings/views.py
+msgid "We couldn't find that place on the map, so it won't appear on the outings map. Add a city, paste a map link, or use coordinates."
+msgstr "我们在地图上找不到该地点，所以它不会显示在出游地图上。请加上城市名、粘贴地图链接或使用坐标。"
+
+#: outings/views.py
+msgid "Changes saved."
+msgstr "更改已保存。"
+
+#: outings/views.py
+msgid "This outing is already archived."
+msgstr "这次出游已经归档。"
+
+#: outings/views.py
+msgid "%(name)s commented on “%(activity)s” (%(outing)s)."
+msgstr "%(name)s 评论了“%(activity)s”（%(outing)s）。"
+
+#: outings/views.py
+msgid "Profile saved."
+msgstr "资料已保存。"
+
+#: outings/views.py
+msgid "You and %(name)s are now friends."
+msgstr "你和 %(name)s 现在是好友了。"
+
+#: outings/views.py
+msgid "Friend request declined."
+msgstr "已拒绝好友请求。"
+
+#: outings/views.py
+msgid "%(name)s was removed from your friends."
+msgstr "已将 %(name)s 从好友中移除。"
+
+#: outings/views.py
+msgid "You aren't friends with %(name)s."
+msgstr "你和 %(name)s 不是好友。"
+
+#: outings/views.py
+msgid "Welcome to the circle, %(name)s!"
+msgstr "欢迎加入，%(name)s！"
+
+#: outings/views.py
+msgid "QR code for %(title)s"
+msgstr "%(title)s 的二维码"
+
+#: outings/views.py
+msgid "“%(title)s” is on the calendar and %(n)s person was invited."
+msgid_plural "“%(title)s” is on the calendar and %(n)s people were invited."
+msgstr[0] "“%(title)s”已安排好，并邀请了 %(n)s 人。"
+
+#: outings/views.py
+msgid "“%(title)s” is on the calendar."
+msgstr "“%(title)s”已安排好。"
+
+#: outings/views.py
+msgid "%(name)s suggested “%(activity)s” for %(outing)s."
+msgstr "%(name)s 为 %(outing)s 提议了“%(activity)s”。"
+
+#: outings/views.py
+msgid "Suggested “%(name)s”."
+msgstr "已提议“%(name)s”。"
+
+#: outings/views.py
+msgid "You're already invited to this outing."
+msgstr "你已受邀参加这次出游。"
+
+#: outings/views.py
+msgid "You're in! %(name)s approved your request to join %(outing)s."
+msgstr "你可以参加了！%(name)s 批准了你加入 %(outing)s 的请求。"
+
+#: outings/views.py
+msgid "Your request to join %(outing)s was declined."
+msgstr "你加入 %(outing)s 的请求被拒绝。"
+
+#: outings/views.py
+msgid "%(name)s's request was approved."
+msgstr "已批准 %(name)s 的请求。"
+
+#: outings/views.py
+msgid "%(name)s's request was rejected."
+msgstr "已拒绝 %(name)s 的请求。"
+
+#: outings/views.py
+msgid "%(name)s invited you to %(outing)s."
+msgstr "%(name)s 邀请你参加 %(outing)s。"
+
+#: outings/views.py
+msgid "Invited %(names)s."
+msgstr "已邀请 %(names)s。"
+
+#: outings/views.py
+msgid "It's already %(status)s."
+msgstr "当前状态已经是：%(status)s。"
+
+#: outings/views.py
+msgid "Marked as %(status)s."
+msgstr "已标为：%(status)s。"
+
+#: outings/views.py
+msgid "Only past or completed outings can be archived."
+msgstr "只有已过去或已完成的出游才能归档。"
+
+#: outings/views.py
+msgid "“%(title)s” is back in your current outings."
+msgstr "“%(title)s”已回到你当前的出游中。"
+
+#: outings/views.py
+msgid "You're already friends with %(name)s."
+msgstr "你和 %(name)s 已经是好友。"
+
+#: outings/views.py
+msgid "Friend request cancelled."
+msgstr "已取消好友请求。"
+
+#: outings/views.py
+msgid "The voting style changed, so %(n)s earlier vote was cleared."
+msgid_plural "The voting style changed, so %(n)s earlier votes were cleared."
+msgstr[0] "投票方式已更改，之前的 %(n)s 票已清除。"
+
+#: outings/views.py
+msgid "“%(title)s” was archived."
+msgstr "“%(title)s”已归档。"
+
+#: outings/views.py
+msgid "Invalid comment."
+msgstr "评论无效。"
+
+#: outings/views.py
+msgid "Invalid username."
+msgstr "用户名无效。"
+
+#: outings/views.py
+msgid "Your request to %(name)s is still pending."
+msgstr "你发给 %(name)s 的请求仍在等待中。"
+
+#: outings/views.py
+msgid "%(name)s sent you a friend request."
+msgstr "%(name)s 向你发送了好友请求。"
+
+#: outings/views.py
+msgid "RSVPs for this outing closed on %(date)s. Ask the organizer if you'd still like to come."
+msgstr "这次出游的报名已于%(date)s截止。如果仍想参加，请联系组织者。"
+
+#: outings/views.py
+msgid "%(name)s asked to join %(outing)s."
+msgstr "%(name)s 申请加入 %(outing)s。"
+
+#: outings/views.py
+msgid "Join request sent to the organizer."
+msgstr "加入请求已发送给组织者。"
+
+#: outings/views.py
+msgid "Friend request sent to %(name)s."
+msgstr "已向 %(name)s 发送好友请求。"
+
+#: outings/views.py
+msgid "You're already a member of this outing."
+msgstr "你已经是这次出游的成员。"
+
+#: outings/views.py
+msgid "The organizer declined your request."
+msgstr "组织者拒绝了你的请求。"
+
+#: outings/views.py
+msgid "Your join request is still pending."
+msgstr "你的加入请求仍在等待处理。"

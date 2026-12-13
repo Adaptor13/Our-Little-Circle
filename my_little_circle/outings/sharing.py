@@ -9,9 +9,11 @@ never in templates. Nothing here makes a network call.
 
 from urllib.parse import quote, urlencode
 
+from django.utils.translation import gettext as _
+
 
 def share_message(outing):
-    return f"Join me for “{outing.title}” on Our Little Circle"
+    return _("Join me for “%(title)s” on Our Little Circle") % {"title": outing.title}
 
 
 def email_share_href(url, title, text):

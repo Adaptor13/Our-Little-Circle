@@ -15,6 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from outings import views
+from outings.language import switch_language
 from django.contrib import admin
 from django.urls import include, path
 from django.conf import settings
@@ -36,8 +37,8 @@ urlpatterns = [
     ),
     path("accounts/", include("django.contrib.auth.urls")),
     path("accounts/register/", views.register, name="register"),
-    # POST-only set_language view (name "set_language") for the header switcher.
-    path("i18n/", include("django.conf.urls.i18n")),
+    # POST-only, for the header switcher: Django's set_language + Profile.language.
+    path("i18n/setlang/", switch_language, name="set_language"),
     path("", include("outings.urls")),
 ]
 

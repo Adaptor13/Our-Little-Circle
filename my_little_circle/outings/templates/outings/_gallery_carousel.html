@@ -1,36 +1,24 @@
-{% load outings_extras %}{% comment %}
-Photo gallery for the outing detail page. Expects: outing, photos.
-hero=True renders it edge-to-edge as the page cover; otherwise it sits in a card.
+{% load i18n outings_extras %}{% comment %}
+The slides inside the Memories viewer (_memories.html). Expects: outing, photos.
 {% endcomment %}
-<div id="outingGallery{{ outing.public_id }}" class="carousel slide gallery{% if hero %} gallery-hero{% endif %}" data-bs-interval="false">
+<div id="outingGallery{{ outing.public_id }}" class="carousel slide gallery" data-bs-interval="false">
     <div class="carousel-inner">
         {% for photo in photos %}
             <div class="carousel-item{% if forloop.first %} active{% endif %}">
-                <img src="{{ photo.image.url }}" class="d-block w-100" alt="{{ photo.alt_text|default:outing.title }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+                <img src="{{ photo.image.url }}" class="d-block w-100" alt="{{ photo.alt_text|default:outing.title }}" loading="lazy">
                 <div class="gallery-overlay">
-                    {% if photo.alt_text %}<span class="gallery-caption" data-testid="photo-caption">{{ photo.alt_text }}</span>{% endif %}
+                    <span class="gallery-caption">{% if photo.alt_text %}{{ photo.alt_text }}<br>{% endif %}<small>{% blocktranslate trimmed with name=photo.uploaded_by|display_name|default:_("a former member") %}Added by {{ name }}{% endblocktranslate %}</small></span>
                     {% if photos|length > 1 %}<span class="gallery-counter">{{ forloop.counter }} / {{ photos|length }}</span>{% endif %}
                 </div>
             </div>
         {% endfor %}
     </div>
     {% if photos|length > 1 %}
-        <button class="carousel-control-prev" type="button" data-bs-target="#outingGallery{{ outing.public_id }}" data-bs-slide="prev" aria-label="Previous photo">
+        <button class="carousel-control-prev" type="button" data-bs-target="#outingGallery{{ outing.public_id }}" data-bs-slide="prev" aria-label="{% translate "Previous photo" %}">
             <span class="gallery-arrow">{% icon "chevron-left" 20 %}</span>
         </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#outingGallery{{ outing.public_id }}" data-bs-slide="next" aria-label="Next photo">
+        <button class="carousel-control-next" type="button" data-bs-target="#outingGallery{{ outing.public_id }}" data-bs-slide="next" aria-label="{% translate "Next photo" %}">
             <span class="gallery-arrow">{% icon "chevron-right" 20 %}</span>
         </button>
     {% endif %}
 </div>
-{% if photos|length > 1 %}
-    <div class="gallery-thumbs{% if hero %} px-3 px-md-4 pt-3{% else %} mt-2{% endif %}" role="group" aria-label="Choose a photo">
-        {% for photo in photos %}
-            <button type="button" data-bs-target="#outingGallery{{ outing.public_id }}" data-bs-slide-to="{{ forloop.counter0 }}"
-                    class="gallery-thumb{% if forloop.first %} active{% endif %}"{% if forloop.first %} aria-current="true"{% endif %}
-                    aria-label="Show photo {{ forloop.counter }}{% if photo.alt_text %}: {{ photo.alt_text }}{% endif %}">
-                <img src="{{ photo.thumbnail_url }}" alt="" loading="lazy">
-            </button>
-        {% endfor %}
-    </div>
-{% endif %}

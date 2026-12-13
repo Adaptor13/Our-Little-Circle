@@ -79,9 +79,10 @@ class UploadFlowTests(MediaTestCase):
         self.client.post(reverse("outing_create"), data)
         return Outing.objects.get(title="Trip")
 
-    def test_gallery_upload_creates_thumbnails_next_to_photos(self):
-        outing = self.create(outing_images=[make_image("a.png", size=(1200, 900))])
-        photo = outing.images.get()
+    def test_thumbnail_is_stored_next_to_the_photo(self):
+        outing = self.make_outing()
+        photo = OutingImage.objects.create(outing=outing, image=make_image("a.png", size=(1200, 900)))
+        self.assertTrue(photo.generate_thumbnail())
         self.assertTrue(photo.thumbnail.name.startswith(f"outing_images/{outing.pk}/"))
         self.assertTrue(photo.thumbnail.name.endswith("_thumb.png"))
         self.assertTrue(os.path.exists(media_path(photo.thumbnail.name)))
@@ -91,20 +92,6 @@ class UploadFlowTests(MediaTestCase):
         outing = self.create(banner_image=jpeg_with_exif())
         with Image.open(media_path(outing.banner_image.name)) as image:
             self.assertEqual(dict(image.getexif()), {})
-
-    def test_deleting_photo_removes_thumbnail_and_empty_folder(self):
-        outing = self.create(outing_images=[make_image()])
-        photo = outing.images.get()
-        thumb = media_path(photo.thumbnail.name)
-        with self.captureOnCommitCallbacks(execute=True):
-            self.client.post(reverse("outing_image_delete", args=[outing.public_id, photo.pk]))
-        self.assertFalse(os.path.exists(thumb))
-        self.assertFalse(os.path.exists(media_path(f"outing_images/{outing.pk}")))
-
-    def test_list_card_uses_thumbnail(self):
-        outing = self.create(outing_images=[make_image()])
-        response = self.client.get(reverse("outing_list"))
-        self.assertContains(response, outing.images.get().thumbnail.url)
 
     def test_thumbnail_falls_back_to_full_image(self):
         outing = self.make_outing()
@@ -119,55 +106,3 @@ class UploadFlowTests(MediaTestCase):
         photo.refresh_from_db()
         self.assertTrue(photo.thumbnail)
         self.assertIn("made: 1", out.getvalue())
-
-
-class GalleryCaptionOrderTests(MediaTestCase):
-    def setUp(self):
-        self.outing = self.make_outing(visibility=Outing.PUBLIC)
-        self.photos = [
-            OutingImage.objects.create(outing=self.outing, image=make_image(), position=i)
-            for i in range(3)
-        ]
-        self.url = reverse("outing_gallery_update", args=[self.outing.public_id])
-
-    def test_owner_saves_captions_and_order(self):
-        a, b, c = self.photos
-        self.login(self.owner)
-        response = self.client.post(self.url, {
-            f"alt_text-{a.pk}": "  Sunset   over the bay ",
-            f"position-{a.pk}": "3", f"position-{b.pk}": "1", f"position-{c.pk}": "2",
-        })
-        self.assertRedirects(response, f"{reverse('outing_update', args=[self.outing.public_id])}#gallery",
-                             fetch_redirect_response=False)
-        self.assertEqual(list(self.outing.images.all()), [b, c, a])
-        self.assertEqual([p.position for p in self.outing.images.all()], [0, 1, 2])
-        a.refresh_from_db()
-        self.assertEqual(a.alt_text, "Sunset over the bay")
-
-        detail = self.client.get(reverse("outing_detail", args=[self.outing.public_id]))
-        self.assertContains(detail, 'alt="Sunset over the bay"')
-        self.assertContains(detail, 'data-testid="photo-caption"')
-
-    def test_blank_or_bad_positions_keep_current_order(self):
-        a, b, c = self.photos
-        self.login(self.owner)
-        self.client.post(self.url, {f"position-{a.pk}": "oops", f"position-{c.pk}": "1"})
-        self.assertEqual(list(self.outing.images.all()), [c, a, b])
-
-    def test_captions_are_truncated(self):
-        self.login(self.owner)
-        self.client.post(self.url, {f"alt_text-{self.photos[0].pk}": "x" * 500})
-        self.photos[0].refresh_from_db()
-        self.assertEqual(len(self.photos[0].alt_text), 200)
-
-    def test_only_owner_and_post(self):
-        self.login(self.friend)
-        self.assertEqual(self.client.post(self.url, {}).status_code, 404)
-        self.login(self.owner)
-        self.assertEqual(self.client.get(self.url).status_code, 405)
-
-    def test_edit_page_shows_caption_inputs(self):
-        self.login(self.owner)
-        response = self.client.get(reverse("outing_update", args=[self.outing.public_id]))
-        self.assertContains(response, f'name="alt_text-{self.photos[0].pk}"')
-        self.assertContains(response, 'id="galleryGrid"')

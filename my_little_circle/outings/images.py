@@ -1,14 +1,14 @@
 """Upload processing: downscale originals, strip metadata, make thumbnails.
 
 ``optimise_upload`` runs during form validation (forms.py) on every new
-banner and gallery photo. It
+banner and Memories photo. It
 - applies the EXIF orientation, then re-encodes the image *without* EXIF
   metadata, so camera GPS positions never reach the server's media folder;
 - shrinks anything larger than ``MAX_DIMENSION`` on its longest side;
 - leaves animated GIF/WebP files untouched (re-encoding would drop frames).
 
-``make_thumbnail`` produces the small ``OutingImage.thumbnail`` used on list
-cards and the edit page's gallery grid.
+``make_thumbnail`` produces the small ``OutingImage.thumbnail`` used in the
+Memories grid on the outing page.
 """
 
 from io import BytesIO

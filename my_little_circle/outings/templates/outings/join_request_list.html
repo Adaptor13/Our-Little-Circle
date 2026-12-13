@@ -1,15 +1,15 @@
 {% extends "outings/base.html" %}
-{% load outings_extras %}
+{% load i18n outings_extras %}
 
-{% block title %}Join requests | Our Little Circle{% endblock %}
+{% block title %}{% translate "Join requests" %} | Our Little Circle{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="mb-4">
-            <a href="{% url 'outing_detail' outing.public_id %}" class="btn btn-ghost btn-sm ps-1 mb-2">{% icon "arrow-left" 16 %} Back to {{ outing.title }}</a>
-            <h1 class="page-title">Join requests</h1>
-            <p class="page-subtitle">People who asked to join <strong>{{ outing.title }}</strong>. Approved members can vote and comment, and everyone is notified of your decision.</p>
+            <a href="{% url 'outing_detail' outing.public_id %}" class="btn btn-ghost btn-sm ps-1 mb-2">{% icon "arrow-left" 16 %} {% blocktranslate trimmed with title=outing.title %}Back to {{ title }}{% endblocktranslate %}</a>
+            <h1 class="page-title">{% translate "Join requests" %}</h1>
+            <p class="page-subtitle">{% blocktranslate trimmed with title=outing.title %}People who asked to join <strong>{{ title }}</strong>. Approved members can vote and comment, and everyone is notified of your decision.{% endblocktranslate %}</p>
         </div>
 
         <section class="surface overflow-hidden">
@@ -19,16 +19,16 @@
                         {% avatar join_request.user "md" %}
                         <div class="min-w-0 flex-grow-1">
                             <a href="{% url 'profile_detail' join_request.user.username %}" class="link-quiet fw-550 d-block text-truncate">{{ join_request.user|display_name }}</a>
-                            <span class="small text-muted">@{{ join_request.user.username }}, asked {{ join_request.created_at|timesince }} ago</span>
+                            <span class="small text-muted">{% blocktranslate trimmed with username=join_request.user.username when=join_request.created_at|timesince %}@{{ username }}, asked {{ when }} ago{% endblocktranslate %}</span>
                         </div>
                         <div class="row-actions">
                             <form method="post" action="{% url 'review_join_request' outing.public_id join_request.id %}" class="m-0">
                                 {% csrf_token %}
-                                <button type="submit" name="action" value="approve" class="btn btn-primary btn-sm">{% icon "check" 15 %} Approve</button>
+                                <button type="submit" name="action" value="approve" class="btn btn-primary btn-sm">{% icon "check" 15 %} {% translate "Approve" %}</button>
                             </form>
                             <form method="post" action="{% url 'review_join_request' outing.public_id join_request.id %}" class="m-0">
                                 {% csrf_token %}
-                                <button type="submit" name="action" value="reject" class="btn btn-light btn-sm" data-confirm="Decline {{ join_request.user|display_name }}'s request? They won't be able to ask again.">Decline</button>
+                                <button type="submit" name="action" value="reject" class="btn btn-light btn-sm" data-confirm="{% blocktranslate trimmed with name=join_request.user|display_name %}Decline {{ name }}'s request? They won't be able to ask again.{% endblocktranslate %}">{% translate "Decline" %}</button>
                             </form>
                         </div>
                     </li>
@@ -36,8 +36,8 @@
                     <li class="d-block">
                         <div class="empty-state">
                             <div class="empty-icon">{% icon "inbox" %}</div>
-                            <h2>No pending requests</h2>
-                            <p class="mb-0">When someone asks to join this public outing, they'll appear here and you'll get a notification.</p>
+                            <h2>{% translate "No pending requests" %}</h2>
+                            <p class="mb-0">{% translate "When someone asks to join this public outing, they'll appear here and you'll get a notification." %}</p>
                         </div>
                     </li>
                 {% endfor %}

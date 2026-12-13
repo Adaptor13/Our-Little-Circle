@@ -19,7 +19,7 @@ from .models import (
     Outing,
     display_name,
 )
-from .notifications import notify
+from .notifications import notice, notify
 
 # Copied as-is from the source outing. Location is handled separately so its
 # derived fields (map link, coordinates) come along without a network lookup.
@@ -59,7 +59,7 @@ def plan_next_outing(source, user, cleaned):
     """Create the next meetup after ``source`` for ``user`` (the new owner).
 
     ``cleaned`` is ``NextMeetupForm.cleaned_data``. Votes, comments, join
-    requests, the banner and gallery photos are *not* copied: the new outing
+    requests, the banner and Memories photos are *not* copied: the new outing
     starts fresh, and no media file is ever shared between two outings.
     """
     with transaction.atomic():
@@ -90,7 +90,10 @@ def plan_next_outing(source, user, cleaned):
         notify(
             invitees,
             Notification.INVITED,
-            f"{display_name(user)} planned the next meetup: {outing.title}.",
+            notice(
+                "%(name)s planned the next meetup: %(outing)s.",
+                name=display_name(user), outing=outing.title,
+            ),
             actor=user,
             outing=outing,
             url=outing.get_absolute_url(),
@@ -113,7 +116,10 @@ def finish_circle_outing(outing, circle, user, options):
     notify(
         invitees,
         Notification.INVITED,
-        f"{display_name(user)} invited you to {outing.title} ({circle.name}).",
+        notice(
+            "%(name)s invited you to %(outing)s (%(circle)s).",
+            name=display_name(user), outing=outing.title, circle=circle.name,
+        ),
         actor=user,
         outing=outing,
         url=outing.get_absolute_url(),
@@ -162,7 +168,10 @@ def auto_invite_new_circle_members(circle, people, *, actor=None, today=None):
         notify(
             newcomers,
             Notification.INVITED,
-            f"You're invited to {outing.title}: it includes everyone in {circle.name}.",
+            notice(
+                "You're invited to %(outing)s: it includes everyone in %(circle)s.",
+                outing=outing.title, circle=circle.name,
+            ),
             actor=actor,
             outing=outing,
             url=outing.get_absolute_url(),
@@ -199,7 +208,10 @@ def invite_to_circle(circle, people, inviter):
     notify(
         people,
         Notification.CIRCLE_INVITED,
-        f"{display_name(inviter)} invited you to join the circle {circle.name}.",
+        notice(
+            "%(name)s invited you to join the circle %(circle)s.",
+            name=display_name(inviter), circle=circle.name,
+        ),
         actor=inviter,
         url=reverse("circle_list") + "#invites",
     )
@@ -228,7 +240,10 @@ def accept_circle_invitation(invitation):
         notify(
             [circle.owner],
             Notification.CIRCLE_JOINED,
-            f"{display_name(user)} joined your circle {circle.name}.",
+            notice(
+                "%(name)s joined your circle %(circle)s.",
+                name=display_name(user), circle=circle.name,
+            ),
             actor=user,
             url=circle.get_absolute_url(),
         )

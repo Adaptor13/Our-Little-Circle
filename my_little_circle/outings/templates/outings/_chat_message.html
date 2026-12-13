@@ -9,7 +9,7 @@
             {% else %}
                 <a href="{% url 'profile_detail' message.author.username %}" class="chat-author link-quiet">{{ message.author|display_name }}</a>
             {% endif %}
-            <time datetime="{{ message.created_at|date:'c' }}" title="{{ message.created_at|date:'M j, Y, g:i A' }}">{{ message.created_at|date:"M j, g:i A" }}</time>
+            <time datetime="{{ message.created_at|date:'c' }}" title="{{ message.created_at|date:_('M j, Y, g:i A') }}">{{ message.created_at|date:_("M j, g:i A") }}</time>
             {% if message.author_id == user.id or is_owner %}
                 <form method="post" action="{% url 'outing_chat_delete' outing.public_id message.id %}" class="chat-delete m-0" data-chat-delete data-no-busy>
                     {% csrf_token %}

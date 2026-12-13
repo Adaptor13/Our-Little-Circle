@@ -1,21 +1,21 @@
 {% extends "outings/base.html" %}
-{% load outings_extras %}
+{% load i18n outings_extras %}
 
-{% block title %}Plan the next meetup | Our Little Circle{% endblock %}
+{% block title %}{% translate "Plan the next meetup" %} | Our Little Circle{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-12 col-lg-9 col-xl-8">
         <div class="mb-4">
-            <a href="{% url 'outing_detail' source.public_id %}" class="btn btn-ghost btn-sm ps-1 mb-2">{% icon "arrow-left" 16 %} Back to {{ source.title }}</a>
-            <h1 class="page-title">Plan the next meetup</h1>
-            <p class="page-subtitle">Same people, new date. Votes and photos start fresh; you'll be the organizer.</p>
+            <a href="{% url 'outing_detail' source.public_id %}" class="btn btn-ghost btn-sm ps-1 mb-2">{% icon "arrow-left" 16 %} {% blocktranslate trimmed with title=source.title %}Back to {{ title }}{% endblocktranslate %}</a>
+            <h1 class="page-title">{% translate "Plan the next meetup" %}</h1>
+            <p class="page-subtitle">{% translate "Same people, new date. Votes and photos start fresh; you'll be the organizer." %}</p>
         </div>
 
         {% if form.errors %}
             <div class="alert alert-danger" role="alert">
                 {% icon "alert" %}
-                <div><strong>Please fix the highlighted fields.</strong>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+                <div><strong>{% translate "Please fix the highlighted fields." %}</strong>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
             </div>
         {% endif %}
 
@@ -23,41 +23,41 @@
             {% csrf_token %}
 
             <section class="form-section surface">
-                <header class="form-section-head"><div><h2>When</h2><p>Pick the new date. Everything else can change later from the edit page.</p></div></header>
+                <header class="form-section-head"><div><h2>{% translate "When" %}</h2><p>{% translate "Pick the new date. Everything else can change later from the edit page." %}</p></div></header>
                 <div class="form-section-body">
                     <div class="field mb-3">
-                        <label for="{{ form.title.id_for_label }}" class="form-label">Title</label>
+                        <label for="{{ form.title.id_for_label }}" class="form-label">{% translate "Title" %}</label>
                         {{ form.title }}
                         {{ form.title.errors }}
                     </div>
                     <div class="row g-3">
                         <div class="col-sm-6 field">
-                            <label for="{{ form.proposed_date.id_for_label }}" class="form-label">Date</label>
+                            <label for="{{ form.proposed_date.id_for_label }}" class="form-label">{% translate "Date" %}</label>
                             {{ form.proposed_date }}
                             {{ form.proposed_date.errors }}
                         </div>
                         <div class="col-sm-6 field">
-                            <label for="{{ form.end_date.id_for_label }}" class="form-label">End date <span class="optional">(optional)</span></label>
+                            <label for="{{ form.end_date.id_for_label }}" class="form-label">{% translate "End date" %} <span class="optional">{% translate "(optional)" %}</span></label>
                             {{ form.end_date }}
                             {{ form.end_date.errors }}
                         </div>
                         <div class="col-sm-6 field">
-                            <label for="{{ form.start_time.id_for_label }}" class="form-label">Start time <span class="optional">(optional)</span></label>
+                            <label for="{{ form.start_time.id_for_label }}" class="form-label">{% translate "Start time" %} <span class="optional">{% translate "(optional)" %}</span></label>
                             {{ form.start_time }}
                             {{ form.start_time.errors }}
                         </div>
                         <div class="col-sm-6 field">
-                            <label for="{{ form.rsvp_deadline.id_for_label }}" class="form-label">RSVP by <span class="optional">(optional)</span></label>
+                            <label for="{{ form.rsvp_deadline.id_for_label }}" class="form-label">{% translate "RSVP by" %} <span class="optional">{% translate "(optional)" %}</span></label>
                             {{ form.rsvp_deadline }}
                             {{ form.rsvp_deadline.errors }}
-                            <div class="form-text">Starts blank: last time’s deadline doesn’t carry over.</div>
+                            <div class="form-text">{% translate "Starts blank: last time’s deadline doesn’t carry over." %}</div>
                         </div>
                     </div>
                 </div>
             </section>
 
             <section class="form-section surface">
-                <header class="form-section-head"><div><h2>Where</h2><p>{% if source.location %}Last time: {{ source.map_location.label }}{% else %}The last outing had no meeting place. Add one after creating it.{% endif %}</p></div></header>
+                <header class="form-section-head"><div><h2>{% translate "Where" %}</h2><p>{% if source.location %}{% blocktranslate trimmed with place=source.map_location.label %}Last time: {{ place }}{% endblocktranslate %}{% else %}{% translate "The last outing had no meeting place. Add one after creating it." %}{% endif %}</p></div></header>
                 <div class="form-section-body">
                     <div class="form-check">
                         {{ form.keep_location }}
@@ -67,7 +67,7 @@
             </section>
 
             <section class="form-section surface">
-                <header class="form-section-head"><div><h2>Who</h2><p>Everyone you tick is invited and notified. It stays {{ source.get_visibility_display|lower }}, like last time.</p></div></header>
+                <header class="form-section-head"><div><h2>{% translate "Who" %}</h2><p>{% if source.visibility == "public" %}{% translate "Everyone you tick is invited and notified. It stays public, like last time." %}{% else %}{% translate "Everyone you tick is invited and notified. It stays private, like last time." %}{% endif %}</p></div></header>
                 <div class="form-section-body">
                     {% if form.fields.members.queryset.exists %}
                         <fieldset class="field">
@@ -81,17 +81,17 @@
                                 {% endfor %}
                             </div>
                             {{ form.members.errors }}
-                            {% if form.circle %}<div class="form-text">Includes everyone in {{ form.circle.name }}.</div>{% endif %}
+                            {% if form.circle %}<div class="form-text">{% blocktranslate trimmed with circle_name=form.circle.name %}Includes everyone in {{ circle_name }}.{% endblocktranslate %}</div>{% endif %}
                         </fieldset>
                     {% else %}
-                        <p class="small text-muted mb-0">Nobody else was on this outing. You can invite people once it's created.</p>
+                        <p class="small text-muted mb-0">{% translate "Nobody else was on this outing. You can invite people once it's created." %}</p>
                     {% endif %}
                 </div>
             </section>
 
             {% if form.fields.activities.queryset.exists %}
                 <section class="form-section surface">
-                    <header class="form-section-head"><div><h2>Carry over ideas</h2><p>Bring back suggestions you didn't get to. They start with no votes.</p></div></header>
+                    <header class="form-section-head"><div><h2>{% translate "Carry over ideas" %}</h2><p>{% translate "Bring back suggestions you didn't get to. They start with no votes." %}</p></div></header>
                     <div class="form-section-body">
                         <fieldset class="field">
                             <legend class="visually-hidden">{{ form.activities.label }}</legend>
@@ -110,8 +110,8 @@
             {% endif %}
 
             <div class="form-actions">
-                <a href="{% url 'outing_detail' source.public_id %}" class="btn btn-light">Cancel</a>
-                <button type="submit" class="btn btn-primary" data-busy-text="Creating…">{% icon "calendar" 16 %} Create next meetup</button>
+                <a href="{% url 'outing_detail' source.public_id %}" class="btn btn-light">{% translate "Cancel" %}</a>
+                <button type="submit" class="btn btn-primary" data-busy-text="{% translate "Creating…" %}">{% icon "calendar" 16 %} {% translate "Create next meetup" %}</button>
             </div>
         </form>
     </div>

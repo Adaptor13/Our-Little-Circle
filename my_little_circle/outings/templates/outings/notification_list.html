@@ -1,20 +1,20 @@
 {% extends "outings/base.html" %}
-{% load outings_extras %}
+{% load i18n outings_extras %}
 
-{% block title %}Notifications | Our Little Circle{% endblock %}
+{% block title %}{% translate "Notifications" %} | Our Little Circle{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="page-header">
             <div>
-                <h1 class="page-title">Notifications</h1>
-                <p class="page-subtitle">Invites, requests, new ideas and reminders for your outings.</p>
+                <h1 class="page-title">{% translate "Notifications" %}</h1>
+                <p class="page-subtitle">{% translate "Invites, requests, new ideas and reminders for your outings." %}</p>
             </div>
             {% if notifications %}
                 <form method="post" action="{% url 'notification_mark_all_read' %}" class="m-0">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-light btn-sm">{% icon "check" 16 %} Mark all as read</button>
+                    <button type="submit" class="btn btn-light btn-sm">{% icon "check" 16 %} {% translate "Mark all as read" %}</button>
                 </form>
             {% endif %}
         </div>
@@ -39,8 +39,8 @@
                                     {% else %}{% icon "bell" 18 %}{% endif %}
                                 </span>
                                 <span class="min-w-0">
-                                    <span class="notif-text">{% if notification.is_unread %}<span class="visually-hidden">Unread: </span>{% endif %}{{ notification.message }}</span>
-                                    <span class="notif-time">{% if notification.outing %}{{ notification.outing.title }}, {% endif %}{{ notification.created_at|timesince }} ago</span>
+                                    <span class="notif-text">{% if notification.is_unread %}<span class="visually-hidden">{% translate "Unread:" %} </span>{% endif %}{{ notification.text }}</span>
+                                    <span class="notif-time">{% if notification.outing %}{{ notification.outing.title }}, {% endif %}{% blocktranslate trimmed with when=notification.created_at|timesince %}{{ when }} ago{% endblocktranslate %}</span>
                                 </span>
                                 {% if notification.is_unread %}<span class="unread-dot" aria-hidden="true"></span>{% endif %}
                             </button>
@@ -50,8 +50,8 @@
                     <li class="d-block">
                         <div class="empty-state">
                             <div class="empty-icon">{% icon "bell" %}</div>
-                            <h2>You're all caught up</h2>
-                            <p class="mb-0">When someone invites you, replies, or an outing is coming up, you'll see it here.</p>
+                            <h2>{% translate "You're all caught up" %}</h2>
+                            <p class="mb-0">{% translate "When someone invites you, replies, or an outing is coming up, you'll see it here." %}</p>
                         </div>
                     </li>
                 {% endfor %}

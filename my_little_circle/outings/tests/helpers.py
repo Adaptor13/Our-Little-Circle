@@ -6,9 +6,11 @@ from datetime import date, timedelta
 from io import BytesIO
 from unittest import mock
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from django.utils import translation
 from PIL import Image
 
 from outings.geocoding import GeocodingError
@@ -42,6 +44,9 @@ class MediaTestCase(TestCase):
         # Runs before every test's setUp(), even when a subclass overrides
         # setUp() without calling super().
         super()._pre_setup()
+        # A request leaves its language active on the thread; don't let one
+        # test's Malay page decide the next test's messages.
+        translation.activate(settings.LANGUAGE_CODE)
         media_root = tempfile.mkdtemp(prefix="olc-test-media-")
         media_override = override_settings(MEDIA_ROOT=media_root)
         media_override.enable()

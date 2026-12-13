@@ -1,9 +1,10 @@
 from datetime import date, timedelta
 
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
 from django.utils.datastructures import MultiValueDict
 
-from outings.forms import ActivityForm, InviteMemberForm, OutingForm
+from outings.forms import ActivityForm, InviteMemberForm, MemoryUploadForm, OutingForm
 from outings.models import Activity, JoinRequest, Outing, OutingImage
 
 from .helpers import MediaTestCase, future, make_image
@@ -21,12 +22,12 @@ def outing_data(**overrides):
     return data
 
 
-def files(banner=None, gallery=()):
+def files(banner=None, photos=()):
     result = MultiValueDict()
     if banner is not None:
         result["banner_image"] = banner
-    if gallery:
-        result.setlist("outing_images", list(gallery))
+    if photos:
+        result.setlist("photos", list(photos))
     return result
 
 
@@ -89,13 +90,10 @@ class OutingFormDateTests(MediaTestCase):
 
 
 class OutingFormImageTests(MediaTestCase):
-    def test_valid_banner_and_gallery(self):
-        form = OutingForm(
-            outing_data(),
-            files(banner=make_image("b.png"), gallery=[make_image("1.png"), make_image("2.jpg", fmt="JPEG")]),
-        )
+    def test_valid_banner(self):
+        form = OutingForm(outing_data(), files(banner=make_image("b.png")))
         self.assertTrue(form.is_valid(), form.errors)
-        self.assertEqual(len(form.cleaned_data["outing_images"]), 2)
+        self.assertEqual(form.cleaned_data["banner_image"].name, "b.png")
 
     def test_banner_rejects_non_image_bytes(self):
         fake = SimpleUploadedFile("evil.png", b"not an image", content_type="image/png")
@@ -116,42 +114,32 @@ class OutingFormImageTests(MediaTestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("5 MB", str(form.errors["banner_image"]))
 
-    def test_gallery_rejects_non_image(self):
-        fake = SimpleUploadedFile("x.jpg", b"text", content_type="image/jpeg")
-        form = OutingForm(outing_data(), files(gallery=[make_image(), fake]))
-        self.assertFalse(form.is_valid())
-        self.assertIn("outing_images", form.errors)
 
-    def test_gallery_rejects_oversized_file(self):
+class MemoryUploadFormTests(MediaTestCase):
+    def form(self, photos, outing=None):
+        return MemoryUploadForm({}, files(photos=photos), outing=outing or self.make_outing())
+
+    def test_several_photos(self):
+        form = self.form([make_image("1.png"), make_image("2.jpg", fmt="JPEG")])
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(len(form.cleaned_data["photos"]), 2)
+
+    def test_rejects_non_image(self):
+        fake = SimpleUploadedFile("x.jpg", b"text", content_type="image/jpeg")
+        self.assertIn("photos", self.form([make_image(), fake]).errors)
+
+    def test_rejects_oversized_file(self):
         image = make_image()
         image.size = 6 * 1024 * 1024
-        form = OutingForm(outing_data(), files(gallery=[image]))
-        self.assertFalse(form.is_valid())
+        self.assertIn("5 MB", str(self.form([image]).errors["photos"]))
 
-    def test_gallery_limit_of_five_on_create(self):
-        images = [make_image(f"{i}.png") for i in range(6)]
-        form = OutingForm(outing_data(), files(gallery=images))
-        self.assertFalse(form.is_valid())
-        self.assertIn("no more than 5", str(form.errors["outing_images"]))
-
-    def test_gallery_limit_counts_existing_images_on_edit(self):
+    @override_settings(MEMORIES_MAX_PER_OUTING=5)
+    def test_limit_counts_existing_photos(self):
         outing = self.make_outing()
         for i in range(4):
             OutingImage.objects.create(outing=outing, image=f"outing_images/{i}.png")
-        form = OutingForm(
-            outing_data(proposed_date=outing.proposed_date.isoformat()),
-            files(gallery=[make_image("a.png"), make_image("b.png")]),
-            instance=outing,
-        )
-        self.assertFalse(form.is_valid())
-        self.assertIn("no more than 1", str(form.errors["outing_images"]))
-
-    def test_full_gallery_disables_field(self):
-        outing = self.make_outing()
-        for i in range(5):
-            OutingImage.objects.create(outing=outing, image=f"outing_images/{i}.png")
-        form = OutingForm(instance=outing)
-        self.assertTrue(form.fields["outing_images"].disabled)
+        form = self.form([make_image("a.png"), make_image("b.png")], outing)
+        self.assertIn("no more than 1", str(form.errors["photos"]))
 
 
 class ActivityFormTests(MediaTestCase):

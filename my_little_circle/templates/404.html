@@ -1,16 +1,16 @@
 {% extends "outings/base.html" %}
-{% load outings_extras %}
+{% load i18n outings_extras %}
 
-{% block title %}Page not found | Our Little Circle{% endblock %}
+{% block title %}{% translate "Page not found" %} | Our Little Circle{% endblock %}
 
 {% block content %}
 <div class="error-page">
     <div class="error-code" aria-hidden="true">404</div>
-    <h1 class="h3 mt-3">We couldn't find that page</h1>
-    <p class="text-muted">The link may be old, or the outing may be private or deleted. If someone shared a private outing with you, make sure you're logged in as the person they invited.</p>
+    <h1 class="h3 mt-3">{% translate "We couldn't find that page" %}</h1>
+    <p class="text-muted">{% translate "The link may be old, or the outing may be private or deleted. If someone shared a private outing with you, make sure you're logged in as the person they invited." %}</p>
     <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
-        <a href="{% url 'outing_list' %}" class="btn btn-primary">{% icon "compass" 16 %} Browse outings</a>
-        {% if not user.is_authenticated %}<a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-light">Log in</a>{% endif %}
+        <a href="{% url 'outing_list' %}" class="btn btn-primary">{% icon "compass" 16 %} {% translate "Browse outings" %}</a>
+        {% if not user.is_authenticated %}<a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-light">{% translate "Log in" %}</a>{% endif %}
     </div>
 </div>
 {% endblock %}

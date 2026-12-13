@@ -1,4 +1,5 @@
-/* Our Little Circle — small progressive enhancements. Everything works without JS. */
+/* Our Little Circle — small progressive enhancements. Everything works without JS.
+   Text shown to people comes from olcText(key) (outings/js_strings.py), never from literals here. */
 (function () {
     "use strict";
 
@@ -49,21 +50,17 @@
         });
     });
 
-    // 5. Gallery thumbnail strips live outside the carousel, so keep their
-    //    active state in step with the slide that is showing.
-    document.addEventListener("slid.bs.carousel", (event) => {
-        const id = event.target.id;
-        if (!id) return;
-        document.querySelectorAll(`.gallery-thumb[data-bs-target="#${id}"]`).forEach((thumb, index) => {
-            const active = index === event.to;
-            thumb.classList.toggle("active", active);
-            if (active) {
-                thumb.setAttribute("aria-current", "true");
-                thumb.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-            } else {
-                thumb.removeAttribute("aria-current");
-            }
+    // 5. Memories viewer: <a data-memory-open="index"> opens that slide in
+    //    #memoryViewer. Without JS (or with Ctrl/Cmd-click) it's a plain image link.
+    document.addEventListener("click", (event) => {
+        const link = event.target.closest("[data-memory-open]");
+        const viewer = document.getElementById("memoryViewer");
+        if (!link || !viewer || !window.bootstrap || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        viewer.querySelectorAll(".carousel-item").forEach((slide, index) => {
+            slide.classList.toggle("active", index === Number(link.dataset.memoryOpen));
         });
+        bootstrap.Modal.getOrCreateInstance(viewer).show(link);
     });
 
     // 6. Confirm dialogs for destructive single-click actions: data-confirm="…".
@@ -111,12 +108,12 @@
             const ok = await copyText(field.value, field);
             window.clearTimeout(timer);
             if (ok) {
-                label.textContent = button.dataset.copiedText || "Copied!";
+                label.textContent = button.dataset.copiedText || olcText("copied");
                 button.classList.add("is-copied");
-                announce(status, "Link copied to your clipboard.", 2500);
+                announce(status, olcText("link_copied"), 2500);
             } else {
                 field.select();
-                announce(status, "Couldn't copy automatically. The link is selected: press Ctrl+C (or ⌘C).", 5000);
+                announce(status, olcText("copy_failed"), 5000);
             }
             timer = window.setTimeout(() => {
                 label.textContent = original;
@@ -151,26 +148,26 @@
         button.hidden = false;
         card.querySelectorAll("[data-share-fallback]").forEach((link) => { link.hidden = true; });
 
-        const copyInstead = async (reason) => {
+        const copyInstead = async (key) => {
             const ok = await copyText(data.url, field);
             if (ok) {
-                announce(status, `${reason} The link was copied instead, so you can paste it anywhere.`, 5000);
+                announce(status, olcText(`${key}_copied`), 5000);
             } else {
                 if (field) field.select();
-                announce(status, `${reason} Copy the link above to share it.`, 6000);
+                announce(status, olcText(key), 6000);
             }
         };
 
         button.addEventListener("click", async () => {
             if (!supported()) {
-                await copyInstead("Sharing isn't available in this browser.");
+                await copyInstead("share_unavailable");
                 return;
             }
             try {
                 await navigator.share(data);
             } catch (error) {
                 if (error && error.name === "AbortError") return; // The user closed the sheet.
-                await copyInstead("Couldn't open your device's share sheet.");
+                await copyInstead("share_failed");
             }
         });
     });
@@ -272,7 +269,7 @@
                 });
                 if (response.status === 404 || response.status === 403) {
                     stopped = true; // removed from the outing, or logged out
-                    say("This chat isn't available any more. Reload the page.", true);
+                    say(olcText("chat_gone"), true);
                 } else if (response.ok) {
                     const data = await response.json();
                     const stick = nearBottom();
@@ -297,7 +294,7 @@
             form.addEventListener("submit", async (event) => {
                 event.preventDefault();
                 if (!field.value.trim()) {
-                    say("Write something first.", true);
+                    say(olcText("chat_empty_message"), true);
                     field.focus();
                     return;
                 }
@@ -313,10 +310,10 @@
                         say("");
                         poll(); // pick up anything others sent meanwhile
                     } else {
-                        say(data.error || "That message couldn't be sent. Try again.", true);
+                        say(data.error || olcText("chat_send_failed"), true);
                     }
                 } catch (error) {
-                    say("You seem to be offline, so the message wasn't sent.", true);
+                    say(olcText("chat_send_offline"), true);
                 } finally {
                     button.disabled = false;
                     field.focus();
@@ -342,12 +339,12 @@
                 if (response.ok || response.status === 404) { // 404: already gone
                     if (item) item.remove();
                     syncEmpty();
-                    say("Message deleted.");
+                    say(olcText("chat_deleted"));
                 } else {
-                    say("That message couldn't be deleted.", true);
+                    say(olcText("chat_delete_failed"), true);
                 }
             } catch (error) {
-                say("You seem to be offline, so the message wasn't deleted.", true);
+                say(olcText("chat_delete_offline"), true);
             }
         });
 
@@ -377,13 +374,13 @@
                     if (!data.has_older) {
                         // Same-height line instead of removing the row, so nothing jumps.
                         const note = olderWrap.querySelector("[data-chat-older-note]");
-                        if (note) note.textContent = "This is the start of the chat.";
+                        if (note) note.textContent = olcText("chat_start");
                         olderWrap.classList.remove("has-js");
                         olderButton.remove();
                     }
                     say("");
                 } catch (error) {
-                    say("Older messages couldn't be loaded. Try again.", true);
+                    say(olcText("chat_older_failed"), true);
                 } finally {
                     olderButton.disabled = false;
                 }

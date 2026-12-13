@@ -1,6 +1,6 @@
-{# Vote count (or ranked points) for one activity. Expects: outing, activity #}
+{% load i18n %}{# Vote count (or ranked points) for one activity. Expects: outing, activity #}
 {% if outing.voting_mode == "ranked" %}
-    <span class="vote-count" title="Ranked: 1st choice = 3 points, 2nd = 2, 3rd = 1">{{ activity.score }} pt{{ activity.score|pluralize }} · {{ activity.vote_count }} ballot{{ activity.vote_count|pluralize }}</span>
+    <span class="vote-count" title="{% translate "Ranked: 1st choice = 3 points, 2nd = 2, 3rd = 1" %}">{% blocktranslate trimmed count n=activity.score %}{{ n }} pt{% plural %}{{ n }} pts{% endblocktranslate %} · {% blocktranslate trimmed count n=activity.vote_count %}{{ n }} ballot{% plural %}{{ n }} ballots{% endblocktranslate %}</span>
 {% else %}
-    <span class="vote-count">{{ activity.vote_count }} vote{{ activity.vote_count|pluralize }}</span>
+    <span class="vote-count">{% blocktranslate trimmed count n=activity.vote_count %}{{ n }} vote{% plural %}{{ n }} votes{% endblocktranslate %}</span>
 {% endif %}

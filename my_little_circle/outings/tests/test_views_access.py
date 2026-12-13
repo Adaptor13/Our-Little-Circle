@@ -102,7 +102,7 @@ class OwnerOnlyTests(MediaTestCase):
         cases = [
             ("get", reverse("outing_update", args=[o])),
             ("post", reverse("outing_delete", args=[o])),
-            ("post", reverse("outing_image_delete", args=[o, photo.id])),
+            ("post", reverse("outing_memory_delete", args=[o, photo.id])),
             ("get", reverse("invite_member", args=[o])),
             ("get", reverse("join_request_list", args=[o])),
             ("post", reverse("review_join_request", args=[o, request.id])),

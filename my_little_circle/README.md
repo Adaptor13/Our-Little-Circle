@@ -1,13 +1,14 @@
 # Our Little Circle
 
-Our Little Circle is a Django web app for planning outings with friends. Members propose outings, invite people or accept join requests, suggest activities, and vote on what to do. Each outing can have a banner and a small photo gallery.
+Our Little Circle is a Django web app for planning outings with friends. Members propose outings, invite people or accept join requests, suggest activities, and vote on what to do. Each outing can have a banner and, afterwards, a shared photo album.
 
 ## What the app does
 
 **Outings**
-- Signed-in members create outings with a title, description, proposed date, optional end date, visibility (public or private), an optional banner image, and up to 5 gallery photos.
-- Organizers can edit an outing, swap or remove the banner, add or remove gallery photos, and delete the outing. Deleting an outing also deletes its uploaded files.
-- The outing list has filters: all, public, private, and *my outings*. Each outing has a detail page with a photo carousel, its activities and votes, the people going, and organizer tools.
+- Signed-in members create outings with a title, description, proposed date, optional end date, visibility (public or private), and an optional banner image.
+- Organizers can edit an outing, swap or remove the banner, and delete the outing. Deleting an outing also deletes its uploaded files.
+- **Memories:** once an outing is marked completed or its last day has passed, everyone who went can add photos to a shared album on its page (up to 20). Each photo shows who added it. The uploader or the organizer can change its caption or delete it. If an outing goes back to planned, the photos stay and the album just stops taking new ones.
+- The outing list has filters: all, public, private, and *my outings*. Each outing has a detail page with its banner, its activities and votes, the people going, and organizer tools.
 
 **Meeting place and maps**
 - Each outing can have a meeting place. You can type a place name or address, paste a Google Maps link (a full link or a phone share link), enter coordinates such as `48.8584, 2.2945`, or paste an Apple Maps, OpenStreetMap, or venue link.
@@ -35,7 +36,7 @@ Our Little Circle is a Django web app for planning outings with friends. Members
 **Validation**
 - The proposed date is required and can't be in the past. Editing an outing whose date has already passed still works as long as the date isn't changed.
 - The end date must be on or after the proposed date.
-- Images must be JPG, PNG, GIF, or WebP files of 5 MB or less, and Pillow must be able to open them. A gallery holds up to 5 photos, counting photos already on the outing.
+- Images must be JPG, PNG, GIF, or WebP files of 5 MB or less, and Pillow must be able to open them. A Memories album holds up to 20 photos (`MEMORIES_MAX_PER_OUTING`), added up to 10 at a time, and only people on the outing can see it.
 - FilePond checks file type and size in the browser. The server checks everythimyng again in `forms.py`.
 
 ## Tech stack
@@ -79,6 +80,7 @@ Open <http://127.0.0.1:8000/>. On macOS or Linux, use `source .venv/bin/activate
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | empty | e.g. `https://circle.example.com` |
 | `GOOGLE_MAPS_EMBED_API_KEY` | empty (key-less embed) | optional |
 | `SHORT_LINK_RESOLUTION_ENABLED` / `SHORT_LINK_TIMEOUT_SECONDS` | `True` / `3` | as needed |
+| `MEMORIES_MAX_PER_OUTING` | `20` | as needed |
 | `DJANGO_EMAIL_BACKEND` | empty: emails, including password reset links, print in the runserver terminal | `brevo` (HTTPS API, works on PythonAnywhere's free tier) or `smtp` (paid plans) |
 | `BREVO_API_KEY` / `DJANGO_EMAIL_HOST*` | empty | the credentials for the mailer you picked |
 | `DEFAULT_FROM_EMAIL` / `SITE_URL` | empty / `http://127.0.0.1:8000` | a verified sender / `https://<your host>` |
@@ -97,10 +99,22 @@ In the original checkout, the virtual environment is the **parent** folder (`myw
 
 While `DJANGO_DEBUG=True`, uploaded media is served from `/media/`. To fill in coordinates for outings created before the map feature, run `python manage.py sync_outing_locations` (add `--resolve-short-links` to also look up short links).
 
+## Translations
+
+The app is in English, Bahasa Melayu and 简体中文. Switch with the globe menu in the header. After adding or changing text:
+
+```powershell
+python manage.py update_translations    # adds new strings to locale/*/LC_MESSAGES/django.po
+# fill in the empty msgstr lines in both files, then:
+python manage.py compile_translations
+```
+
+Neither command needs GNU gettext. Details: `docs/2026-12-13-full-system-translation.md`.
+
 ## Run the tests
 
 ```powershell
-python manage.py test                  # 466 tests, no internet access needed
+python manage.py test                  # 878 tests, no internet access needed
 python manage.py test outings -v 2     # list each test
 ```
 
@@ -159,7 +173,9 @@ my_little_circle/
 | `/<id>/` | Outing detail |
 | `/<id>/calendar.ics` | Download the outing as a calendar event (same access rules as the detail page) |
 | `/<id>/edit/` · `/<id>/delete/` | Edit or delete (organizer only) |
-| `/<id>/images/<image_id>/delete/` | Remove a gallery photo (organizer only) |
+| `/<id>/memories/add/` | Add photos to the Memories album (people on the outing, once it's over) |
+| `/<id>/memories/<image_id>/caption/` | Change a photo's caption (uploader or organizer) |
+| `/<id>/memories/<image_id>/delete/` | Delete a photo (uploader or organizer) |
 | `/outings/<id>/activities/add/` | Suggest an activity (participants) |
 | `/activities/<id>/vote/` · `/activities/<id>/delete/` | Vote or withdraw a vote · remove an activity |
 | `/outings/<id>/join/` | Request to join a public outing |
@@ -168,7 +184,6 @@ my_little_circle/
 | `/outings/<id>/members/<user_id>/remove/` | Remove a member (organizer only) |
 | `/?q=…&place=…&activity=…&date_from=…&date_to=…&status=…&show=archived` | Search and filter the list |
 | `/<id>/status/` · `/<id>/archive/` | Change status · archive or unarchive (organizer only) |
-| `/<id>/images/update/` | Save photo captions and order (organizer only) |
 | `/outings/<id>/rank/` | Save a ranked ballot (ranked-voting outings) |
 | `/activities/<id>/comments/add/` · `/comments/<id>/delete/` | Comment on an activity (participants) |
 | `/members/<username>/` · `/profile/edit/` | Member profile · edit your own |

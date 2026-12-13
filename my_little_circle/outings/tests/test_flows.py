@@ -23,12 +23,11 @@ class OutingMediaFlowTests(MediaTestCase):
             "end_date": future(9).isoformat(),
             "visibility": Outing.PRIVATE,
             "banner_image": make_image("banner.png", color="blue"),
-            "outing_images": [make_image("a.png"), make_image("b.jpg", fmt="JPEG")],
         }
         data.update(extra)
         return self.client.post(reverse("outing_create"), data)
 
-    def test_create_with_banner_and_gallery(self):
+    def test_create_with_banner(self):
         self.login(self.owner)
         response = self.create_outing()
         outing = Outing.objects.get()
@@ -37,14 +36,8 @@ class OutingMediaFlowTests(MediaTestCase):
         self.assertTrue(outing.banner_image.name.startswith("outing_banners/"))
         self.assertTrue(os.path.exists(media_path(outing.banner_image.name)))
 
-        photos = list(outing.images.all())
-        self.assertEqual([p.position for p in photos], [0, 1])
-        for photo in photos:
-            self.assertTrue(photo.image.name.startswith(f"outing_images/{outing.id}/"))
-            self.assertTrue(os.path.exists(media_path(photo.image.name)))
-
         detail = self.client.get(reverse("outing_detail", args=[outing.public_id]))
-        self.assertContains(detail, photos[0].image.url)
+        self.assertContains(detail, outing.banner_image.url)
 
     def test_invalid_create_saves_nothing(self):
         self.login(self.owner)
@@ -54,12 +47,13 @@ class OutingMediaFlowTests(MediaTestCase):
         self.assertFalse(Outing.objects.exists())
         self.assertFalse(OutingImage.objects.exists())
 
-    def test_edit_replaces_banner_and_appends_photos(self):
+    def test_edit_replaces_banner_and_keeps_memories(self):
         self.login(self.owner)
         with self.captureOnCommitCallbacks(execute=True):
             self.create_outing()
         outing = Outing.objects.get()
         old_banner = outing.banner_image.name
+        photo = OutingImage.objects.create(outing=outing, image=make_image(), uploaded_by=self.friend)
 
         with self.captureOnCommitCallbacks(execute=True):
             response = self.client.post(
@@ -71,7 +65,6 @@ class OutingMediaFlowTests(MediaTestCase):
                     "end_date": "",
                     "visibility": Outing.PUBLIC,
                     "banner_image": make_image("new.png", color="red"),
-                    "outing_images": [make_image("c.png")],
                 },
             )
         self.assertRedirects(response, reverse("outing_detail", args=[outing.public_id]))
@@ -80,9 +73,8 @@ class OutingMediaFlowTests(MediaTestCase):
         self.assertNotEqual(outing.banner_image.name, old_banner)
         self.assertFalse(os.path.exists(media_path(old_banner)))
         self.assertTrue(os.path.exists(media_path(outing.banner_image.name)))
-        self.assertEqual(
-            list(outing.images.values_list("position", flat=True)), [0, 1, 2]
-        )
+        self.assertEqual(list(outing.images.all()), [photo])
+        self.assertTrue(os.path.exists(media_path(photo.image.name)))
 
     def test_edit_can_clear_banner(self):
         self.login(self.owner)
@@ -103,37 +95,6 @@ class OutingMediaFlowTests(MediaTestCase):
         outing.refresh_from_db()
         self.assertFalse(outing.banner_image)
         self.assertFalse(os.path.exists(media_path(old_banner)))
-
-    def test_delete_single_photo_removes_file(self):
-        self.login(self.owner)
-        self.create_outing()
-        photo = OutingImage.objects.first()
-        path = media_path(photo.image.name)
-        with self.captureOnCommitCallbacks(execute=True):
-            self.client.post(
-                reverse("outing_image_delete", args=[photo.outing.public_id, photo.id])
-            )
-        self.assertFalse(OutingImage.objects.filter(pk=photo.pk).exists())
-        self.assertFalse(os.path.exists(path))
-
-    def test_delete_outing_removes_all_files(self):
-        self.login(self.owner)
-        self.create_outing()
-        outing = Outing.objects.get()
-        paths = [media_path(name) for name, _ in outing.media_files()]
-        # banner + 2 gallery photos + their 2 thumbnails
-        self.assertEqual(len(paths), 5)
-
-        with self.captureOnCommitCallbacks(execute=True):
-            response = self.client.post(reverse("outing_delete", args=[outing.public_id]))
-        self.assertRedirects(response, reverse("outing_list"))
-        self.assertFalse(Outing.objects.exists())
-        for path in paths:
-            self.assertFalse(os.path.exists(path), path)
-        self.assertFalse(
-            os.path.exists(media_path(f"outing_images/{outing.id}")),
-            "empty gallery folder should be removed",
-        )
 
 
 class MembershipFlowTests(MediaTestCase):

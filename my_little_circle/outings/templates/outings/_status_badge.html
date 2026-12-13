@@ -1,9 +1,9 @@
-{% load outings_extras %}{# Status and archive pills. Expects: outing; optional on_image=True for use over a cover photo. #}
+{% load i18n outings_extras %}{# Status and archive pills. Expects: outing; optional on_image=True for use over a cover photo. #}
 {% if outing.status == "confirmed" %}
-    <span class="pill pill-confirmed{% if on_image %} pill-on-image{% endif %}" data-testid="status-badge">{% icon "check-circle" %} Confirmed</span>
+    <span class="pill pill-confirmed{% if on_image %} pill-on-image{% endif %}" data-testid="status-badge">{% icon "check-circle" %} {% translate "Confirmed" %}</span>
 {% elif outing.status == "completed" %}
-    <span class="pill pill-completed{% if on_image %} pill-on-image{% endif %}" data-testid="status-badge">{% icon "check" %} Completed</span>
+    <span class="pill pill-completed{% if on_image %} pill-on-image{% endif %}" data-testid="status-badge">{% icon "check" %} {% translate "Completed" %}</span>
 {% else %}
-    <span class="pill pill-planned{% if on_image %} pill-on-image{% endif %}" data-testid="status-badge">{% icon "clock" %} Planned</span>
+    <span class="pill pill-planned{% if on_image %} pill-on-image{% endif %}" data-testid="status-badge">{% icon "clock" %} {% translate "Planned" %}</span>
 {% endif %}
-{% if outing.archived_at %}<span class="pill pill-archived{% if on_image %} pill-on-image{% endif %}" data-testid="archived-badge">{% icon "archive" %} Archived</span>{% endif %}
+{% if outing.archived_at %}<span class="pill pill-archived{% if on_image %} pill-on-image{% endif %}" data-testid="archived-badge">{% icon "archive" %} {% translate "Archived" %}</span>{% endif %}

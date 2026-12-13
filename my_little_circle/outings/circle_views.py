@@ -17,6 +17,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from .forms import (
@@ -41,7 +43,7 @@ from .models import (
     Outing,
     friends_of,
 )
-from .views import safe_next, save_gallery_images, warn_if_location_unresolved
+from .views import safe_next, warn_if_location_unresolved
 
 
 def member_circle(request, public_id):
@@ -102,7 +104,7 @@ def circle_create(request):
                 CircleMembership.objects.create(
                     circle=circle, user=request.user, added_by=request.user
                 )
-            messages.success(request, f"“{circle.name}” is ready. Add your people next.")
+            messages.success(request, _("“%(name)s” is ready. Add your people next.") % {"name": circle.name})
             return redirect("circle_add_members", public_id=circle.public_id)
     else:
         form = CircleForm()
@@ -151,7 +153,7 @@ def circle_update(request, public_id):
         form = CircleForm(request.POST, instance=circle)
         if form.is_valid():
             form.save()
-            messages.success(request, "Circle saved.")
+            messages.success(request, _("Circle saved."))
             return redirect(circle)
     else:
         form = CircleForm(instance=circle)
@@ -165,7 +167,7 @@ def circle_delete(request, public_id):
     name = circle.name
     # Outings keep existing (Outing.circle is SET_NULL); only the group goes.
     circle.delete()
-    messages.success(request, f"“{name}” was deleted. Its outings are still there.")
+    messages.success(request, _("“%(name)s” was deleted. Its outings are still there.") % {"name": name})
     return redirect("circle_list")
 
 
@@ -182,7 +184,8 @@ def circle_add_members(request, public_id):
             names = ", ".join(person.username for person in people)
             messages.success(
                 request,
-                f"Invited {names}. They'll join {circle.name} once they accept.",
+                _("Invited %(names)s. They'll join %(circle)s once they accept.")
+                % {"names": names, "circle": circle.name},
             )
             return redirect(safe_next(request, circle.get_absolute_url()))
     else:
@@ -215,14 +218,14 @@ def circle_invite_accept(request, public_id):
     circle = invitation.circle
     auto_invited = accept_circle_invitation(invitation)
     count = len(auto_invited)
-    messages.success(
-        request,
-        f"You joined {circle.name}."
-        + (
-            f" You're also invited to {count} upcoming circle outing{'s' if count != 1 else ''}."
-            if count else ""
-        ),
-    )
+    text = _("You joined %(circle)s.") % {"circle": circle.name}
+    if count:
+        text += " " + ngettext(
+            "You're also invited to %(n)s upcoming circle outing.",
+            "You're also invited to %(n)s upcoming circle outings.",
+            count,
+        ) % {"n": count}
+    messages.success(request, text)
     return redirect(circle)
 
 
@@ -232,7 +235,7 @@ def circle_invite_decline(request, public_id):
     invitation = my_pending_invitation(request, public_id)
     close_circle_invitation(invitation, CircleInvitation.DECLINED)
     # Quiet on purpose: the owner isn't notified, and can invite again later.
-    messages.info(request, f"You declined the invitation to {invitation.circle.name}.")
+    messages.info(request, _("You declined the invitation to %(circle)s.") % {"circle": invitation.circle.name})
     return redirect("circle_list")
 
 
@@ -245,7 +248,7 @@ def circle_invite_cancel(request, public_id, user_id):
         CircleInvitation.objects.pending().select_related("user"), circle=circle, user_id=user_id
     )
     close_circle_invitation(invitation, CircleInvitation.CANCELLED)
-    messages.success(request, f"Cancelled the invitation for {invitation.user.username}.")
+    messages.success(request, _("Cancelled the invitation for %(name)s.") % {"name": invitation.user.username})
     return redirect(safe_next(request, circle.get_absolute_url()))
 
 
@@ -261,7 +264,7 @@ def circle_remove_member(request, public_id, user_id):
     if member.pk == circle.owner_id:
         messages.error(
             request,
-            "The organizer can't leave their own circle. Delete it instead if it's done.",
+            _("The organizer can't leave their own circle. Delete it instead if it's done."),
         )
         return redirect(circle)
 
@@ -269,9 +272,9 @@ def circle_remove_member(request, public_id, user_id):
     # organizer decides who's on it.
     CircleMembership.objects.filter(circle=circle, user=member).delete()
     if leaving:
-        messages.success(request, f"You left “{circle.name}”.")
+        messages.success(request, _("You left “%(name)s”.") % {"name": circle.name})
         return redirect("circle_list")
-    messages.success(request, f"{member.username} was removed from the circle.")
+    messages.success(request, _("%(name)s was removed from the circle.") % {"name": member.username})
     return redirect(circle)
 
 
@@ -292,10 +295,10 @@ def circle_idea_create(request, public_id):
         idea.circle = circle
         idea.suggested_by = request.user
         idea.save()
-        messages.success(request, f"Added “{idea.title}” to the bucket list.")
+        messages.success(request, _("Added “%(title)s” to the bucket list.") % {"title": idea.title})
     else:
         errors = [error for field in form.errors.values() for error in field]
-        messages.error(request, " ".join(errors) or "That idea couldn't be added.")
+        messages.error(request, " ".join(errors) or _("That idea couldn't be added."))
     return redirect(ideas_url(circle))
 
 
@@ -308,7 +311,8 @@ def circle_idea_toggle(request, public_id, idea_id):
     idea.save(update_fields=["done_at"])
     messages.success(
         request,
-        f"Ticked off “{idea.title}”." if idea.is_done else f"“{idea.title}” is back on the list.",
+        (_("Ticked off “%(title)s”.") if idea.is_done else _("“%(title)s” is back on the list."))
+        % {"title": idea.title},
     )
     return redirect(ideas_url(circle))
 
@@ -321,7 +325,7 @@ def circle_idea_delete(request, public_id, idea_id):
     if not (idea.suggested_by_id == request.user.pk or circle.is_owner(request.user)):
         raise Http404
     idea.delete()
-    messages.success(request, "Idea removed.")
+    messages.success(request, _("Idea removed."))
     return redirect(ideas_url(circle))
 
 
@@ -343,15 +347,18 @@ def circle_outing_create(request, public_id):
                 outing.circle = circle
                 outing.auto_invite_circle_members = options.cleaned_data["auto_invite"]
                 outing.save()
-                save_gallery_images(outing, form.cleaned_data["outing_images"])
                 invitees = finish_circle_outing(
                     outing, circle, request.user, options.cleaned_data
                 )
-            messages.success(
-                request,
-                f"“{outing.title}” has been created"
-                + (f" and {len(invitees)} circle member{'s' if len(invitees) != 1 else ''} invited." if invitees else "."),
-            )
+            if invitees:
+                text = ngettext(
+                    "“%(title)s” has been created and %(n)s circle member invited.",
+                    "“%(title)s” has been created and %(n)s circle members invited.",
+                    len(invitees),
+                ) % {"title": outing.title, "n": len(invitees)}
+            else:
+                text = _("“%(title)s” has been created.") % {"title": outing.title}
+            messages.success(request, text)
             warn_if_location_unresolved(request, form)
             return redirect("outing_detail", public_id=outing.public_id)
     else:

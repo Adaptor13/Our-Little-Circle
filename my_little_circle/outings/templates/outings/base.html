@@ -166,6 +166,16 @@
     <script src="https://cdn.jsdelivr.net/npm/filepond-plugin-file-validate-size@2.2.8/dist/filepond-plugin-file-validate-size.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/filepond@4.32.7/dist/filepond.min.js"></script>
 
+    {# The scripts' sentences in this language (outings/js_strings.py). olcText() must come before any script that shows text. #}
+    {% js_strings %}
+    <script>
+        window.olcText = (function () {
+            const strings = JSON.parse(document.getElementById("olc-strings").textContent);
+            return (key, params) => (strings[key] || key).replace(
+                /%\((\w+)\)s/g, (match, name) => (params && name in params ? params[name] : match)
+            );
+        })();
+    </script>
     <script>
         // FilePond enhances every <input class="filepond">. storeAsFile keeps the
         // files inside the normal multipart POST, so Django's forms.py does all
@@ -184,22 +194,28 @@
                     allowMultiple: input.multiple,
                     maxFiles: input.multiple && !Number.isNaN(maxFiles) ? maxFiles : null,
                     acceptedFileTypes: ["image/jpeg", "image/png", "image/gif", "image/webp"],
-                    labelFileTypeNotAllowed: "Only JPG, PNG, GIF or WebP images",
-                    fileValidateTypeLabelExpectedTypes: "Use a JPG, PNG, GIF or WebP image",
+                    labelFileTypeNotAllowed: olcText("photo_type_not_allowed"),
+                    fileValidateTypeLabelExpectedTypes: olcText("photo_expected_types"),
                     maxFileSize: "5MB",
-                    labelMaxFileSizeExceeded: "This image is over 5 MB",
-                    labelMaxFileSize: "Images must be 5 MB or smaller",
+                    labelMaxFileSizeExceeded: olcText("photo_too_big"),
+                    labelMaxFileSize: olcText("photo_max_size"),
                     credits: false,
-                    labelFileProcessing: "Preparing…",
-                    labelTapToCancel: "tap to cancel",
-                    labelButtonRemoveItem: "Remove",
-                    labelMaxFilesExceeded: "Too many photos",
-                    labelMaxTotalFileSizeExceeded: "Total size too large",
+                    labelInvalidField: olcText("photo_invalid"),
+                    labelFileLoading: olcText("photo_loading"),
+                    labelFileLoadError: olcText("photo_load_error"),
+                    labelFileWaitingForSize: olcText("photo_size_waiting"),
+                    labelFileSizeNotAvailable: olcText("photo_size_unknown"),
+                    labelTapToRetry: olcText("photo_tap_retry"),
+                    labelFileProcessing: olcText("photo_preparing"),
+                    labelTapToCancel: olcText("photo_tap_cancel"),
+                    labelButtonRemoveItem: olcText("photo_remove"),
+                    labelMaxFilesExceeded: olcText("photo_too_many"),
+                    labelMaxTotalFileSizeExceeded: olcText("photo_total_too_big"),
                     imagePreviewHeight: 170,
                     stylePanelLayout: input.multiple ? null : "compact",
                     labelIdle: input.multiple
-                        ? '<span class="fp-idle"><span><strong>Drop photos here</strong> or <span class="filepond--label-action">browse</span></span><small>JPG, PNG, GIF or WebP, up to 5 MB each</small></span>'
-                        : '<span class="fp-idle"><span><strong>Drop a banner image</strong> or <span class="filepond--label-action">browse</span></span><small>A wide photo works best, up to 5 MB</small></span>',
+                        ? `<span class="fp-idle"><span>${olcText("photos_idle_html")}</span><small>${olcText("photos_hint_html")}</small></span>`
+                        : `<span class="fp-idle"><span>${olcText("banner_idle_html")}</span><small>${olcText("banner_hint_html")}</small></span>`,
                 });
             });
         }

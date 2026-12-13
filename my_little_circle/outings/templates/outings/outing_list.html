@@ -1,27 +1,27 @@
 {% extends "outings/base.html" %}
-{% load outings_extras %}
+{% load i18n outings_extras %}
 
-{% block title %}Outings | Our Little Circle{% endblock %}
+{% block title %}{% translate "Outings" %} | Our Little Circle{% endblock %}
 
 {% block content %}
 {% if show_landing_hero %}
     <section class="hero hero-band mb-4 mb-lg-5" aria-labelledby="hero-title" data-testid="landing-hero">
         <div class="hero-texture" aria-hidden="true"></div>
         <div class="hero-copy">
-            <h1 id="hero-title">Pick a day, pick a place, bring your people.</h1>
-            <p class="lead">Our Little Circle is where friends suggest outings, vote on what to do, and find the meeting spot, so nobody has to scroll back through the group chat.</p>
+            <h1 id="hero-title">{% translate "Pick a day, pick a place, bring your people." %}</h1>
+            <p class="lead">{% translate "Our Little Circle is where friends suggest outings, vote on what to do, and find the meeting spot, so nobody has to scroll back through the group chat." %}</p>
             <div class="hero-actions d-flex flex-wrap gap-2">
-                <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Create an account</a>
-                <a href="{% url 'login' %}" class="btn btn-light btn-lg">Log in</a>
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg">{% translate "Create an account" %}</a>
+                <a href="{% url 'login' %}" class="btn btn-light btn-lg">{% translate "Log in" %}</a>
             </div>
         </div>
         <div class="hero-panel">
-            <h2 class="visually-hidden">How it works</h2>
+            <h2 class="visually-hidden">{% translate "How it works" %}</h2>
             <ol class="hero-steps">
-                <li><strong>Suggest an outing</strong><span>Pick a date and a place, and choose who can see it.</span></li>
-                <li><strong>Invite your circle</strong><span>Add friends in one click, or let people ask to join.</span></li>
-                <li><strong>Vote on what to do</strong><span>Everyone adds ideas. The most popular one leads.</span></li>
-                <li><strong>Meet up</strong><span>Directions from your phone, a reminder, and a calendar invite.</span></li>
+                <li><strong>{% translate "Suggest an outing" %}</strong><span>{% translate "Pick a date and a place, and choose who can see it." %}</span></li>
+                <li><strong>{% translate "Invite your circle" %}</strong><span>{% translate "Add friends in one click, or let people ask to join." %}</span></li>
+                <li><strong>{% translate "Vote on what to do" %}</strong><span>{% translate "Everyone adds ideas. The most popular one leads." %}</span></li>
+                <li><strong>{% translate "Meet up" %}</strong><span>{% translate "Directions from your phone, a reminder, and a calendar invite." %}</span></li>
             </ol>
         </div>
     </section>
@@ -31,50 +31,50 @@
     <div>
         {% if show_landing_hero %}
             {# The hero holds the page's only h1. #}
-            <h2 class="page-title">Public outings</h2>
-            <p class="page-subtitle">Ask to join any of these. Log in to see outings you've been invited to.</p>
+            <h2 class="page-title">{% translate "Public outings" %}</h2>
+            <p class="page-subtitle">{% translate "Ask to join any of these. Log in to see outings you've been invited to." %}</p>
         {% else %}
-            <h1 class="page-title">{% if selected_visibility == "mine" %}My outings{% else %}Outings{% endif %}</h1>
+            <h1 class="page-title">{% if selected_visibility == "mine" %}{% translate "My outings" %}{% else %}{% translate "Outings" %}{% endif %}</h1>
             <p class="page-subtitle">
-                {% if selected_visibility == "mine" %}Outings you're organizing.{% elif user.is_authenticated %}Everything you've been invited to, plus public outings you can join.{% else %}Public outings you can ask to join.{% endif %}
+                {% if selected_visibility == "mine" %}{% translate "Outings you're organizing." %}{% elif user.is_authenticated %}{% translate "Everything you've been invited to, plus public outings you can join." %}{% else %}{% translate "Public outings you can ask to join." %}{% endif %}
             </p>
         {% endif %}
     </div>
     {% if user.is_authenticated %}
         {# The header has this action from "sm" up; phones get it here. #}
-        <a href="{% url 'outing_create' %}" class="btn btn-primary d-sm-none">{% icon "plus" 18 %} New outing</a>
+        <a href="{% url 'outing_create' %}" class="btn btn-primary d-sm-none">{% icon "plus" 18 %} {% translate "New outing" %}</a>
     {% endif %}
 </div>
 
 {% if needs_email %}
     <div class="alert alert-info mb-3" role="note" data-testid="add-email-nudge">
         {% icon "info" %}
-        <div>Add an email address to your profile so you can reset your password if you ever forget it. <a href="{% url 'profile_edit' %}" class="alert-link">Add your email</a></div>
+        <div>{% translate "Add an email address to your profile so you can reset your password if you ever forget it." %} <a href="{% url 'profile_edit' %}" class="alert-link">{% translate "Add your email" %}</a></div>
     </div>
 {% endif %}
 
-<form method="get" class="surface filter-bar mb-3" role="search" aria-label="Search and filter outings" data-testid="outing-filters" data-no-busy>
+<form method="get" class="surface filter-bar mb-3" role="search" aria-label="{% translate "Search and filter outings" %}" data-testid="outing-filters" data-no-busy>
     <div class="d-flex flex-wrap align-items-center gap-2">
         <div class="input-icon flex-grow-1" style="min-width: 14rem;">
             {% icon "search" 18 %}
-            <label for="{{ filter_form.q.id_for_label }}" class="visually-hidden">Search</label>
+            <label for="{{ filter_form.q.id_for_label }}" class="visually-hidden">{% translate "Search" %}</label>
             {{ filter_form.q }}
         </div>
-        <fieldset class="segmented" aria-label="Visibility">
-            <legend class="visually-hidden">Visibility</legend>
+        <fieldset class="segmented" aria-label="{% translate "Visibility" %}">
+            <legend class="visually-hidden">{% translate "Visibility" %}</legend>
             {% for value, label in filter_form.fields.visibility.choices %}
                 {% if value != "mine" or user.is_authenticated %}
                     <input type="radio" class="btn-check" name="visibility" id="vis-{{ value }}" value="{{ value }}" autocomplete="off"
                            {% if selected_visibility == value %}checked{% endif %} data-autosubmit>
-                    <label class="btn" for="vis-{{ value }}">{% if value == "all" %}All{% elif value == "mine" %}Mine{% else %}{{ label }}{% endif %}</label>
+                    <label class="btn" for="vis-{{ value }}">{% if value == "all" %}{% translate "All" %}{% elif value == "mine" %}{% translate "Mine" %}{% else %}{{ label }}{% endif %}</label>
                 {% endif %}
             {% endfor %}
         </fieldset>
         <button class="btn btn-outline-secondary{% if show_advanced_filters %} active{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#moreFilters"
                 aria-expanded="{{ show_advanced_filters|yesno:'true,false' }}" aria-controls="moreFilters">
-            {% icon "sliders" 16 %} Filters
+            {% icon "sliders" 16 %} {% translate "Filters" %}
         </button>
-        <button type="submit" class="btn btn-primary">Search</button>
+        <button type="submit" class="btn btn-primary">{% translate "Search" %}</button>
     </div>
     <div class="collapse{% if show_advanced_filters %} show{% endif %}" id="moreFilters">
         <div class="row g-3 mt-1 pt-2 border-top mx-0">
@@ -89,16 +89,16 @@
             {% endfor %}
         </div>
         <div class="d-flex justify-content-end gap-2 mt-3">
-            <a href="{% url 'outing_list' %}" class="btn btn-ghost btn-sm">Clear all filters</a>
-            <button type="submit" class="btn btn-primary btn-sm">Apply filters</button>
+            <a href="{% url 'outing_list' %}" class="btn btn-ghost btn-sm">{% translate "Clear all filters" %}</a>
+            <button type="submit" class="btn btn-primary btn-sm">{% translate "Apply filters" %}</button>
         </div>
     </div>
 </form>
 
 {% with total=outings|length %}
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <p class="result-meta mb-0" aria-live="polite">{{ total }} outing{{ total|pluralize }}{% if is_filtered %} match your filters{% endif %}</p>
-    {% if is_filtered %}<a href="{% url 'outing_list' %}" class="small">Clear filters</a>{% endif %}
+    <p class="result-meta mb-0" aria-live="polite">{% if is_filtered %}{% blocktranslate trimmed count n=total %}{{ n }} outing match your filters{% plural %}{{ n }} outings match your filters{% endblocktranslate %}{% else %}{% blocktranslate trimmed count n=total %}{{ n }} outing{% plural %}{{ n }} outings{% endblocktranslate %}{% endif %}</p>
+    {% if is_filtered %}<a href="{% url 'outing_list' %}" class="small">{% translate "Clear filters" %}</a>{% endif %}
 </div>
 {% endwith %}
 
@@ -106,10 +106,7 @@
     {% for outing in outings %}
     <div class="col">
         <article class="outing-card" aria-labelledby="outing-title-{{ outing.public_id }}">
-            {% with cover_image=outing.images.all|first %}
-                {% if cover_image %}
-                    <div class="outing-card-cover" style="background-image: url('{{ cover_image.thumbnail_url }}');">
-                {% elif outing.banner_image %}
+                {% if outing.banner_image %}
                     <div class="outing-card-cover" style="background-image: url('{{ outing.banner_image.url }}');">
                 {% else %}
                     <div class="outing-card-cover cover-placeholder cover-tone-{{ outing.pk|mod:5 }}">
@@ -117,21 +114,20 @@
                     <div class="cover-badges">
                         <span>
                             {% if outing.visibility == "public" %}
-                                <span class="pill pill-public pill-on-image">{% icon "globe" %} Public</span>
+                                <span class="pill pill-public pill-on-image">{% icon "globe" %} {% translate "Public" %}</span>
                             {% else %}
-                                <span class="pill pill-private pill-on-image">{% icon "lock" %} Private</span>
+                                <span class="pill pill-private pill-on-image">{% icon "lock" %} {% translate "Private" %}</span>
                             {% endif %}
                         </span>
                         <span class="d-flex gap-1">{% include "outings/_status_badge.html" with on_image=True %}</span>
                     </div>
                 </div>
-            {% endwith %}
 
             <div class="outing-card-body">
                 <div class="outing-card-when">
                     {% icon "calendar" 15 %}
                     <span>
-                        {{ outing.proposed_date|date:"D, M j" }}{% if outing.end_date and outing.end_date != outing.proposed_date %} – {{ outing.end_date|date:"D, M j" }}{% endif %}{% if outing.start_time %}, {{ outing.start_time|time:"g:i A" }}{% endif %}
+                        {{ outing.proposed_date|date:_("D, M j") }}{% if outing.end_date and outing.end_date != outing.proposed_date %} – {{ outing.end_date|date:_("D, M j") }}{% endif %}{% if outing.start_time %}, {{ outing.start_time|time:_("g:i A") }}{% endif %}
                     </span>
                 </div>
                 <h2 class="outing-card-title" id="outing-title-{{ outing.public_id }}">
@@ -145,7 +141,7 @@
                     {% if loc %}
                         <p class="meta-line mb-0" data-testid="card-location" title="{{ loc.label }}">
                             {% icon "pin" 16 %}
-                            <span><span class="visually-hidden">Meeting place: </span>{% if loc.kind == "coordinates" %}Pinned location{% else %}{{ loc.label }}{% endif %}</span>
+                            <span><span class="visually-hidden">{% translate "Meeting place:" %} </span>{% if loc.kind == "coordinates" %}{% translate "Pinned location" %}{% else %}{{ loc.label }}{% endif %}</span>
                         </p>
                     {% endif %}
                 {% endwith %}
@@ -158,7 +154,7 @@
                     {% if all_activities %}
                     <details class="ideas" {% if expanded_outing_id == outing.public_id|stringformat:'s' %}open{% endif %}>
                         <summary>
-                            <span class="d-inline-flex align-items-center gap-2">{% icon "lightbulb" 16 "text-muted" %} Activity ideas ({{ all_activities|length }})</span>
+                            <span class="d-inline-flex align-items-center gap-2">{% icon "lightbulb" 16 "text-muted" %} {% blocktranslate trimmed with n=all_activities|length %}Activity ideas ({{ n }}){% endblocktranslate %}</span>
                             {% icon "chevron-down" 16 "chev" %}
                         </summary>
                         <ul class="ideas-list">
@@ -174,7 +170,7 @@
                         </ul>
                     </details>
                     {% else %}
-                        <div class="meta-line">{% icon "lightbulb" 16 %}<span>No activity ideas yet</span></div>
+                        <div class="meta-line">{% icon "lightbulb" 16 %}<span>{% translate "No activity ideas yet" %}</span></div>
                     {% endif %}
                 {% endwith %}
 
@@ -185,15 +181,15 @@
                     </span>
                     {% if user.is_authenticated %}
                         {% if outing.owner_id == user.id %}
-                            <span class="pill pill-member">{% icon "star" %} Organizer</span>
+                            <span class="pill pill-member">{% icon "star" %} {% translate "Organizer" %}</span>
                         {% elif outing.user_is_invited or outing.user_is_approved %}
-                            <span class="pill pill-member">{% icon "check" %} Going</span>
+                            <span class="pill pill-member">{% icon "check" %} {% translate "Going" %}</span>
                         {% else %}
                             {% for join_request in outing.join_requests.all %}
                                 {% if join_request.status == "pending" %}
-                                    <span class="pill pill-pending">{% icon "clock" %} Requested</span>
+                                    <span class="pill pill-pending">{% icon "clock" %} {% translate "Requested" %}</span>
                                 {% elif join_request.status == "rejected" %}
-                                    <span class="pill pill-muted">Declined</span>
+                                    <span class="pill pill-muted">{% translate "Declined" %}</span>
                                 {% endif %}
                             {% endfor %}
                         {% endif %}
@@ -204,46 +200,46 @@
             {% if user.is_authenticated and not outing.archived_at %}
                 {% if outing.owner_id == user.id %}
                     <div class="outing-card-footer">
-                        <a href="{% url 'activity_create' outing.public_id %}" class="btn btn-outline-primary btn-sm above-link">{% icon "plus" 15 %} Suggest an activity</a>
+                        <a href="{% url 'activity_create' outing.public_id %}" class="btn btn-outline-primary btn-sm above-link">{% icon "plus" 15 %} {% translate "Suggest an activity" %}</a>
                         <button type="button" class="btn btn-outline-secondary btn-sm above-link" data-bs-toggle="modal" data-bs-target="#inviteMemberModal{{ outing.public_id }}">
-                            {% icon "user-plus" 15 %} Invite
+                            {% icon "user-plus" 15 %} {% translate "Invite" %}
                         </button>
                         <div class="dropdown ms-auto above-link">
-                            <button class="btn btn-ghost btn-sm btn-icon position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions for {{ outing.title }}">
+                            <button class="btn btn-ghost btn-sm btn-icon position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% blocktranslate trimmed with title=outing.title %}More actions for {{ title }}{% endblocktranslate %}">
                                 {% icon "more" 18 %}
-                                {% if outing.pending_join_request_count %}<span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle"><span class="visually-hidden">Pending requests</span></span>{% endif %}
+                                {% if outing.pending_join_request_count %}<span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle"><span class="visually-hidden">{% translate "Pending requests" %}</span></span>{% endif %}
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="{% url 'outing_update' outing.public_id %}">{% icon "edit" 16 %} Edit</a></li>
+                                <li><a class="dropdown-item" href="{% url 'outing_update' outing.public_id %}">{% icon "edit" 16 %} {% translate "Edit" %}</a></li>
                                 {% if outing.visibility == "public" %}
                                     <li>
                                         <a class="dropdown-item" href="{% url 'join_request_list' outing.public_id %}">
-                                            {% icon "inbox" 16 %} Review join requests
+                                            {% icon "inbox" 16 %} {% translate "Review join requests" %}
                                             {% if outing.pending_join_request_count %}<span class="count-badge ms-auto">{{ outing.pending_join_request_count }}</span>{% endif %}
                                         </a>
                                     </li>
                                 {% endif %}
                                 <li><hr class="dropdown-divider"></li>
-                                <li><button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#deleteOutingModal{{ outing.public_id }}">{% icon "trash" 16 %} Delete outing</button></li>
+                                <li><button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#deleteOutingModal{{ outing.public_id }}">{% icon "trash" 16 %} {% translate "Delete outing" %}</button></li>
                             </ul>
                         </div>
                     </div>
                 {% elif outing.user_is_invited or outing.user_is_approved %}
                     <div class="outing-card-footer">
-                        <a href="{% url 'activity_create' outing.public_id %}" class="btn btn-outline-primary btn-sm above-link">{% icon "plus" 15 %} Suggest an activity</a>
+                        <a href="{% url 'activity_create' outing.public_id %}" class="btn btn-outline-primary btn-sm above-link">{% icon "plus" 15 %} {% translate "Suggest an activity" %}</a>
                     </div>
                 {% elif outing.accepts_join_requests and not outing.join_requests.all %}
                     <div class="outing-card-footer">
                         <form method="post" action="{% url 'join_outing' outing.public_id %}" class="above-link">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                            <button type="submit" class="btn btn-primary btn-sm" data-busy-text="Sending…">{% icon "user-plus" 15 %} Request to join</button>
+                            <button type="submit" class="btn btn-primary btn-sm" data-busy-text="{% translate "Sending…" %}">{% icon "user-plus" 15 %} {% translate "Request to join" %}</button>
                         </form>
                     </div>
                 {% endif %}
             {% elif not user.is_authenticated and outing.accepts_join_requests %}
                 <div class="outing-card-footer small text-muted">
-                    <span class="above-link"><a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Log in</a> or <a href="{% url 'register' %}">sign up</a> to ask to join.</span>
+                    <span class="above-link">{% url 'login' as login_url %}{% url 'register' as register_url %}{% blocktranslate trimmed with next_path=request.get_full_path|urlencode %}<a href="{{ login_url }}?next={{ next_path }}">Log in</a> or <a href="{{ register_url }}">sign up</a> to ask to join.{% endblocktranslate %}</span>
                 </div>
             {% endif %}
         </article>
@@ -253,17 +249,17 @@
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h2 class="modal-title fs-5" id="deleteOutingModalLabel{{ outing.public_id }}">Delete this outing?</h2>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <h2 class="modal-title fs-5" id="deleteOutingModalLabel{{ outing.public_id }}">{% translate "Delete this outing?" %}</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate "Close" %}"></button>
                         </div>
                         <div class="modal-body">
-                            <strong>{{ outing.title }}</strong> and its photos, activities, votes, and join requests will be permanently deleted. This can’t be undone.
+                            {% blocktranslate trimmed with title=outing.title %}<strong>{{ title }}</strong> and its photos, activities, votes, and join requests will be permanently deleted. This can’t be undone.{% endblocktranslate %}
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
                             <form method="post" action="{% url 'outing_delete' outing.public_id %}" class="m-0">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-danger" data-busy-text="Deleting…">Delete outing</button>
+                                <button type="submit" class="btn btn-danger" data-busy-text="{% translate "Deleting…" %}">{% translate "Delete outing" %}</button>
                             </form>
                         </div>
                     </div>
@@ -277,17 +273,17 @@
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ request.get_full_path }}">
                             <div class="modal-header">
-                                <h2 class="modal-title fs-5" id="inviteMemberModalLabel{{ outing.public_id }}">Invite someone to {{ outing.title }}</h2>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <h2 class="modal-title fs-5" id="inviteMemberModalLabel{{ outing.public_id }}">{% blocktranslate trimmed with title=outing.title %}Invite someone to {{ title }}{% endblocktranslate %}</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate "Close" %}"></button>
                             </div>
                             <div class="modal-body">
-                                <label for="inviteUsername{{ outing.public_id }}" class="form-label">Username</label>
-                                <input type="text" name="username" id="inviteUsername{{ outing.public_id }}" class="form-control" placeholder="e.g. ben" autocomplete="off" required>
-                                <div class="form-text">They need an account. To pick from your friends instead, <a href="{% url 'invite_member' outing.public_id %}">open the full invite page</a>.</div>
+                                <label for="inviteUsername{{ outing.public_id }}" class="form-label">{% translate "Username" %}</label>
+                                <input type="text" name="username" id="inviteUsername{{ outing.public_id }}" class="form-control" placeholder="{% translate "e.g. ben" %}" autocomplete="off" required>
+                                <div class="form-text">{% url 'invite_member' outing.public_id as invite_url %}{% blocktranslate trimmed %}They need an account. To pick from your friends instead, <a href="{{ invite_url }}">open the full invite page</a>.{% endblocktranslate %}</div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary" data-busy-text="Inviting…">Send invite</button>
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+                                <button type="submit" class="btn btn-primary" data-busy-text="{% translate "Inviting…" %}">{% translate "Send invite" %}</button>
                             </div>
                         </form>
                     </div>
@@ -300,21 +296,21 @@
         <div class="surface empty-state">
             {% if is_filtered %}
                 <span class="empty-icon">{% icon "search" %}</span>
-                <h2>No outings match these filters.</h2>
-                <p>Try a different search term or widen the date range.</p>
-                <a href="{% url 'outing_list' %}" class="btn btn-outline-secondary">Clear filters</a>
+                <h2>{% translate "No outings match these filters." %}</h2>
+                <p>{% translate "Try a different search term or widen the date range." %}</p>
+                <a href="{% url 'outing_list' %}" class="btn btn-outline-secondary">{% translate "Clear filters" %}</a>
             {% else %}
                 <span class="empty-icon">{% icon "compass" %}</span>
-                <h2>No outings are available yet.</h2>
+                <h2>{% translate "No outings are available yet." %}</h2>
                 {% if user.is_authenticated %}
-                    <p>{% if selected_visibility == "mine" %}You haven't organized anything yet.{% else %}Nothing here yet.{% endif %} Start one. It takes less than a minute.</p>
-                    <a href="{% url 'outing_create' %}" class="btn btn-primary">{% icon "plus" 18 %} Plan your first outing</a>
+                    <p>{% if selected_visibility == "mine" %}{% translate "You haven't organized anything yet. Start one. It takes less than a minute." %}{% else %}{% translate "Nothing here yet. Start one. It takes less than a minute." %}{% endif %}</p>
+                    <a href="{% url 'outing_create' %}" class="btn btn-primary">{% icon "plus" 18 %} {% translate "Plan your first outing" %}</a>
                 {% elif show_landing_hero %}
                     {# The hero above already has the sign-up button. #}
-                    <p class="mb-0">Public outings will show up here as soon as someone shares one.</p>
+                    <p class="mb-0">{% translate "Public outings will show up here as soon as someone shares one." %}</p>
                 {% else %}
-                    <p>Public outings will show up here. Sign up to plan your own.</p>
-                    <a href="{% url 'register' %}" class="btn btn-primary">Create an account</a>
+                    <p>{% translate "Public outings will show up here. Sign up to plan your own." %}</p>
+                    <a href="{% url 'register' %}" class="btn btn-primary">{% translate "Create an account" %}</a>
                 {% endif %}
             {% endif %}
         </div>

@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
-from .env import env_bool, env_float, env_list, env_str, get_secret_key, load_env_file
+from .env import env_bool, env_float, env_int, env_list, env_str, get_secret_key, load_env_file
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -129,14 +129,23 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = "en"
 
 # The header's language switcher offers exactly these. Catalogs live in
-# locale/<lang>/LC_MESSAGES/django.po; build the .mo files with
-# `manage.py compile_translations` (pure Python, no GNU gettext needed).
+# locale/<lang>/LC_MESSAGES/django.po: `manage.py update_translations` collects
+# the strings and `compile_translations` builds the .mo files (both pure
+# Python, no GNU gettext needed).
 LANGUAGES = [
     ("en", "English"),
     ("ms", "Bahasa Melayu"),
     ("zh-hans", "简体中文"),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
+
+# The switcher's choice outlives the browser session (Django's default forgets
+# it on close). Members' choices are also kept in Profile.language
+# (outings/language.py). Not sensitive, but no script needs it either.
+LANGUAGE_COOKIE_AGE = 365 * 24 * 60 * 60
+LANGUAGE_COOKIE_SAMESITE = "Lax"
+LANGUAGE_COOKIE_HTTPONLY = True
+LANGUAGE_COOKIE_SECURE = not DEBUG and SESSION_COOKIE_SECURE
 
 # Outing start times and reminders are interpreted in this zone, e.g. Asia/Kuala_Lumpur.
 TIME_ZONE = env_str("DJANGO_TIME_ZONE", default="UTC") or "UTC"
@@ -161,11 +170,16 @@ STORAGES = {
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Uploads: up to 1 banner + 5 gallery photos, 5 MB each (validated in forms.py).
+# Uploads: one banner, or up to MEMORIES_PER_UPLOAD album photos, 5 MB each
+# (validated in forms.py). The raw file cap is higher, so choosing a few too many
+# gives a form message rather than a bare 400.
 # Files over 2.5 MB stream to a temp file instead of memory.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2_621_440
 DATA_UPLOAD_MAX_MEMORY_SIZE = 2_621_440  # non-file form fields only
-DATA_UPLOAD_MAX_NUMBER_FILES = 10
+DATA_UPLOAD_MAX_NUMBER_FILES = 30
+# Photos in one outing's shared Memories album (outings/memory_views.py).
+MEMORIES_MAX_PER_OUTING = env_int("MEMORIES_MAX_PER_OUTING", default=20, minimum=1)
+MEMORIES_PER_UPLOAD = 10
 
 # Meeting-location maps (outings/maps.py). Leave empty to use Google's key-less
 # embed; set the env var to use the official Maps Embed API instead.

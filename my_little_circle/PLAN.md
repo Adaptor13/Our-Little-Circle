@@ -15,8 +15,8 @@ Our Little Circle is a Django 6.1 app for planning outings with friends. Groups 
 - Three voting styles: **single**, **multiple**, and **ranked**. Ranked voting uses Borda scoring with up to 3 ranks, and changing the style clears existing votes.
 
 **Media and place**
-- A banner plus a gallery of up to 5 photos, uploaded with FilePond.
-- Pillow handles the uploads. It fixes EXIF orientation, **strips metadata including GPS**, caps the longest side at 2048 px, and generates 480 px thumbnails. Photos have captions (used as alt text) and can be reordered by drag-and-drop.
+- A banner, plus a shared Memories album after the outing (up to 20 photos from everyone who went), uploaded with FilePond.
+- Pillow handles the uploads. It fixes EXIF orientation, **strips metadata including GPS**, caps the longest side at 2048 px, and generates 480 px thumbnails. Photos have captions (used as alt text).
 - The meeting place accepts free text, `lat, lng` coordinates, Google, Apple or OSM links, `geo:` URIs, or short share links. It's shown with a Google Maps embed and directions that start from the phone's GPS position, and "Use my location" fills it from the browser.
 - Short links are resolved and optional Nominatim geocoding runs, both only at save time.
 - An upcoming-outings **map** built with Leaflet and OpenStreetMap.
@@ -91,6 +91,5 @@ The UI polish ran as a Ralph Loop with four review-and-improve rounds. Each roun
 
 **Longer term**
 - Recurring outings and groups or circles with shared membership.
-- Photo albums after an outing, with contributions from everyone who went.
 - Place search with autocomplete through a configurable geocoder, and travel time to the meeting place.
 - Moving to PostgreSQL and object storage for media when hosting more than a few groups.

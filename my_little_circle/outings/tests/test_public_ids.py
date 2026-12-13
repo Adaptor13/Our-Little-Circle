@@ -31,8 +31,9 @@ OUTING_ROUTES = [
     ("outing_update", (), "get"),
     ("outing_update", (), "post"),
     ("outing_delete", (), "post"),
-    ("outing_image_delete", ("image",), "post"),
-    ("outing_gallery_update", (), "post"),
+    ("outing_memory_add", (), "post"),
+    ("outing_memory_caption", ("image",), "post"),
+    ("outing_memory_delete", ("image",), "post"),
     ("outing_set_status", (), "post"),
     ("outing_archive", (), "post"),
     ("outing_plan_next", (), "get"),
@@ -231,8 +232,8 @@ class UnauthorizedDirectAccessTests(MediaTestCase):
     def test_invited_member_still_gets_404_on_owner_endpoints(self):
         self.login(self.friend)
         owner_only = {
-            "outing_update", "outing_delete", "outing_image_delete",
-            "outing_gallery_update", "outing_set_status", "outing_archive",
+            "outing_update", "outing_delete", "outing_memory_delete",
+            "outing_memory_caption", "outing_set_status", "outing_archive",
             "join_request_list", "review_join_request", "invite_member", "remove_member",
         }
         for name, extra, method in OUTING_ROUTES:

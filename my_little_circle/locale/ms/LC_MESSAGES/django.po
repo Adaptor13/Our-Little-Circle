@@ -11,156 +11,3354 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Skip to content"
-msgstr "Langkau ke kandungan"
+#: templates/404.html
+msgid "Page not found"
+msgstr "Halaman tidak ditemui"
 
-msgid "Main"
-msgstr "Utama"
+#: templates/404.html
+msgid "We couldn't find that page"
+msgstr "Kami tidak menemui halaman itu"
 
-msgid "Language"
-msgstr "Bahasa"
+#: templates/404.html
+msgid "The link may be old, or the outing may be private or deleted. If someone shared a private outing with you, make sure you're logged in as the person they invited."
+msgstr "Pautan itu mungkin sudah lama, atau acara itu peribadi atau telah dipadam. Jika seseorang berkongsi acara peribadi dengan anda, pastikan anda log masuk dengan akaun yang dijemput."
 
-msgid "New outing"
-msgstr "Acara baharu"
+#: templates/404.html
+msgid "Browse outings"
+msgstr "Lihat acara"
 
-msgid "Notifications"
-msgstr "Pemberitahuan"
-
-msgid "%(n)s unread"
-msgstr "%(n)s belum dibaca"
-
-msgid "Account menu for %(name)s"
-msgstr "Menu akaun untuk %(name)s"
-
-msgid "Signed in as <strong>@%(username)s</strong>"
-msgstr "Log masuk sebagai <strong>@%(username)s</strong>"
-
-msgid "Your profile"
-msgstr "Profil anda"
-
-msgid "Friends"
-msgstr "Rakan"
-
-msgid "Edit profile"
-msgstr "Sunting profil"
-
-msgid "Log out"
-msgstr "Log keluar"
-
+#: templates/404.html
+#: templates/registration/login.html
+#: templates/registration/password_reset_complete.html
+#: templates/registration/password_reset_form.html
+#: templates/registration/register.html
+#: outings/templates/outings/base.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
 msgid "Log in"
 msgstr "Log masuk"
 
-msgid "Sign up"
-msgstr "Daftar"
+#: templates/500.html
+msgid "Something went wrong"
+msgstr "Ada masalah berlaku"
 
-msgid "Toggle navigation"
-msgstr "Togol navigasi"
+#: templates/500.html
+msgid "Something went wrong on our side"
+msgstr "Ada masalah di pihak kami"
 
-msgid "Outings"
-msgstr "Acara"
+#: templates/500.html
+msgid "It's not you. Please try again in a moment. If it keeps happening, let the site owner know what you were doing."
+msgstr "Ini bukan salah anda. Sila cuba lagi sebentar nanti. Jika ia terus berlaku, beritahu pemilik laman apa yang anda sedang lakukan."
 
-msgid "My outings"
-msgstr "Acara saya"
+#: templates/500.html
+msgid "Back to outings"
+msgstr "Kembali ke acara"
 
-msgid "Map"
-msgstr "Peta"
-
-msgid "Circles"
-msgstr "Bulatan"
-
-msgid "Close"
-msgstr "Tutup"
-
-msgid "Footer"
-msgstr "Kaki halaman"
-
+#: templates/registration/_password_toggle.html
+#: templates/registration/login.html
+#: templates/registration/password_reset_confirm.html
+#: templates/registration/register.html
 msgid "Show"
 msgstr "Tunjuk"
 
+#: templates/registration/_password_toggle.html
 msgid "Hide"
 msgstr "Sembunyi"
 
+#: templates/registration/_password_toggle.html
+#: templates/registration/login.html
+#: templates/registration/password_reset_confirm.html
+#: templates/registration/register.html
 msgid "Show password"
 msgstr "Tunjukkan kata laluan"
 
+#: templates/registration/_password_toggle.html
 msgid "Hide password"
 msgstr "Sembunyikan kata laluan"
 
+#: templates/registration/login.html
 msgid "Welcome back"
 msgstr "Selamat kembali"
 
+#: templates/registration/login.html
 msgid "Log in to see your outings and your circle."
 msgstr "Log masuk untuk melihat acara dan bulatan anda."
 
+#: templates/registration/login.html
+#: outings/forms.py
 msgid "That username or email and password didn’t match. Check them and try again."
 msgstr "Nama pengguna atau e-mel dan kata laluan itu tidak sepadan. Semak dan cuba lagi."
 
+#: templates/registration/login.html
 msgid "Log in to continue."
 msgstr "Log masuk untuk teruskan."
 
+#: templates/registration/login.html
+#: outings/forms.py
 msgid "Username or email"
 msgstr "Nama pengguna atau e-mel"
 
+#: templates/registration/login.html
+#: templates/registration/register.html
+#: outings/forms.py
 msgid "Password"
 msgstr "Kata laluan"
 
+#: templates/registration/login.html
+#: templates/registration/password_reset_form.html
 msgid "Forgot your password?"
 msgstr "Lupa kata laluan?"
 
+#: templates/registration/login.html
 msgid "Logging in…"
 msgstr "Sedang log masuk…"
 
+#: templates/registration/login.html
 msgid "New here?"
 msgstr "Baru di sini?"
 
+#: templates/registration/login.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
 msgid "Create an account"
 msgstr "Cipta akaun"
 
-msgid "Create account"
-msgstr "Cipta akaun"
+#: templates/registration/password_reset_complete.html
+msgid "Password changed"
+msgstr "Kata laluan ditukar"
 
-msgid "Create your account"
-msgstr "Cipta akaun anda"
+#: templates/registration/password_reset_complete.html
+msgid "Log in with your username and your new password."
+msgstr "Log masuk dengan nama pengguna dan kata laluan baharu anda."
 
-msgid "Plan outings, invite friends, and vote on what to do."
-msgstr "Rancang acara, jemput rakan dan undi apa yang hendak dibuat."
+#: templates/registration/password_reset_confirm.html
+msgid "Choose a new password"
+msgstr "Pilih kata laluan baharu"
 
+#: templates/registration/password_reset_confirm.html
+msgid "You'll use it to log in from now on."
+msgstr "Anda akan menggunakannya untuk log masuk mulai sekarang."
+
+#: templates/registration/password_reset_confirm.html
+#: templates/registration/register.html
 msgid "Please fix the highlighted field below."
 msgid_plural "Please fix the highlighted fields below."
 msgstr[0] "Sila betulkan medan yang ditanda di bawah."
 
-msgid "Create an account and we’ll take you straight back."
-msgstr "Cipta akaun dan kami akan bawa anda terus kembali."
-
-msgid "Username"
-msgstr "Nama pengguna"
-
-msgid "Friends use this to invite you. Letters, digits and @ . + - _ only."
-msgstr "Rakan menggunakan ini untuk menjemput anda. Huruf, digit dan @ . + - _ sahaja."
-
-msgid "Email"
-msgstr "E-mel"
-
+#: templates/registration/password_reset_confirm.html
+#: templates/registration/register.html
 msgid "At least 8 characters. Avoid common words or only numbers."
 msgstr "Sekurang-kurangnya 8 aksara. Elakkan perkataan biasa atau nombor sahaja."
 
+#: templates/registration/password_reset_confirm.html
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/profile_form.html
+msgid "Saving…"
+msgstr "Sedang menyimpan…"
+
+#: templates/registration/password_reset_confirm.html
+msgid "Save new password"
+msgstr "Simpan kata laluan baharu"
+
+#: templates/registration/password_reset_confirm.html
+msgid "This link has expired"
+msgstr "Pautan ini telah tamat tempoh"
+
+#: templates/registration/password_reset_confirm.html
+msgid "Reset links work once and only for a limited time."
+msgstr "Pautan set semula hanya berfungsi sekali dan untuk masa yang terhad."
+
+#: templates/registration/password_reset_confirm.html
+msgid "The link may have been used already, or a newer one was sent. Request a fresh link and use the most recent email."
+msgstr "Pautan itu mungkin sudah digunakan, atau pautan yang lebih baharu telah dihantar. Minta pautan baharu dan gunakan e-mel yang terkini."
+
+#: templates/registration/password_reset_confirm.html
+msgid "Send a new link"
+msgstr "Hantar pautan baharu"
+
+#: templates/registration/password_reset_confirm.html
+#: templates/registration/password_reset_done.html
+msgid "Back to log in"
+msgstr "Kembali ke log masuk"
+
+#: templates/registration/password_reset_done.html
+msgid "Check your inbox"
+msgstr "Semak peti masuk anda"
+
+#: templates/registration/password_reset_done.html
+msgid "If an account uses that email, a reset link is on its way."
+msgstr "Jika ada akaun yang menggunakan e-mel itu, pautan set semula sedang dihantar."
+
+#: templates/registration/password_reset_done.html
+msgid "Open the email from Our Little Circle and follow the link to choose a new password. The link works once and expires after %(n)s hour."
+msgid_plural "Open the email from Our Little Circle and follow the link to choose a new password. The link works once and expires after %(n)s hours."
+msgstr[0] "Buka e-mel daripada Our Little Circle dan ikut pautannya untuk memilih kata laluan baharu. Pautan itu hanya berfungsi sekali dan tamat tempoh selepas %(n)s jam."
+
+#: templates/registration/password_reset_done.html
+msgid "Nothing arrived after a few minutes? Check your spam folder, or <a href=\"%(reset_url)s\">send another link</a>."
+msgstr "Tiada apa-apa selepas beberapa minit? Semak folder spam anda, atau <a href=\"%(reset_url)s\">hantar pautan lain</a>."
+
+#: templates/registration/password_reset_done.html
+msgid "Local development: emails print in the terminal running <code>manage.py runserver</code>. Copy the link from there."
+msgstr "Pembangunan setempat: e-mel dipaparkan dalam terminal yang menjalankan <code>manage.py runserver</code>. Salin pautan dari situ."
+
+#: templates/registration/password_reset_email.txt
+msgid "Hi %(username)s,"
+msgstr "Hai %(username)s,"
+
+#: templates/registration/password_reset_email.txt
+msgid "Someone asked to reset the password for your %(site_name)s account. If that was you, choose a new password here:"
+msgstr "Seseorang meminta untuk menetapkan semula kata laluan akaun %(site_name)s anda. Jika itu anda, pilih kata laluan baharu di sini:"
+
+#: templates/registration/password_reset_email.txt
+msgid "Your username is: %(username)s"
+msgstr "Nama pengguna anda ialah: %(username)s"
+
+#: templates/registration/password_reset_email.txt
+msgid "The link works once and expires after %(n)s hour. If you didn't ask for this, ignore this email: your password stays the same."
+msgid_plural "The link works once and expires after %(n)s hours. If you didn't ask for this, ignore this email: your password stays the same."
+msgstr[0] "Pautan ini hanya berfungsi sekali dan tamat tempoh selepas %(n)s jam. Jika anda tidak memintanya, abaikan e-mel ini: kata laluan anda kekal sama."
+
+#: templates/registration/password_reset_form.html
+msgid "Reset your password"
+msgstr "Tetapkan semula kata laluan anda"
+
+#: templates/registration/password_reset_form.html
+msgid "Enter the email on your account and we'll send you a link to choose a new one."
+msgstr "Masukkan e-mel akaun anda dan kami akan menghantar pautan untuk memilih kata laluan baharu."
+
+#: templates/registration/password_reset_form.html
+msgid "Enter a valid email address."
+msgstr "Masukkan alamat e-mel yang sah."
+
+#: templates/registration/password_reset_form.html
+#: templates/registration/register.html
+#: outings/forms.py
+msgid "Email"
+msgstr "E-mel"
+
+#: templates/registration/password_reset_form.html
+msgid "The email also reminds you of your username."
+msgstr "E-mel itu juga mengingatkan nama pengguna anda."
+
+#: templates/registration/password_reset_form.html
+msgid "Sending link…"
+msgstr "Sedang menghantar pautan…"
+
+#: templates/registration/password_reset_form.html
+msgid "Send reset link"
+msgstr "Hantar pautan set semula"
+
+#: templates/registration/password_reset_form.html
+msgid "Remembered it?"
+msgstr "Sudah ingat?"
+
+#: templates/registration/password_reset_form.html
+msgid "No email on your account? Ask a friend in your circle, or the site admin, to help you back in."
+msgstr "Tiada e-mel pada akaun anda? Minta bantuan rakan dalam bulatan anda, atau pentadbir laman, untuk masuk semula."
+
+#: templates/registration/password_reset_subject.txt
+msgid "Reset your %(site_name)s password"
+msgstr "Tetapkan semula kata laluan %(site_name)s anda"
+
+#: templates/registration/register.html
+msgid "Create account"
+msgstr "Cipta akaun"
+
+#: templates/registration/register.html
+msgid "Create your account"
+msgstr "Cipta akaun anda"
+
+#: templates/registration/register.html
+msgid "Plan outings, invite friends, and vote on what to do."
+msgstr "Rancang acara, jemput rakan dan undi apa yang hendak dibuat."
+
+#: templates/registration/register.html
+msgid "Create an account and we’ll take you straight back."
+msgstr "Cipta akaun dan kami akan bawa anda terus kembali."
+
+#: templates/registration/register.html
+#: outings/templates/outings/outing_list.html
+msgid "Username"
+msgstr "Nama pengguna"
+
+#: templates/registration/register.html
+msgid "Friends use this to invite you. Letters, digits and @ . + - _ only."
+msgstr "Rakan menggunakan ini untuk menjemput anda. Huruf, digit dan @ . + - _ sahaja."
+
+#: templates/registration/register.html
+#: outings/forms.py
 msgid "Confirm password"
 msgstr "Sahkan kata laluan"
 
+#: templates/registration/register.html
 msgid "Creating account…"
 msgstr "Sedang mencipta akaun…"
 
+#: templates/registration/register.html
 msgid "Already have an account?"
 msgstr "Sudah ada akaun?"
 
+#: outings/templates/outings/_chat_message.html
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
 msgid "You"
 msgstr "Anda"
 
+#: outings/templates/outings/_chat_message.html
+msgid "M j, Y, g:i A"
+msgstr "j M Y, H:i"
+
+#: outings/templates/outings/_chat_message.html
+msgid "M j, g:i A"
+msgstr "j M, H:i"
+
+#: outings/templates/outings/_chat_message.html
 msgid "Delete this message"
 msgstr "Padam mesej ini"
 
+#: outings/templates/outings/_chat_message.html
 msgid "Delete message"
 msgstr "Padam mesej"
 
+#: outings/templates/outings/_chat_message.html
 msgid "Delete this message?"
 msgstr "Padam mesej ini?"
+
+#: outings/templates/outings/_circle_outing_options.html
+msgid "Your circle"
+msgstr "Bulatan anda"
+
+#: outings/templates/outings/_circle_outing_options.html
+msgid "Everyone you tick is invited when you create the outing."
+msgstr "Semua yang anda tandakan akan dijemput apabila anda mencipta acara ini."
+
+#: outings/templates/outings/_circle_outing_options.html
+msgid "It's just you in this circle so far. You can invite people after creating the outing."
+msgstr "Hanya anda dalam bulatan ini setakat ini. Anda boleh menjemput orang selepas mencipta acara."
+
+#: outings/templates/outings/_circle_outing_options.html
+msgid "The bucket list is empty. Ideas added on the circle page show up here."
+msgstr "Senarai impian masih kosong. Idea yang ditambah di halaman bulatan akan muncul di sini."
+
+#: outings/templates/outings/_gallery_carousel.html
+#: outings/templates/outings/_memories.html
+#: outings/templates/outings/circle_detail.html
+msgid "a former member"
+msgstr "bekas ahli"
+
+#: outings/templates/outings/_gallery_carousel.html
+#: outings/templates/outings/_memories.html
+#: outings/templates/outings/circle_detail.html
+msgid "Added by %(name)s"
+msgstr "Ditambah oleh %(name)s"
+
+#: outings/templates/outings/_gallery_carousel.html
+msgid "Previous photo"
+msgstr "Foto sebelumnya"
+
+#: outings/templates/outings/_gallery_carousel.html
+msgid "Next photo"
+msgstr "Foto seterusnya"
+
+#: outings/templates/outings/_list_vote_button.html
+msgid "Your #%(rank)s"
+msgstr "Pilihan #%(rank)s anda"
+
+#: outings/templates/outings/_list_vote_button.html
+msgid "Rank choices"
+msgstr "Susun pilihan"
+
+#: outings/templates/outings/_list_vote_button.html
+msgid "Your vote"
+msgstr "Undi anda"
+
+#: outings/templates/outings/_list_vote_button.html
+msgid "Vote for this"
+msgstr "Undi yang ini"
+
+#: outings/templates/outings/_meeting_place.html
+#: outings/templates/outings/outing_form.html
+msgid "Meeting place"
+msgstr "Tempat berjumpa"
+
+#: outings/templates/outings/_meeting_place.html
+#: outings/templates/outings/outing_list.html
+#: outings/templates/outings/outing_map.html
+#: outings/js_strings.py
+msgid "Pinned location"
+msgstr "Lokasi dipin"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "Map position is approximate"
+msgstr "Kedudukan pada peta adalah anggaran"
+
+#: outings/templates/outings/_meeting_place.html
+#: outings/templates/outings/outing_map.html
+msgid "Loading map…"
+msgstr "Peta sedang dimuatkan…"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "Map of %(place)s"
+msgstr "Peta %(place)s"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "We couldn't look up this short share link yet, so there's no map preview. The buttons below still open it."
+msgstr "Kami belum dapat mencari pautan kongsi pendek ini, jadi tiada pratonton peta. Butang di bawah masih boleh membukanya."
+
+#: outings/templates/outings/_meeting_place.html
+msgid "To retry, save the outing again, or paste the full Google Maps link or the address instead."
+msgstr "Untuk cuba lagi, simpan semula acara ini, atau tampal pautan penuh Google Maps atau alamatnya."
+
+#: outings/templates/outings/_meeting_place.html
+msgid "Get directions"
+msgstr "Dapatkan arah"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "Open in Google Maps"
+msgstr "Buka dalam Google Maps"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "Apple Maps"
+msgstr "Apple Maps"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "Open location link"
+msgstr "Buka pautan lokasi"
+
+#: outings/templates/outings/_meeting_place.html
+msgid "On a phone, “Get directions” opens your maps app and starts from your current GPS position."
+msgstr "Pada telefon, “Dapatkan arah” membuka aplikasi peta anda dan bermula dari kedudukan GPS semasa anda."
+
+#: outings/templates/outings/_memories.html
+msgid "Memories"
+msgstr "Kenangan"
+
+#: outings/templates/outings/_memories.html
+msgid "This outing is archived, so no new photos can be added."
+msgstr "Acara ini telah diarkibkan, jadi foto baharu tidak boleh ditambah."
+
+#: outings/templates/outings/_memories.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "D, M j"
+msgstr "D, j M"
+
+#: outings/templates/outings/_memories.html
+msgid "Everyone going can add photos here from %(day)s, or as soon as the organizer marks the outing as completed."
+msgstr "Semua yang pergi boleh menambah foto di sini mulai %(day)s, atau sebaik sahaja penganjur menandakan acara sebagai selesai."
+
+#: outings/templates/outings/_memories.html
+msgid "Everyone going can add photos here once the organizer marks the outing as completed."
+msgstr "Semua yang pergi boleh menambah foto di sini setelah penganjur menandakan acara sebagai selesai."
+
+#: outings/templates/outings/_memories.html
+msgid "One album for everyone who went. Only people on this outing can see it."
+msgstr "Satu album untuk semua yang pergi. Hanya peserta acara ini boleh melihatnya."
+
+#: outings/templates/outings/_memories.html
+#: outings/forms.py
+msgid "Add photos"
+msgstr "Tambah foto"
+
+#: outings/templates/outings/_memories.html
+msgid "Room for %(n)s more photo."
+msgid_plural "Room for %(n)s more photos."
+msgstr[0] "Ruang untuk %(n)s foto lagi."
+
+#: outings/templates/outings/_memories.html
+msgid "We shrink big photos and strip their location data before saving."
+msgstr "Kami mengecilkan foto besar dan membuang data lokasinya sebelum menyimpan."
+
+#: outings/templates/outings/_memories.html
+#: outings/forms.py
+msgid "Caption"
+msgstr "Kapsyen"
+
+#: outings/templates/outings/_memories.html
+#: outings/templates/outings/activity_form.html
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/templates/outings/profile_form.html
+msgid "(optional)"
+msgstr "(pilihan)"
+
+#: outings/templates/outings/_memories.html
+msgid "Uploading…"
+msgstr "Memuat naik…"
+
+#: outings/templates/outings/_memories.html
+msgid "Add to album"
+msgstr "Tambah ke album"
+
+#: outings/templates/outings/_memories.html
+#: outings/memory_views.py
+msgid "This album is full. Remove a photo to add another."
+msgstr "Album ini penuh. Buang satu foto untuk menambah yang lain."
+
+#: outings/templates/outings/_memories.html
+msgid "Show photo %(n)s"
+msgstr "Tunjukkan foto %(n)s"
+
+#: outings/templates/outings/_memories.html
+msgid "Photo added by %(name)s"
+msgstr "Foto ditambah oleh %(name)s"
+
+#: outings/templates/outings/_memories.html
+msgid "Describe this photo"
+msgstr "Terangkan foto ini"
+
+#: outings/templates/outings/_memories.html
+msgid "Save"
+msgstr "Simpan"
+
+#: outings/templates/outings/_memories.html
+msgid "Remove photo"
+msgstr "Buang foto"
+
+#: outings/templates/outings/_memories.html
+msgid "Remove photo %(n)s"
+msgstr "Buang foto %(n)s"
+
+#: outings/templates/outings/_memories.html
+msgid "Remove this photo from the album? This can’t be undone."
+msgstr "Buang foto ini daripada album? Tindakan ini tidak boleh dibatalkan."
+
+#: outings/templates/outings/_memories.html
+#: outings/templates/outings/base.html
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Close"
+msgstr "Tutup"
+
+#: outings/templates/outings/_memories.html
+msgid "No photos yet. Add the first one."
+msgstr "Belum ada foto. Tambah yang pertama."
+
+#: outings/templates/outings/_rsvp_badge.html
+#: outings/templates/outings/outing_detail.html
+msgid "RSVPs closed"
+msgstr "RSVP ditutup"
+
+#: outings/templates/outings/_rsvp_badge.html
+msgid "RSVP by today"
+msgstr "RSVP sebelum tamat hari ini"
+
+#: outings/templates/outings/_rsvp_badge.html
+msgid "RSVP by tomorrow"
+msgstr "RSVP selewatnya esok"
+
+#: outings/templates/outings/_rsvp_badge.html
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_list.html
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/outing_detail.html
+msgid "M j"
+msgstr "j M"
+
+#: outings/templates/outings/_rsvp_badge.html
+msgid "RSVP by %(day)s"
+msgstr "RSVP selewatnya %(day)s"
+
+#: outings/templates/outings/_share_link.html
+msgid "Share this outing"
+msgstr "Kongsi acara ini"
+
+#: outings/templates/outings/_share_link.html
+msgid "Outing link"
+msgstr "Pautan acara"
+
+#: outings/templates/outings/_share_link.html
+#: outings/js_strings.py
+msgid "Copied!"
+msgstr "Disalin!"
+
+#: outings/templates/outings/_share_link.html
+msgid "Copy link"
+msgstr "Salin pautan"
+
+#: outings/templates/outings/_share_link.html
+msgid "Share…"
+msgstr "Kongsi…"
+
+#: outings/templates/outings/_share_link.html
+msgid "Email link"
+msgstr "E-melkan pautan"
+
+#: outings/templates/outings/_share_link.html
+msgid "Show QR code"
+msgstr "Tunjukkan kod QR"
+
+#: outings/templates/outings/_share_link.html
+msgid "QR code for the link to %(title)s"
+msgstr "Kod QR untuk pautan ke %(title)s"
+
+#: outings/templates/outings/_share_link.html
+msgid "Couldn't show the QR code here. Copy the link above instead."
+msgstr "Kod QR tidak dapat ditunjukkan di sini. Salin pautan di atas."
+
+#: outings/templates/outings/_share_link.html
+msgid "Scan with a phone camera to open the outing."
+msgstr "Imbas dengan kamera telefon untuk membuka acara ini."
+
+#: outings/templates/outings/_share_link.html
+msgid "Only invited people can see it."
+msgstr "Hanya orang yang dijemput boleh melihatnya."
+
+#: outings/templates/outings/_share_link.html
+msgid "Download PNG"
+msgstr "Muat turun PNG"
+
+#: outings/templates/outings/_share_link.html
+msgid "Download SVG"
+msgstr "Muat turun SVG"
+
+#: outings/templates/outings/_share_link.html
+msgid "Anyone with the link can see this outing. They'll be asked to log in or sign up to join."
+msgstr "Sesiapa yang ada pautan ini boleh melihat acara ini. Mereka perlu log masuk atau mendaftar untuk menyertainya."
+
+#: outings/templates/outings/_share_link.html
+msgid "This outing is private: only you and invited people can open it. Others will see “not found”, so <a href=\"%(invite_url)s\">invite them</a> first."
+msgstr "Acara ini peribadi: hanya anda dan orang yang dijemput boleh membukanya. Orang lain akan melihat “tidak ditemui”, jadi <a href=\"%(invite_url)s\">jemput mereka</a> dahulu."
+
+#: outings/templates/outings/_share_link.html
+msgid "This outing is private: only you, the organizer and invited people can open it. Others will see “not found”."
+msgstr "Acara ini peribadi: hanya anda, penganjur dan orang yang dijemput boleh membukanya. Orang lain akan melihat “tidak ditemui”."
+
+#: outings/templates/outings/_status_badge.html
+#: outings/models.py
+msgid "Confirmed"
+msgstr "Disahkan"
+
+#: outings/templates/outings/_status_badge.html
+#: outings/models.py
+msgid "Completed"
+msgstr "Selesai"
+
+#: outings/templates/outings/_status_badge.html
+#: outings/models.py
+msgid "Planned"
+msgstr "Dirancang"
+
+#: outings/templates/outings/_status_badge.html
+#: outings/forms.py
+msgid "Archived"
+msgstr "Diarkibkan"
+
+#: outings/templates/outings/_unread_chat_badge.html
+msgid "%(n)s new message"
+msgid_plural "%(n)s new messages"
+msgstr[0] "%(n)s mesej baharu"
+
+#: outings/templates/outings/_vote_tally.html
+msgid "Ranked: 1st choice = 3 points, 2nd = 2, 3rd = 1"
+msgstr "Berperingkat: pilihan pertama = 3 mata, ke-2 = 2, ke-3 = 1"
+
+#: outings/templates/outings/_vote_tally.html
+msgid "%(n)s pt"
+msgid_plural "%(n)s pts"
+msgstr[0] "%(n)s mata"
+
+#: outings/templates/outings/_vote_tally.html
+msgid "%(n)s ballot"
+msgid_plural "%(n)s ballots"
+msgstr[0] "%(n)s kertas undi"
+
+#: outings/templates/outings/_vote_tally.html
+msgid "%(n)s vote"
+msgid_plural "%(n)s votes"
+msgstr[0] "%(n)s undi"
+
+#: outings/templates/outings/activity_form.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Suggest an activity"
+msgstr "Cadangkan aktiviti"
+
+#: outings/templates/outings/activity_form.html
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/invite_member_form.html
+#: outings/templates/outings/join_request_list.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+msgid "Back to %(title)s"
+msgstr "Kembali ke %(title)s"
+
+#: outings/templates/outings/activity_form.html
+msgid "Everyone going to <strong>%(title)s</strong> can vote on it."
+msgstr "Semua peserta <strong>%(title)s</strong> boleh mengundinya."
+
+#: outings/templates/outings/activity_form.html
+#: outings/forms.py
+msgid "Activity"
+msgstr "Aktiviti"
+
+#: outings/templates/outings/activity_form.html
+msgid "Keep it short, for example “Kayaking” or “Dinner at the night market”."
+msgstr "Ringkas sahaja, contohnya “Berkayak” atau “Makan malam di pasar malam”."
+
+#: outings/templates/outings/activity_form.html
+msgid "Details"
+msgstr "Butiran"
+
+#: outings/templates/outings/activity_form.html
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/invite_member_form.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_list.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/templates/outings/profile_detail.html
+#: outings/templates/outings/profile_form.html
+msgid "Cancel"
+msgstr "Batal"
+
+#: outings/templates/outings/activity_form.html
+msgid "Adding…"
+msgstr "Sedang menambah…"
+
+#: outings/templates/outings/activity_form.html
+msgid "Suggest activity"
+msgstr "Cadangkan aktiviti"
+
+#: outings/templates/outings/base.html
+msgid "Skip to content"
+msgstr "Langkau ke kandungan"
+
+#: outings/templates/outings/base.html
+msgid "Main"
+msgstr "Utama"
+
+#: outings/templates/outings/base.html
+msgid "Language"
+msgstr "Bahasa"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_list.html
+#: outings/templates/outings/outing_map.html
+msgid "New outing"
+msgstr "Acara baharu"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/notification_list.html
+msgid "Notifications"
+msgstr "Pemberitahuan"
+
+#: outings/templates/outings/base.html
+msgid "%(n)s unread"
+msgstr "%(n)s belum dibaca"
+
+#: outings/templates/outings/base.html
+msgid "Account menu for %(name)s"
+msgstr "Menu akaun untuk %(name)s"
+
+#: outings/templates/outings/base.html
+msgid "Signed in as <strong>@%(username)s</strong>"
+msgstr "Log masuk sebagai <strong>@%(username)s</strong>"
+
+#: outings/templates/outings/base.html
+msgid "Your profile"
+msgstr "Profil anda"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/profile_detail.html
+msgid "Friends"
+msgstr "Rakan"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/profile_detail.html
+#: outings/templates/outings/profile_form.html
+msgid "Edit profile"
+msgstr "Sunting profil"
+
+#: outings/templates/outings/base.html
+msgid "Log out"
+msgstr "Log keluar"
+
+#: outings/templates/outings/base.html
+msgid "Sign up"
+msgstr "Daftar"
+
+#: outings/templates/outings/base.html
+msgid "Toggle navigation"
+msgstr "Togol navigasi"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/outing_list.html
+msgid "Outings"
+msgstr "Acara"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/outing_list.html
+#: outings/forms.py
+msgid "My outings"
+msgstr "Acara saya"
+
+#: outings/templates/outings/base.html
+#: outings/templates/outings/outing_map.html
+msgid "Map"
+msgstr "Peta"
+
+#: outings/templates/outings/base.html
+msgid "Circles"
+msgstr "Bulatan"
+
+#: outings/templates/outings/base.html
+msgid "Footer"
+msgstr "Kaki halaman"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+msgid "Breadcrumb"
+msgstr "Laluan halaman"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/circle_list.html
+msgid "Your circles"
+msgstr "Bulatan anda"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Members only"
+msgstr "Ahli sahaja"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_form.html
+msgid "Plan a meetup"
+msgstr "Rancang perjumpaan"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Everyone in the circle is invited by default."
+msgstr "Semua orang dalam bulatan dijemput secara lalai."
+
+#: outings/templates/outings/circle_detail.html
+msgid "Coming up"
+msgstr "Akan datang"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/profile_detail.html
+msgid "D, M j, Y"
+msgstr "D, j M Y"
+
+#: outings/templates/outings/circle_detail.html
+msgid "%(day)s, organized by %(name)s"
+msgstr "%(day)s, dianjurkan oleh %(name)s"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Nothing planned yet."
+msgstr "Belum ada rancangan."
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_plan_next.html
+msgid "Plan the next meetup"
+msgstr "Rancang perjumpaan seterusnya"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Bucket list"
+msgstr "Senarai impian"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Done"
+msgstr "Selesai"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+msgid "Remove %(name)s"
+msgstr "Buang %(name)s"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+msgid "Remove idea"
+msgstr "Buang idea"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Remove “%(name)s” from the bucket list?"
+msgstr "Buang “%(name)s” daripada senarai impian?"
+
+#: outings/templates/outings/circle_detail.html
+msgid "No ideas yet. Add the places and plans you keep saying “we should do that some time” about."
+msgstr "Belum ada idea. Tambah tempat dan rancangan yang selalu anda sebut “nanti kita buat”."
+
+#: outings/templates/outings/circle_detail.html
+msgid "Add an idea"
+msgstr "Tambah idea"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Add"
+msgstr "Tambah"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Done together"
+msgstr "Sudah dibuat bersama"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Put back"
+msgstr "Letak semula"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Past meetups"
+msgstr "Perjumpaan lalu"
+
+#: outings/templates/outings/circle_detail.html
+msgid "No date"
+msgstr "Tiada tarikh"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Members"
+msgstr "Ahli"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+#: outings/forms.py
+msgid "Invite"
+msgstr "Jemput"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_list.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Organizer"
+msgstr "Penganjur"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Member"
+msgstr "Ahli"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Remove from circle"
+msgstr "Buang daripada bulatan"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Remove %(name)s from this circle? They stay on any outings they're already invited to."
+msgstr "Buang %(name)s daripada bulatan ini? Mereka kekal dalam acara yang sudah menjemput mereka."
+
+#: outings/templates/outings/circle_detail.html
+msgid "Invited"
+msgstr "Dijemput"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Invited %(day)s, waiting to accept"
+msgstr "Dijemput pada %(day)s, menunggu penerimaan"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Cancel the invitation for %(name)s"
+msgstr "Batalkan jemputan untuk %(name)s"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Cancel invitation"
+msgstr "Batalkan jemputan"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_members_form.html
+msgid "Cancel the invitation for %(name)s?"
+msgstr "Batalkan jemputan untuk %(name)s?"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+msgid "Organizer tools"
+msgstr "Alat penganjur"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/invite_member_form.html
+#: outings/templates/outings/outing_detail.html
+msgid "Invite people"
+msgstr "Jemput orang"
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/circle_form.html
+msgid "Edit circle"
+msgstr "Sunting bulatan"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Delete circle"
+msgstr "Padam bulatan"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Delete this circle?"
+msgstr "Padam bulatan ini?"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Delete <strong>%(name)s</strong> and its bucket list? Its outings stay as they are; they just won't belong to a circle any more."
+msgstr "Padam <strong>%(name)s</strong> dan senarai impiannya? Acaranya kekal seperti sedia ada, cuma tidak lagi tergolong dalam mana-mana bulatan."
+
+#: outings/templates/outings/circle_detail.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Deleting…"
+msgstr "Sedang memadam…"
+
+#: outings/templates/outings/circle_detail.html
+msgid "Leave %(name)s? You'll stay on outings you're already invited to."
+msgstr "Keluar daripada %(name)s? Anda kekal dalam acara yang sudah menjemput anda."
+
+#: outings/templates/outings/circle_detail.html
+msgid "Leave this circle"
+msgstr "Keluar daripada bulatan ini"
+
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/outing_form.html
+msgid "Edit %(title)s"
+msgstr "Sunting %(title)s"
+
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/circle_list.html
+msgid "New circle"
+msgstr "Bulatan baharu"
+
+#: outings/templates/outings/circle_form.html
+msgid "Circles are private: only members can see them."
+msgstr "Bulatan adalah peribadi: hanya ahli boleh melihatnya."
+
+#: outings/templates/outings/circle_form.html
+#: outings/templates/outings/outing_form.html
+msgid "Save changes"
+msgstr "Simpan perubahan"
+
+#: outings/templates/outings/circle_form.html
+msgid "Create circle"
+msgstr "Cipta bulatan"
+
+#: outings/templates/outings/circle_list.html
+msgid "Lasting groups for the people you keep meeting up with: one place for members, ideas, and every outing."
+msgstr "Kumpulan tetap untuk mereka yang selalu anda jumpa: satu tempat untuk ahli, idea dan setiap acara."
+
+#: outings/templates/outings/circle_list.html
+msgid "Invitations"
+msgstr "Jemputan"
+
+#: outings/templates/outings/circle_list.html
+msgid "%(name)s invited you."
+msgstr "%(name)s menjemput anda."
+
+#: outings/templates/outings/circle_list.html
+msgid "You're invited."
+msgstr "Anda dijemput."
+
+#: outings/templates/outings/circle_list.html
+msgid "%(n)s member so far."
+msgid_plural "%(n)s members so far."
+msgstr[0] "%(n)s ahli setakat ini."
+
+#: outings/templates/outings/circle_list.html
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/join_request_list.html
+#: outings/templates/outings/profile_detail.html
+msgid "Decline"
+msgstr "Tolak"
+
+#: outings/templates/outings/circle_list.html
+msgid "Joining…"
+msgstr "Sedang menyertai…"
+
+#: outings/templates/outings/circle_list.html
+#: outings/templates/outings/friend_list.html
+msgid "Accept"
+msgstr "Terima"
+
+#: outings/templates/outings/circle_list.html
+msgid "%(n)s member, next up: %(title)s on %(day)s"
+msgid_plural "%(n)s members, next up: %(title)s on %(day)s"
+msgstr[0] "%(n)s ahli, seterusnya: %(title)s pada %(day)s"
+
+#: outings/templates/outings/circle_list.html
+msgid "%(n)s member, nothing planned yet"
+msgid_plural "%(n)s members, nothing planned yet"
+msgstr[0] "%(n)s ahli, belum ada rancangan"
+
+#: outings/templates/outings/circle_list.html
+msgid "No circles yet"
+msgstr "Belum ada bulatan"
+
+#: outings/templates/outings/circle_list.html
+msgid "Start one for your regular crew. Then plan meetups with everyone invited in one go, and keep a shared bucket list of things to do."
+msgstr "Mulakan satu untuk geng tetap anda. Kemudian rancang perjumpaan dengan semua orang dijemput sekali gus, dan simpan senarai impian bersama."
+
+#: outings/templates/outings/circle_list.html
+msgid "Start a circle"
+msgstr "Mulakan bulatan"
+
+#: outings/templates/outings/circle_members_form.html
+msgid "Invite people to %(name)s"
+msgstr "Jemput orang ke %(name)s"
+
+#: outings/templates/outings/circle_members_form.html
+msgid "Members can see <strong>%(name)s</strong>, add bucket-list ideas, and plan meetups for the group. People join once they accept your invitation. Then they're also invited to upcoming circle outings set to include new members."
+msgstr "Ahli boleh melihat <strong>%(name)s</strong>, menambah idea ke senarai impian dan merancang perjumpaan untuk kumpulan. Orang menyertai sebaik sahaja mereka menerima jemputan anda. Mereka kemudian turut dijemput ke acara bulatan akan datang yang ditetapkan untuk merangkumi ahli baharu."
+
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/invite_member_form.html
+msgid "Your friends"
+msgstr "Rakan anda"
+
+#: outings/templates/outings/circle_members_form.html
+msgid "All your friends are already in this circle or invited. You can still invite anyone by username."
+msgstr "Semua rakan anda sudah berada dalam bulatan ini atau telah dijemput. Anda masih boleh menjemput sesiapa melalui nama pengguna."
+
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/invite_member_form.html
+msgid "Tip: <a href=\"%(friends_url)s\">add friends</a> to invite them with one click."
+msgstr "Petua: <a href=\"%(friends_url)s\">tambah rakan</a> untuk menjemput mereka dengan satu klik."
+
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/invite_member_form.html
+msgid "Or invite by username"
+msgstr "Atau jemput melalui nama pengguna"
+
+#: outings/templates/outings/circle_members_form.html
+msgid "Skip for now"
+msgstr "Langkau dahulu"
+
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/outing_list.html
+msgid "Inviting…"
+msgstr "Sedang menjemput…"
+
+#: outings/templates/outings/circle_members_form.html
+#: outings/templates/outings/invite_member_form.html
+msgid "Send invitations"
+msgstr "Hantar jemputan"
+
+#: outings/templates/outings/circle_members_form.html
+msgid "Waiting to accept"
+msgstr "Menunggu penerimaan"
+
+#: outings/templates/outings/circle_members_form.html
+msgid "Invited %(day)s"
+msgstr "Dijemput pada %(day)s"
+
+#: outings/templates/outings/friend_list.html
+msgid "Friends can be invited to your outings in one click."
+msgstr "Rakan boleh dijemput ke acara anda dengan satu klik."
+
+#: outings/templates/outings/friend_list.html
+msgid "Search friends and members"
+msgstr "Cari rakan dan ahli"
+
+#: outings/templates/outings/friend_list.html
+msgid "Find friends"
+msgstr "Cari rakan"
+
+#: outings/templates/outings/friend_list.html
+msgid "Name or username"
+msgstr "Nama atau nama pengguna"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/outing_list.html
+#: outings/forms.py
+msgid "Search"
+msgstr "Cari"
+
+#: outings/templates/outings/friend_list.html
+msgid "Clear"
+msgstr "Kosongkan"
+
+#: outings/templates/outings/friend_list.html
+msgid "Showing friends matching “%(query)s”"
+msgstr "Menunjukkan rakan yang sepadan dengan “%(query)s”"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/profile_detail.html
+msgid "Remove %(name)s from your friends?"
+msgstr "Buang %(name)s daripada senarai rakan anda?"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/profile_detail.html
+msgid "Unfriend"
+msgstr "Nyahrakan"
+
+#: outings/templates/outings/friend_list.html
+msgid "None of your friends match “%(query)s”."
+msgstr "Tiada rakan anda yang sepadan dengan “%(query)s”."
+
+#: outings/templates/outings/friend_list.html
+msgid "No friends yet"
+msgstr "Belum ada rakan"
+
+#: outings/templates/outings/friend_list.html
+msgid "Search for someone by name or username above. Once they accept, you can invite them to outings in one click."
+msgstr "Cari seseorang melalui nama atau nama pengguna di atas. Setelah mereka terima, anda boleh menjemput mereka ke acara dengan satu klik."
+
+#: outings/templates/outings/friend_list.html
+msgid "Other people"
+msgstr "Orang lain"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/profile_detail.html
+msgid "Request sent"
+msgstr "Permintaan dihantar"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/invite_member_form.html
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+#: outings/templates/outings/profile_detail.html
+msgid "Sending…"
+msgstr "Sedang menghantar…"
+
+#: outings/templates/outings/friend_list.html
+msgid "Accept request"
+msgstr "Terima permintaan"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/profile_detail.html
+msgid "Add friend"
+msgstr "Tambah rakan"
+
+#: outings/templates/outings/friend_list.html
+msgid "Type at least %(search_min_length)s characters to search everyone."
+msgstr "Taip sekurang-kurangnya %(search_min_length)s aksara untuk mencari semua orang."
+
+#: outings/templates/outings/friend_list.html
+msgid "No one else matches “%(query)s”. Check the spelling, or ask them for their username."
+msgstr "Tiada orang lain yang sepadan dengan “%(query)s”. Semak ejaan, atau tanya nama pengguna mereka."
+
+#: outings/templates/outings/friend_list.html
+msgid "Requests for you"
+msgstr "Permintaan untuk anda"
+
+#: outings/templates/outings/friend_list.html
+#: outings/templates/outings/notification_list.html
+#: outings/templates/outings/outing_detail.html
+msgid "%(when)s ago"
+msgstr "%(when)s lalu"
+
+#: outings/templates/outings/friend_list.html
+msgid "No pending requests."
+msgstr "Tiada permintaan yang belum dijawab."
+
+#: outings/templates/outings/friend_list.html
+msgid "Requests you sent"
+msgstr "Permintaan yang anda hantar"
+
+#: outings/templates/outings/friend_list.html
+msgid "Waiting for them to accept"
+msgstr "Menunggu mereka menerima"
+
+#: outings/templates/outings/friend_list.html
+msgid "You haven't sent any requests."
+msgstr "Anda belum menghantar sebarang permintaan."
+
+#: outings/templates/outings/invite_member_form.html
+msgid "Invited members can see <strong>%(title)s</strong>, suggest activities, and vote."
+msgstr "Ahli yang dijemput boleh melihat <strong>%(title)s</strong>, mencadangkan aktiviti dan mengundi."
+
+#: outings/templates/outings/invite_member_form.html
+msgid "All your friends are already part of this outing. You can still invite anyone by username."
+msgstr "Semua rakan anda sudah menyertai acara ini. Anda masih boleh menjemput sesiapa melalui nama pengguna."
+
+#: outings/templates/outings/invite_member_form.html
+msgid "Use the username they registered with."
+msgstr "Gunakan nama pengguna yang mereka daftarkan."
+
+#: outings/templates/outings/join_request_list.html
+#: outings/templates/outings/outing_detail.html
+msgid "Join requests"
+msgstr "Permintaan menyertai"
+
+#: outings/templates/outings/join_request_list.html
+msgid "People who asked to join <strong>%(title)s</strong>. Approved members can vote and comment, and everyone is notified of your decision."
+msgstr "Orang yang meminta untuk menyertai <strong>%(title)s</strong>. Ahli yang diluluskan boleh mengundi dan memberi komen, dan semua orang dimaklumkan tentang keputusan anda."
+
+#: outings/templates/outings/join_request_list.html
+msgid "@%(username)s, asked %(when)s ago"
+msgstr "@%(username)s, meminta %(when)s lalu"
+
+#: outings/templates/outings/join_request_list.html
+msgid "Approve"
+msgstr "Luluskan"
+
+#: outings/templates/outings/join_request_list.html
+msgid "Decline %(name)s's request? They won't be able to ask again."
+msgstr "Tolak permintaan %(name)s? Mereka tidak akan dapat meminta lagi."
+
+#: outings/templates/outings/join_request_list.html
+msgid "No pending requests"
+msgstr "Tiada permintaan yang belum dijawab"
+
+#: outings/templates/outings/join_request_list.html
+msgid "When someone asks to join this public outing, they'll appear here and you'll get a notification."
+msgstr "Apabila seseorang meminta untuk menyertai acara awam ini, mereka akan muncul di sini dan anda akan menerima pemberitahuan."
+
+#: outings/templates/outings/notification_list.html
+msgid "Invites, requests, new ideas and reminders for your outings."
+msgstr "Jemputan, permintaan, idea baharu dan peringatan untuk acara anda."
+
+#: outings/templates/outings/notification_list.html
+msgid "Mark all as read"
+msgstr "Tandakan semua sebagai dibaca"
+
+#: outings/templates/outings/notification_list.html
+msgid "Unread:"
+msgstr "Belum dibaca:"
+
+#: outings/templates/outings/notification_list.html
+msgid "You're all caught up"
+msgstr "Semuanya sudah dibaca"
+
+#: outings/templates/outings/notification_list.html
+msgid "When someone invites you, replies, or an outing is coming up, you'll see it here."
+msgstr "Apabila seseorang menjemput anda, membalas, atau acara semakin hampir, anda akan melihatnya di sini."
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/forms.py
+msgid "All outings"
+msgstr "Semua acara"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/views.py
+msgid "M j, Y"
+msgstr "j M Y"
+
+#: outings/templates/outings/outing_detail.html
+msgid "This outing was archived on %(day)s. It's read-only: no new activities, votes, comments, or photos."
+msgstr "Acara ini diarkibkan pada %(day)s. Ia baca sahaja: tiada aktiviti, undian, komen atau foto baharu."
+
+#: outings/templates/outings/outing_detail.html
+msgid "That's a wrap. Keep the group going?"
+msgstr "Selesai sudah. Mahu terus berkumpul?"
+
+#: outings/templates/outings/outing_detail.html
+msgid "This one's behind you. Keep the group going?"
+msgstr "Acara ini sudah berlalu. Mahu terus berkumpul?"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Start the next meetup with the same people. Votes and photos start fresh."
+msgstr "Mulakan perjumpaan seterusnya dengan orang yang sama. Undian dan foto bermula semula."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Banner for %(title)s"
+msgstr "Sepanduk untuk %(title)s"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+#: outings/templates/outings/profile_detail.html
+#: outings/forms.py
+#: outings/models.py
+msgid "Public"
+msgstr "Awam"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+#: outings/templates/outings/profile_detail.html
+#: outings/forms.py
+#: outings/models.py
+msgid "Private"
+msgstr "Peribadi"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Organized by <a href=\"%(owner_url)s\" class=\"link-quiet fw-550\">%(name)s</a>"
+msgstr "Dianjurkan oleh <a href=\"%(owner_url)s\" class=\"link-quiet fw-550\">%(name)s</a>"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Organized by <span class=\"fw-550 text-body\">%(name)s</span>"
+msgstr "Dianjurkan oleh <span class=\"fw-550 text-body\">%(name)s</span>"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Follows on from <a href=\"%(link)s\">%(title)s</a>"
+msgstr "Sambungan daripada <a href=\"%(link)s\">%(title)s</a>"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Next meetup: <a href=\"%(link)s\">%(title)s</a>"
+msgstr "Perjumpaan seterusnya: <a href=\"%(link)s\">%(title)s</a>"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+msgid "When"
+msgstr "Bila"
+
+#: outings/templates/outings/outing_detail.html
+msgid "To be decided"
+msgstr "Belum diputuskan"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Time"
+msgstr "Masa"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "g:i A"
+msgstr "H:i"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Starts %(time)s"
+msgstr "Bermula %(time)s"
+
+#: outings/templates/outings/outing_detail.html
+msgid "All day"
+msgstr "Sepanjang hari"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/models.py
+msgid "Reminder"
+msgstr "Peringatan"
+
+#: outings/templates/outings/outing_detail.html
+msgid "(sent)"
+msgstr "(dihantar)"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/models.py
+msgid "None"
+msgstr "Tiada"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/forms.py
+#: outings/models.py
+msgid "RSVP by"
+msgstr "RSVP selewatnya"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Add to calendar (.ics)"
+msgstr "Tambah ke kalendar (.ics)"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Edit"
+msgstr "Sunting"
+
+#: outings/templates/outings/outing_detail.html
+msgid "More tools"
+msgstr "Alat lain"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Request to join"
+msgstr "Minta untuk menyertai"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Log in to join"
+msgstr "Log masuk untuk menyertai"
+
+#: outings/templates/outings/outing_detail.html
+msgid "About this outing"
+msgstr "Tentang acara ini"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Activity ideas"
+msgstr "Idea aktiviti"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Ranked voting: pick your top %(n)s and save. 1st choice earns %(n)s point, the next one fewer."
+msgid_plural "Ranked voting: pick your top %(n)s and save. 1st choice earns %(n)s points, the next one fewer."
+msgstr[0] "Undian berperingkat: pilih %(n)s teratas anda dan simpan. Pilihan pertama mendapat %(n)s mata, yang seterusnya kurang satu."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Vote for as many ideas as you like. Click a vote again to withdraw it."
+msgstr "Undi seberapa banyak idea yang anda suka. Klik undi sekali lagi untuk menariknya balik."
+
+#: outings/templates/outings/outing_detail.html
+msgid "You get one vote. Click your vote again to withdraw it."
+msgstr "Anda ada satu undi. Klik undi anda sekali lagi untuk menariknya balik."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Join this outing to vote and suggest ideas."
+msgstr "Sertai acara ini untuk mengundi dan mencadangkan idea."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Leading"
+msgstr "Mendahului"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Suggested by %(name)s"
+msgstr "Dicadangkan oleh %(name)s"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Your rank for %(name)s"
+msgstr "Kedudukan anda untuk %(name)s"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Rank…"
+msgstr "Susun…"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Withdraw your vote for %(name)s"
+msgstr "Tarik balik undi anda untuk %(name)s"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Vote for %(name)s"
+msgstr "Undi %(name)s"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Voted"
+msgstr "Sudah diundi"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Vote"
+msgstr "Undi"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Remove “%(name)s” and its votes?"
+msgstr "Buang “%(name)s” dan undiannya?"
+
+#: outings/templates/outings/outing_detail.html
+msgid "%(n)s comment"
+msgid_plural "%(n)s comments"
+msgstr[0] "%(n)s komen"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/forms.py
+msgid "Comment"
+msgstr "Komen"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Delete this comment?"
+msgstr "Padam komen ini?"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Delete"
+msgstr "Padam"
+
+#: outings/templates/outings/outing_detail.html
+msgid "No comments yet. Start the conversation."
+msgstr "Belum ada komen. Mulakan perbualan."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Comment on %(name)s"
+msgstr "Komen tentang %(name)s"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/forms.py
+msgid "Add a comment…"
+msgstr "Tambah komen…"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Post"
+msgstr "Hantar"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Save my ranking"
+msgstr "Simpan susunan saya"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Set every idea back to “Rank…” and save to withdraw."
+msgstr "Tetapkan setiap idea kembali kepada “Susun…” dan simpan untuk menarik balik."
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "No activity ideas yet"
+msgstr "Belum ada idea aktiviti"
+
+#: outings/templates/outings/outing_detail.html
+msgid "What should the group do? Suggest the first idea and everyone can vote on it."
+msgstr "Apa yang patut dibuat bersama? Cadangkan idea pertama dan semua orang boleh mengundinya."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Participants haven't suggested anything yet."
+msgstr "Peserta belum mencadangkan apa-apa."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Outing chat"
+msgstr "Sembang acara"
+
+#: outings/templates/outings/outing_detail.html
+msgid "%(n)s new since your last visit"
+msgstr "%(n)s baharu sejak lawatan terakhir anda"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Only people going can see this. Handy for “running 10 minutes late” or “I’m parked outside”."
+msgstr "Hanya mereka yang pergi boleh melihatnya. Sesuai untuk “lewat 10 minit” atau “saya parkir di luar”."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Showing the latest %(n)s messages."
+msgstr "Menunjukkan %(n)s mesej terkini."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Load older messages"
+msgstr "Muatkan mesej lama"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Chat messages"
+msgstr "Mesej sembang"
+
+#: outings/templates/outings/outing_detail.html
+msgid "No messages yet. Say hi, or tell everyone how you’re getting there."
+msgstr "Belum ada mesej. Ucap hai, atau beritahu semua orang cara anda ke sana."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Message everyone going"
+msgstr "Mesej kepada semua yang pergi"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Send"
+msgstr "Hantar"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/chat.py
+msgid "This outing is archived, so its chat is read-only."
+msgstr "Acara ini diarkibkan, jadi sembangnya hanya boleh dibaca."
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+msgid "Edit outing"
+msgstr "Sunting acara"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_form.html
+#: outings/forms.py
+msgid "Status"
+msgstr "Status"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Update"
+msgstr "Kemas kini"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Everyone going is notified of changes."
+msgstr "Semua yang pergi dimaklumkan tentang perubahan."
+
+#: outings/templates/outings/outing_detail.html
+msgid "RSVPs closed on %(day)s, so the Request to join button is hidden. You can still invite people and review requests."
+msgstr "RSVP ditutup pada %(day)s, jadi butang Minta untuk menyertai disembunyikan. Anda masih boleh menjemput orang dan menyemak permintaan."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Unarchive"
+msgstr "Nyaharkib"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Archive"
+msgstr "Arkibkan"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Delete outing"
+msgstr "Padam acara"
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Delete this outing?"
+msgstr "Padam acara ini?"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Delete <strong>%(title)s</strong> with its photos, activities, votes, and join requests? This can’t be undone."
+msgstr "Padam <strong>%(title)s</strong> bersama foto, aktiviti, undian dan permintaan menyertainya? Ini tidak boleh dibuat asal."
+
+#: outings/templates/outings/outing_detail.html
+msgid "You're going"
+msgstr "Anda akan pergi"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Vote on ideas and join the conversation below. You'll be notified about changes."
+msgstr "Undi idea dan sertai perbualan di bawah. Anda akan dimaklumkan tentang perubahan."
+
+#: outings/templates/outings/outing_detail.html
+msgid "%(name)s will review it. You'll get a notification when they decide."
+msgstr "%(name)s akan menyemaknya. Anda akan menerima pemberitahuan apabila keputusan dibuat."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Request declined"
+msgstr "Permintaan ditolak"
+
+#: outings/templates/outings/outing_detail.html
+msgid "The organizer declined your request for this outing."
+msgstr "Penganjur menolak permintaan anda untuk acara ini."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Join requests closed on %(day)s. Ask %(name)s if you’d still like to come."
+msgstr "Permintaan menyertai ditutup pada %(day)s. Tanya %(name)s jika anda masih mahu ikut."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Want to come along?"
+msgstr "Mahu ikut serta?"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Ask to join, then vote on activities and chat with the group."
+msgstr "Minta untuk menyertai, kemudian undi aktiviti dan bersembang dengan kumpulan."
+
+#: outings/templates/outings/outing_detail.html
+msgid "RSVP by %(day)s."
+msgstr "RSVP selewatnya %(day)s."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Join the planning"
+msgstr "Sertai perancangan"
+
+#: outings/templates/outings/outing_detail.html
+msgid "RSVPs for this outing closed on %(day)s. Log in if you’ve been invited."
+msgstr "RSVP untuk acara ini ditutup pada %(day)s. Log masuk jika anda telah dijemput."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Log in or create a free account to ask to join, vote, and comment."
+msgstr "Log masuk atau cipta akaun percuma untuk minta menyertai, mengundi dan memberi komen."
+
+#: outings/templates/outings/outing_detail.html
+msgid "Who's going"
+msgstr "Siapa yang pergi"
+
+#: outings/templates/outings/outing_detail.html
+msgid "New members of %(circle_name)s are invited automatically while this outing is upcoming."
+msgstr "Ahli baharu %(circle_name)s dijemput secara automatik selagi acara ini belum berlangsung."
+
+#: outings/templates/outings/outing_detail.html
+#: outings/templates/outings/outing_list.html
+msgid "Going"
+msgstr "Pergi"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Remove from outing"
+msgstr "Buang daripada acara"
+
+#: outings/templates/outings/outing_detail.html
+msgid "Remove %(name)s from this outing? Their votes will be removed too."
+msgstr "Buang %(name)s daripada acara ini? Undian mereka juga akan dibuang."
+
+#: outings/templates/outings/outing_form.html
+msgid "Plan a meetup for %(name)s"
+msgstr "Rancang perjumpaan untuk %(name)s"
+
+#: outings/templates/outings/outing_form.html
+msgid "Back to outing"
+msgstr "Kembali ke acara"
+
+#: outings/templates/outings/outing_form.html
+msgid "For <strong>%(name)s</strong>. Pick who's invited and which bucket-list ideas to put to a vote."
+msgstr "Untuk <strong>%(name)s</strong>. Pilih siapa yang dijemput dan idea senarai impian mana yang hendak diundi."
+
+#: outings/templates/outings/outing_form.html
+msgid "Set the basics now. Friends can suggest and vote on activities once it's created."
+msgstr "Tetapkan perkara asas dahulu. Rakan boleh mencadangkan dan mengundi aktiviti setelah acara dicipta."
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/templates/outings/profile_form.html
+msgid "Please fix the highlighted fields."
+msgstr "Sila betulkan medan yang ditanda."
+
+#: outings/templates/outings/outing_form.html
+msgid "Any photos you picked need to be chosen again: browsers can't keep files across a reload."
+msgstr "Foto yang anda pilih perlu dipilih semula: pelayar tidak dapat menyimpan fail selepas halaman dimuat semula."
+
+#: outings/templates/outings/outing_form.html
+msgid "The basics"
+msgstr "Perkara asas"
+
+#: outings/templates/outings/outing_form.html
+msgid "Give it a name people will recognise in a notification."
+msgstr "Beri nama yang mudah dikenali dalam pemberitahuan."
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+msgid "Title"
+msgstr "Tajuk"
+
+#: outings/templates/outings/outing_form.html
+msgid "Description"
+msgstr "Keterangan"
+
+#: outings/templates/outings/outing_form.html
+msgid "What to bring, the rough plan, anything people should know."
+msgstr "Apa yang perlu dibawa, rancangan kasar, atau apa-apa yang patut diketahui."
+
+#: outings/templates/outings/outing_form.html
+msgid "Pick a date. Add a time for a calendar alarm."
+msgstr "Pilih tarikh. Tambah masa untuk penggera kalendar."
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/forms.py
+msgid "Date"
+msgstr "Tarikh"
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/forms.py
+msgid "End date"
+msgstr "Tarikh tamat"
+
+#: outings/templates/outings/outing_form.html
+msgid "Leave blank for a one-day outing."
+msgstr "Biarkan kosong untuk acara satu hari."
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+#: outings/forms.py
+msgid "Start time"
+msgstr "Masa mula"
+
+#: outings/templates/outings/outing_form.html
+msgid "Leave blank for an all-day outing."
+msgstr "Biarkan kosong untuk acara sepanjang hari."
+
+#: outings/templates/outings/outing_form.html
+msgid "Everyone going gets a notification, and the calendar file gets an alarm."
+msgstr "Semua yang pergi menerima pemberitahuan, dan fail kalendar disertakan penggera."
+
+#: outings/templates/outings/outing_form.html
+msgid "Public outings stop taking join requests after this day. You can still invite people."
+msgstr "Acara awam berhenti menerima permintaan menyertai selepas hari ini. Anda masih boleh menjemput orang."
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+msgid "Where"
+msgstr "Di mana"
+
+#: outings/templates/outings/outing_form.html
+msgid "The outing page shows a map and a directions button."
+msgstr "Halaman acara menunjukkan peta dan butang arah."
+
+#: outings/templates/outings/outing_form.html
+msgid "Use my location"
+msgstr "Guna lokasi saya"
+
+#: outings/templates/outings/outing_form.html
+msgid "Type a place name or address, or paste a Google Maps link (a share link from the app works too). Coordinates such as <span class=\"coords\">48.8584, 2.2945</span> also work."
+msgstr "Taip nama tempat atau alamat, atau tampal pautan Google Maps (pautan kongsi daripada aplikasi juga boleh). Koordinat seperti <span class=\"coords\">48.8584, 2.2945</span> juga boleh digunakan."
+
+#: outings/templates/outings/outing_form.html
+msgid "Who &amp; how"
+msgstr "Siapa &amp; bagaimana"
+
+#: outings/templates/outings/outing_form.html
+msgid "Who can see it, how far along it is, and how people vote."
+msgstr "Siapa boleh melihatnya, sejauh mana perancangannya, dan cara orang mengundi."
+
+#: outings/templates/outings/outing_form.html
+msgid "Who can see this outing?"
+msgstr "Siapa boleh melihat acara ini?"
+
+#: outings/templates/outings/outing_form.html
+msgid "Anyone can find it and ask to join. You approve each request."
+msgstr "Sesiapa boleh menemuinya dan minta menyertai. Anda meluluskan setiap permintaan."
+
+#: outings/templates/outings/outing_form.html
+msgid "Only you and people you invite can see it."
+msgstr "Hanya anda dan orang yang anda jemput boleh melihatnya."
+
+#: outings/templates/outings/outing_form.html
+msgid "“Completed” is available once the outing has started."
+msgstr "“Selesai” hanya tersedia setelah acara bermula."
+
+#: outings/templates/outings/outing_form.html
+msgid "Voting style"
+msgstr "Cara mengundi"
+
+#: outings/templates/outings/outing_form.html
+msgid "Changing the voting style clears existing votes."
+msgstr "Menukar cara mengundi akan mengosongkan undian sedia ada."
+
+#: outings/templates/outings/outing_form.html
+msgid "Circle"
+msgstr "Bulatan"
+
+#: outings/templates/outings/outing_form.html
+#: outings/forms.py
+msgid "Auto-include new circle members"
+msgstr "Sertakan ahli bulatan baharu secara automatik"
+
+#: outings/templates/outings/outing_form.html
+msgid "If a circle is picked, people who join it later are invited while this outing is upcoming. Untick for a smaller sub-group."
+msgstr "Jika bulatan dipilih, orang yang menyertainya kemudian akan dijemput selagi acara ini belum berlangsung. Nyahtanda untuk kumpulan yang lebih kecil."
+
+#: outings/templates/outings/outing_form.html
+msgid "Cover"
+msgstr "Muka depan"
+
+#: outings/templates/outings/outing_form.html
+msgid "One picture for the top of the page. After the outing, everyone who went can add photos to a shared album."
+msgstr "Satu gambar untuk bahagian atas halaman. Selepas acara, semua yang pergi boleh menambah foto ke album bersama."
+
+#: outings/templates/outings/outing_form.html
+msgid "Banner image"
+msgstr "Imej sepanduk"
+
+#: outings/templates/outings/outing_form.html
+msgid "Current banner"
+msgstr "Sepanduk semasa"
+
+#: outings/templates/outings/outing_form.html
+msgid "Remove current banner"
+msgstr "Buang sepanduk semasa"
+
+#: outings/templates/outings/outing_form.html
+msgid "One JPG, PNG, GIF or WebP image, 5 MB or smaller."
+msgstr "Satu imej JPG, PNG, GIF atau WebP, 5 MB atau kurang."
+
+#: outings/templates/outings/outing_form.html
+msgid "Uploading a new one replaces the current banner."
+msgstr "Memuat naik yang baharu akan menggantikan sepanduk semasa."
+
+#: outings/templates/outings/outing_form.html
+#: outings/templates/outings/outing_plan_next.html
+msgid "Creating…"
+msgstr "Sedang mencipta…"
+
+#: outings/templates/outings/outing_form.html
+msgid "Create outing"
+msgstr "Cipta acara"
+
+#: outings/templates/outings/outing_list.html
+msgid "Pick a day, pick a place, bring your people."
+msgstr "Pilih hari, pilih tempat, bawa geng anda."
+
+#: outings/templates/outings/outing_list.html
+msgid "Our Little Circle is where friends suggest outings, vote on what to do, and find the meeting spot, so nobody has to scroll back through the group chat."
+msgstr "Our Little Circle ialah tempat rakan mencadangkan acara, mengundi apa yang hendak dibuat dan mencari tempat berjumpa, jadi tiada siapa perlu menatal semula sembang kumpulan."
+
+#: outings/templates/outings/outing_list.html
+msgid "How it works"
+msgstr "Cara ia berfungsi"
+
+#: outings/templates/outings/outing_list.html
+msgid "Suggest an outing"
+msgstr "Cadangkan acara"
+
+#: outings/templates/outings/outing_list.html
+msgid "Pick a date and a place, and choose who can see it."
+msgstr "Pilih tarikh dan tempat, dan tentukan siapa yang boleh melihatnya."
+
+#: outings/templates/outings/outing_list.html
+msgid "Invite your circle"
+msgstr "Jemput bulatan anda"
+
+#: outings/templates/outings/outing_list.html
+msgid "Add friends in one click, or let people ask to join."
+msgstr "Tambah rakan dengan satu klik, atau biarkan orang minta menyertai."
+
+#: outings/templates/outings/outing_list.html
+msgid "Vote on what to do"
+msgstr "Undi apa yang hendak dibuat"
+
+#: outings/templates/outings/outing_list.html
+msgid "Everyone adds ideas. The most popular one leads."
+msgstr "Semua orang menambah idea. Yang paling popular mendahului."
+
+#: outings/templates/outings/outing_list.html
+msgid "Meet up"
+msgstr "Berjumpa"
+
+#: outings/templates/outings/outing_list.html
+msgid "Directions from your phone, a reminder, and a calendar invite."
+msgstr "Arah dari telefon anda, peringatan dan jemputan kalendar."
+
+#: outings/templates/outings/outing_list.html
+msgid "Public outings"
+msgstr "Acara awam"
+
+#: outings/templates/outings/outing_list.html
+msgid "Ask to join any of these. Log in to see outings you've been invited to."
+msgstr "Minta untuk menyertai mana-mana acara ini. Log masuk untuk melihat acara yang menjemput anda."
+
+#: outings/templates/outings/outing_list.html
+msgid "Outings you're organizing."
+msgstr "Acara yang anda anjurkan."
+
+#: outings/templates/outings/outing_list.html
+msgid "Everything you've been invited to, plus public outings you can join."
+msgstr "Semua acara yang menjemput anda, serta acara awam yang boleh anda sertai."
+
+#: outings/templates/outings/outing_list.html
+msgid "Public outings you can ask to join."
+msgstr "Acara awam yang boleh anda minta untuk sertai."
+
+#: outings/templates/outings/outing_list.html
+msgid "Add an email address to your profile so you can reset your password if you ever forget it."
+msgstr "Tambah alamat e-mel pada profil anda supaya anda boleh menetapkan semula kata laluan jika terlupa."
+
+#: outings/templates/outings/outing_list.html
+msgid "Add your email"
+msgstr "Tambah e-mel anda"
+
+#: outings/templates/outings/outing_list.html
+msgid "Search and filter outings"
+msgstr "Cari dan tapis acara"
+
+#: outings/templates/outings/outing_list.html
+#: outings/forms.py
+msgid "Visibility"
+msgstr "Keterlihatan"
+
+#: outings/templates/outings/outing_list.html
+msgid "All"
+msgstr "Semua"
+
+#: outings/templates/outings/outing_list.html
+msgid "Mine"
+msgstr "Milik saya"
+
+#: outings/templates/outings/outing_list.html
+msgid "Filters"
+msgstr "Penapis"
+
+#: outings/templates/outings/outing_list.html
+msgid "Clear all filters"
+msgstr "Kosongkan semua penapis"
+
+#: outings/templates/outings/outing_list.html
+msgid "Apply filters"
+msgstr "Guna penapis"
+
+#: outings/templates/outings/outing_list.html
+msgid "%(n)s outing match your filters"
+msgid_plural "%(n)s outings match your filters"
+msgstr[0] "%(n)s acara sepadan dengan penapis anda"
+
+#: outings/templates/outings/outing_list.html
+msgid "%(n)s outing"
+msgid_plural "%(n)s outings"
+msgstr[0] "%(n)s acara"
+
+#: outings/templates/outings/outing_list.html
+msgid "Clear filters"
+msgstr "Kosongkan penapis"
+
+#: outings/templates/outings/outing_list.html
+msgid "Meeting place:"
+msgstr "Tempat berjumpa:"
+
+#: outings/templates/outings/outing_list.html
+msgid "Activity ideas (%(n)s)"
+msgstr "Idea aktiviti (%(n)s)"
+
+#: outings/templates/outings/outing_list.html
+msgid "Requested"
+msgstr "Telah diminta"
+
+#: outings/templates/outings/outing_list.html
+#: outings/models.py
+msgid "Declined"
+msgstr "Ditolak"
+
+#: outings/templates/outings/outing_list.html
+msgid "More actions for %(title)s"
+msgstr "Lagi tindakan untuk %(title)s"
+
+#: outings/templates/outings/outing_list.html
+msgid "Pending requests"
+msgstr "Permintaan belum dijawab"
+
+#: outings/templates/outings/outing_list.html
+msgid "Review join requests"
+msgstr "Semak permintaan menyertai"
+
+#: outings/templates/outings/outing_list.html
+msgid "<a href=\"%(login_url)s?next=%(next_path)s\">Log in</a> or <a href=\"%(register_url)s\">sign up</a> to ask to join."
+msgstr "<a href=\"%(login_url)s?next=%(next_path)s\">Log masuk</a> atau <a href=\"%(register_url)s\">daftar</a> untuk minta menyertai."
+
+#: outings/templates/outings/outing_list.html
+msgid "<strong>%(title)s</strong> and its photos, activities, votes, and join requests will be permanently deleted. This can’t be undone."
+msgstr "<strong>%(title)s</strong> serta foto, aktiviti, undian dan permintaan menyertainya akan dipadam secara kekal. Ini tidak boleh dibuat asal."
+
+#: outings/templates/outings/outing_list.html
+msgid "Invite someone to %(title)s"
+msgstr "Jemput seseorang ke %(title)s"
+
+#: outings/templates/outings/outing_list.html
+msgid "e.g. ben"
+msgstr "cth. ben"
+
+#: outings/templates/outings/outing_list.html
+msgid "They need an account. To pick from your friends instead, <a href=\"%(invite_url)s\">open the full invite page</a>."
+msgstr "Mereka perlu mempunyai akaun. Untuk memilih daripada rakan anda, <a href=\"%(invite_url)s\">buka halaman jemputan penuh</a>."
+
+#: outings/templates/outings/outing_list.html
+msgid "Send invite"
+msgstr "Hantar jemputan"
+
+#: outings/templates/outings/outing_list.html
+msgid "No outings match these filters."
+msgstr "Tiada acara sepadan dengan penapis ini."
+
+#: outings/templates/outings/outing_list.html
+msgid "Try a different search term or widen the date range."
+msgstr "Cuba kata carian lain atau luaskan julat tarikh."
+
+#: outings/templates/outings/outing_list.html
+msgid "No outings are available yet."
+msgstr "Belum ada acara tersedia."
+
+#: outings/templates/outings/outing_list.html
+msgid "You haven't organized anything yet. Start one. It takes less than a minute."
+msgstr "Anda belum menganjurkan apa-apa. Mulakan satu. Ia mengambil masa kurang seminit."
+
+#: outings/templates/outings/outing_list.html
+msgid "Nothing here yet. Start one. It takes less than a minute."
+msgstr "Belum ada apa-apa di sini. Mulakan satu. Ia mengambil masa kurang seminit."
+
+#: outings/templates/outings/outing_list.html
+msgid "Plan your first outing"
+msgstr "Rancang acara pertama anda"
+
+#: outings/templates/outings/outing_list.html
+msgid "Public outings will show up here as soon as someone shares one."
+msgstr "Acara awam akan muncul di sini sebaik sahaja seseorang berkongsi."
+
+#: outings/templates/outings/outing_list.html
+msgid "Public outings will show up here. Sign up to plan your own."
+msgstr "Acara awam akan muncul di sini. Daftar untuk merancang acara anda sendiri."
+
+#: outings/templates/outings/outing_map.html
+msgid "Upcoming outings you can see that have a pinned meeting place."
+msgstr "Acara akan datang yang boleh anda lihat dan mempunyai tempat berjumpa yang dipin."
+
+#: outings/templates/outings/outing_map.html
+msgid "%(n)s other upcoming outing has no map coordinates yet."
+msgid_plural "%(n)s other upcoming outings have no map coordinates yet."
+msgstr[0] "%(n)s lagi acara akan datang belum ada koordinat peta."
+
+#: outings/templates/outings/outing_map.html
+msgid "List view"
+msgstr "Paparan senarai"
+
+#: outings/templates/outings/outing_map.html
+msgid "Map of upcoming outings"
+msgstr "Peta acara akan datang"
+
+#: outings/templates/outings/outing_map.html
+msgid "Map data &copy; OpenStreetMap contributors. Directions open Google Maps."
+msgstr "Data peta &copy; penyumbang OpenStreetMap. Arah dibuka dalam Google Maps."
+
+#: outings/templates/outings/outing_map.html
+msgid "On the map"
+msgstr "Pada peta"
+
+#: outings/templates/outings/outing_map.html
+msgid "approximate"
+msgstr "anggaran"
+
+#: outings/templates/outings/outing_map.html
+msgid "Show on map"
+msgstr "Tunjukkan pada peta"
+
+#: outings/templates/outings/outing_map.html
+#: outings/js_strings.py
+msgid "Directions"
+msgstr "Arah"
+
+#: outings/templates/outings/outing_map.html
+msgid "No upcoming outings with map coordinates yet"
+msgstr "Belum ada acara akan datang dengan koordinat peta"
+
+#: outings/templates/outings/outing_map.html
+msgid "Add a meeting place with coordinates or a Google Maps link, or tap <em>Use my location</em> when editing an outing, and it will appear here."
+msgstr "Tambah tempat berjumpa dengan koordinat atau pautan Google Maps, atau ketik <em>Guna lokasi saya</em> semasa menyunting acara, dan ia akan muncul di sini."
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Same people, new date. Votes and photos start fresh; you'll be the organizer."
+msgstr "Orang yang sama, tarikh baharu. Undian dan foto bermula semula; anda menjadi penganjur."
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Pick the new date. Everything else can change later from the edit page."
+msgstr "Pilih tarikh baharu. Yang lain boleh ditukar kemudian di halaman sunting."
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Starts blank: last time’s deadline doesn’t carry over."
+msgstr "Bermula kosong: tarikh akhir yang lalu tidak dibawa ke sini."
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Last time: %(place)s"
+msgstr "Kali lepas: %(place)s"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "The last outing had no meeting place. Add one after creating it."
+msgstr "Acara lepas tiada tempat berjumpa. Tambah satu selepas menciptanya."
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Who"
+msgstr "Siapa"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Everyone you tick is invited and notified. It stays public, like last time."
+msgstr "Semua yang anda tandakan akan dijemput dan dimaklumkan. Ia kekal awam, seperti kali lepas."
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Everyone you tick is invited and notified. It stays private, like last time."
+msgstr "Semua yang anda tandakan akan dijemput dan dimaklumkan. Ia kekal peribadi, seperti kali lepas."
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Includes everyone in %(circle_name)s."
+msgstr "Termasuk semua orang dalam %(circle_name)s."
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Nobody else was on this outing. You can invite people once it's created."
+msgstr "Tiada orang lain dalam acara itu. Anda boleh menjemput orang setelah acara dicipta."
+
+#: outings/templates/outings/outing_plan_next.html
+#: outings/forms.py
+msgid "Carry over ideas"
+msgstr "Bawa idea ke hadapan"
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Bring back suggestions you didn't get to. They start with no votes."
+msgstr "Bawa balik cadangan yang belum sempat dibuat. Ia bermula tanpa undi."
+
+#: outings/templates/outings/outing_plan_next.html
+msgid "Create next meetup"
+msgstr "Cipta perjumpaan seterusnya"
+
+#: outings/templates/outings/profile_detail.html
+msgid "%(n)s friend"
+msgid_plural "%(n)s friends"
+msgstr[0] "%(n)s rakan"
+
+#: outings/templates/outings/profile_detail.html
+msgid "My friends"
+msgstr "Rakan saya"
+
+#: outings/templates/outings/profile_detail.html
+msgid "Accept friend request"
+msgstr "Terima permintaan rakan"
+
+#: outings/templates/outings/profile_detail.html
+msgid "Add a short bio so friends know it's you."
+msgstr "Tambah bio ringkas supaya rakan tahu ini anda."
+
+#: outings/templates/outings/profile_detail.html
+msgid "Outings you're organizing"
+msgstr "Acara yang anda anjurkan"
+
+#: outings/templates/outings/profile_detail.html
+msgid "Outings %(name)s is organizing"
+msgstr "Acara yang dianjurkan oleh %(name)s"
+
+#: outings/templates/outings/profile_detail.html
+msgid "Date to be decided"
+msgstr "Tarikh belum diputuskan"
+
+#: outings/templates/outings/profile_detail.html
+msgid "You aren't organizing anything yet."
+msgstr "Anda belum menganjurkan apa-apa."
+
+#: outings/templates/outings/profile_detail.html
+msgid "Plan an outing"
+msgstr "Rancang acara"
+
+#: outings/templates/outings/profile_detail.html
+msgid "Nothing you can see right now."
+msgstr "Tiada apa-apa yang boleh anda lihat buat masa ini."
+
+#: outings/templates/outings/profile_form.html
+msgid "Back to profile"
+msgstr "Kembali ke profil"
+
+#: outings/templates/outings/profile_form.html
+msgid "Edit your profile"
+msgstr "Sunting profil anda"
+
+#: outings/templates/outings/profile_form.html
+msgid "This is what friends see when they look you up."
+msgstr "Inilah yang dilihat rakan apabila mereka mencari anda."
+
+#: outings/templates/outings/profile_form.html
+msgid "Save profile"
+msgstr "Simpan profil"
+
+#: outings/calendar.py
+msgid "Organized by %(name)s"
+msgstr "Dianjurkan oleh %(name)s"
+
+#: outings/calendar.py
+msgid "Outing page: %(url)s"
+msgstr "Halaman acara: %(url)s"
+
+#: outings/calendar.py
+msgid "Meeting place: %(place)s"
+msgstr "Tempat berjumpa: %(place)s"
+
+#: outings/calendar.py
+msgid "Directions: %(url)s"
+msgstr "Arah: %(url)s"
+
+#: outings/calendar.py
+msgid "Reminder: %(title)s"
+msgstr "Peringatan: %(title)s"
+
+#: outings/chat.py
+msgid "You're sending messages quickly. Try again in %(n)s second."
+msgid_plural "You're sending messages quickly. Try again in %(n)s seconds."
+msgstr[0] "Anda menghantar mesej terlalu cepat. Cuba lagi dalam %(n)s saat."
+
+#: outings/chat_views.py
+#: outings/js_strings.py
+msgid "Message deleted."
+msgstr "Mesej dipadam."
+
+#: outings/chat_views.py
+msgid "That message couldn't be sent."
+msgstr "Mesej itu tidak dapat dihantar."
+
+#: outings/circle_views.py
+msgid "You joined %(circle)s."
+msgstr "Anda telah menyertai %(circle)s."
+
+#: outings/circle_views.py
+msgid "Idea removed."
+msgstr "Idea dibuang."
+
+#: outings/circle_views.py
+msgid "“%(name)s” was deleted. Its outings are still there."
+msgstr "“%(name)s” telah dipadam. Acaranya masih ada."
+
+#: outings/circle_views.py
+msgid "You declined the invitation to %(circle)s."
+msgstr "Anda menolak jemputan ke %(circle)s."
+
+#: outings/circle_views.py
+msgid "Cancelled the invitation for %(name)s."
+msgstr "Jemputan untuk %(name)s telah dibatalkan."
+
+#: outings/circle_views.py
+msgid "The organizer can't leave their own circle. Delete it instead if it's done."
+msgstr "Penganjur tidak boleh keluar daripada bulatan sendiri. Padamkannya jika sudah tidak diperlukan."
+
+#: outings/circle_views.py
+msgid "%(name)s was removed from the circle."
+msgstr "%(name)s telah dibuang daripada bulatan."
+
+#: outings/circle_views.py
+msgid "Circle saved."
+msgstr "Bulatan disimpan."
+
+#: outings/circle_views.py
+msgid "You're also invited to %(n)s upcoming circle outing."
+msgid_plural "You're also invited to %(n)s upcoming circle outings."
+msgstr[0] "Anda juga dijemput ke %(n)s acara bulatan akan datang."
+
+#: outings/circle_views.py
+msgid "You left “%(name)s”."
+msgstr "Anda telah keluar daripada “%(name)s”."
+
+#: outings/circle_views.py
+msgid "Added “%(title)s” to the bucket list."
+msgstr "“%(title)s” ditambah ke senarai impian."
+
+#: outings/circle_views.py
+msgid "That idea couldn't be added."
+msgstr "Idea itu tidak dapat ditambah."
+
+#: outings/circle_views.py
+msgid "Ticked off “%(title)s”."
+msgstr "“%(title)s” ditandakan selesai."
+
+#: outings/circle_views.py
+msgid "“%(title)s” is back on the list."
+msgstr "“%(title)s” kembali dalam senarai."
+
+#: outings/circle_views.py
+msgid "“%(name)s” is ready. Add your people next."
+msgstr "“%(name)s” sudah sedia. Seterusnya, tambah orang anda."
+
+#: outings/circle_views.py
+msgid "Invited %(names)s. They'll join %(circle)s once they accept."
+msgstr "%(names)s telah dijemput. Mereka akan menyertai %(circle)s sebaik sahaja mereka menerima."
+
+#: outings/circle_views.py
+msgid "“%(title)s” has been created and %(n)s circle member invited."
+msgid_plural "“%(title)s” has been created and %(n)s circle members invited."
+msgstr[0] "“%(title)s” telah dicipta dan %(n)s ahli bulatan dijemput."
+
+#: outings/circle_views.py
+#: outings/views.py
+msgid "“%(title)s” has been created."
+msgstr "“%(title)s” telah dicipta."
+
+#: outings/forms.py
+msgid "Another account already uses that email address. If it's yours, use “Forgot your password?” on the login page."
+msgstr "Akaun lain sudah menggunakan alamat e-mel itu. Jika ia milik anda, gunakan “Lupa kata laluan?” di halaman log masuk."
+
+#: outings/forms.py
+msgid "The RSVP deadline cannot be in the past."
+msgstr "Tarikh akhir RSVP tidak boleh pada masa lalu."
+
+#: outings/forms.py
+msgid "The RSVP deadline must be on or before the outing's date."
+msgstr "Tarikh akhir RSVP mestilah pada atau sebelum tarikh acara."
+
+#: outings/forms.py
+msgid "No circle"
+msgstr "Tiada bulatan"
+
+#: outings/forms.py
+msgid "Shows this outing on the circle's page. It doesn't invite anyone by itself."
+msgstr "Menunjukkan acara ini di halaman bulatan. Ia tidak menjemput sesiapa dengan sendirinya."
+
+#: outings/forms.py
+msgid "New password"
+msgstr "Kata laluan baharu"
+
+#: outings/forms.py
+msgid "Confirm new password"
+msgstr "Sahkan kata laluan baharu"
+
+#: outings/forms.py
+msgid "Each image must be 5 MB or smaller."
+msgstr "Setiap imej mesti 5 MB atau kurang."
+
+#: outings/forms.py
+msgid "Used to reset your password if you forget it. Never shown to other members."
+msgstr "Digunakan untuk menetapkan semula kata laluan jika anda terlupa. Tidak pernah ditunjukkan kepada ahli lain."
+
+#: outings/forms.py
+msgid "Member's username"
+msgstr "Nama pengguna ahli"
+
+#: outings/forms.py
+msgid "Invite friends"
+msgstr "Jemput rakan"
+
+#: outings/forms.py
+msgid "Current"
+msgstr "Semasa"
+
+#: outings/forms.py
+msgid "Current and archived"
+msgstr "Semasa dan diarkibkan"
+
+#: outings/forms.py
+msgid "Place"
+msgstr "Tempat"
+
+#: outings/forms.py
+msgctxt "date range"
+msgid "From"
+msgstr "Dari"
+
+#: outings/forms.py
+msgctxt "date range"
+msgid "To"
+msgstr "Hingga"
+
+#: outings/forms.py
+msgctxt "filter"
+msgid "Show"
+msgstr "Tunjuk"
+
+#: outings/forms.py
+msgid "Message"
+msgstr "Mesej"
+
+#: outings/forms.py
+msgid "Used to reset your password and, if you opt in, for notification emails. Never shown to other members."
+msgstr "Digunakan untuk menetapkan semula kata laluan dan, jika anda memilihnya, untuk e-mel pemberitahuan. Tidak pernah ditunjukkan kepada ahli lain."
+
+#: outings/forms.py
+msgid "Display name"
+msgstr "Nama paparan"
+
+#: outings/forms.py
+msgid "Add a friend by username"
+msgstr "Tambah rakan melalui nama pengguna"
+
+#: outings/forms.py
+msgid "No account found with that username."
+msgstr "Tiada akaun ditemui dengan nama pengguna itu."
+
+#: outings/forms.py
+msgid "More than one account matches that name in different capitals. Pick the right person from the search results."
+msgstr "Lebih daripada satu akaun sepadan dengan nama itu dengan huruf besar/kecil yang berbeza. Pilih orang yang betul daripada hasil carian."
+
+#: outings/forms.py
+msgid "The end date cannot be before the proposed date."
+msgstr "Tarikh tamat tidak boleh sebelum tarikh cadangan."
+
+#: outings/forms.py
+msgid "Meet at the same place"
+msgstr "Berjumpa di tempat yang sama"
+
+#: outings/forms.py
+msgid "Circle name"
+msgstr "Nama bulatan"
+
+#: outings/forms.py
+msgid "What's this group about?"
+msgstr "Kumpulan ini tentang apa?"
+
+#: outings/forms.py
+msgid "Idea"
+msgstr "Idea"
+
+#: outings/forms.py
+msgid "Notes"
+msgstr "Nota"
+
+#: outings/forms.py
+msgid "Invite circle members"
+msgstr "Jemput ahli bulatan"
+
+#: outings/forms.py
+msgid "Add ideas from the bucket list as activities"
+msgstr "Tambah idea daripada senarai impian sebagai aktiviti"
+
+#: outings/forms.py
+msgid "Tick the chosen ideas off the bucket list"
+msgstr "Tandakan idea yang dipilih sebagai selesai dalam senarai impian"
+
+#: outings/forms.py
+msgid "People who join the circle later are invited while this outing is upcoming. Untick it for a smaller sub-group outing."
+msgstr "Orang yang menyertai bulatan kemudian akan dijemput selagi acara ini belum berlangsung. Nyahtanda untuk acara kumpulan kecil."
+
+#: outings/forms.py
+msgid "That image couldn't be processed. Try another file."
+msgstr "Imej itu tidak dapat diproses. Cuba fail lain."
+
+#: outings/forms.py
+msgid "The proposed date cannot be in the past."
+msgstr "Tarikh cadangan tidak boleh pada masa lalu."
+
+#: outings/forms.py
+msgid "Choose at least one photo."
+msgstr "Pilih sekurang-kurangnya satu foto."
+
+#: outings/forms.py
+msgid "Give the activity a name."
+msgstr "Beri nama kepada aktiviti ini."
+
+#: outings/forms.py
+msgid "That activity has already been suggested for this outing."
+msgstr "Aktiviti itu sudah dicadangkan untuk acara ini."
+
+#: outings/forms.py
+msgid "Enter a username or pick at least one friend."
+msgstr "Masukkan nama pengguna atau pilih sekurang-kurangnya seorang rakan."
+
+#: outings/forms.py
+#: outings/views.py
+msgid "You already own this outing."
+msgstr "Acara ini sudah milik anda."
+
+#: outings/forms.py
+msgid "That person is already invited."
+msgstr "Orang itu sudah dijemput."
+
+#: outings/forms.py
+msgid "That person is already a member."
+msgstr "Orang itu sudah menjadi ahli."
+
+#: outings/forms.py
+msgid "The end of the range is before its start."
+msgstr "Akhir julat adalah sebelum permulaannya."
+
+#: outings/forms.py
+#: outings/js_strings.py
+msgid "Write something first."
+msgstr "Tulis sesuatu dahulu."
+
+#: outings/forms.py
+msgid "Give each choice a different rank."
+msgstr "Beri kedudukan berbeza kepada setiap pilihan."
+
+#: outings/forms.py
+msgid "Add an email address to receive notification emails."
+msgstr "Tambah alamat e-mel untuk menerima e-mel pemberitahuan."
+
+#: outings/forms.py
+msgid "You can't add yourself."
+msgstr "Anda tidak boleh menambah diri sendiri."
+
+#: outings/forms.py
+msgid "Give the meetup a name."
+msgstr "Beri nama kepada perjumpaan ini."
+
+#: outings/forms.py
+msgid "Give the circle a name."
+msgstr "Beri nama kepada bulatan ini."
+
+#: outings/forms.py
+msgid "That person is already in this circle."
+msgstr "Orang itu sudah berada dalam bulatan ini."
+
+#: outings/forms.py
+msgid "That person already has an invitation waiting. They need to accept it."
+msgstr "Orang itu sudah mempunyai jemputan yang menunggu. Mereka perlu menerimanya."
+
+#: outings/forms.py
+msgid "Write the idea first."
+msgstr "Tulis idea dahulu."
+
+#: outings/forms.py
+msgid "That idea is already on the list."
+msgstr "Idea itu sudah ada dalam senarai."
+
+#: outings/forms.py
+msgid "Choose no more than %(n)s image."
+msgid_plural "Choose no more than %(n)s images."
+msgstr[0] "Pilih tidak lebih daripada %(n)s imej."
+
+#: outings/forms.py
+msgid "No reminder"
+msgstr "Tiada peringatan"
+
+#: outings/forms.py
+msgid "Choose a rank from the list."
+msgstr "Pilih kedudukan daripada senarai."
+
+#: outings/forms.py
+msgid "Ranks go from 1 to %(limit)s."
+msgstr "Kedudukan adalah dari 1 hingga %(limit)s."
+
+#: outings/forms.py
+msgid "e.g. Central Park Boathouse, NYC — or paste a Google Maps link"
+msgstr "cth. Central Park Boathouse, NYC — atau tampal pautan Google Maps"
+
+#: outings/forms.py
+msgid "Applies to the photos you add now"
+msgstr "Untuk foto yang anda tambah sekarang"
+
+#: outings/forms.py
+msgid "Enter their username"
+msgstr "Masukkan nama pengguna mereka"
+
+#: outings/forms.py
+msgid "Search titles, places, activities…"
+msgstr "Cari tajuk, tempat, aktiviti…"
+
+#: outings/forms.py
+msgid "e.g. Brighton"
+msgstr "cth. Brighton"
+
+#: outings/forms.py
+msgid "e.g. kayaking"
+msgstr "cth. berkayak"
+
+#: outings/forms.py
+msgid "Any status"
+msgstr "Sebarang status"
+
+#: outings/forms.py
+msgid "Running late? Parked outside? Tell the group…"
+msgstr "Lewat? Sudah parkir di luar? Beritahu kumpulan…"
+
+#: outings/forms.py
+msgid "Their username"
+msgstr "Nama pengguna mereka"
+
+#: outings/forms.py
+msgid "e.g. Sunday hikers"
+msgstr "cth. Pendaki hari Ahad"
+
+#: outings/forms.py
+msgid "e.g. Night market food crawl"
+msgstr "cth. Jelajah makanan pasar malam"
+
+#: outings/js_strings.py
+msgid "Link copied to your clipboard."
+msgstr "Pautan disalin ke papan keratan anda."
+
+#: outings/js_strings.py
+msgid "Couldn't copy automatically. The link is selected: press Ctrl+C (or ⌘C)."
+msgstr "Tidak dapat menyalin secara automatik. Pautan sudah dipilih: tekan Ctrl+C (atau ⌘C)."
+
+#: outings/js_strings.py
+msgid "Sharing isn't available in this browser. The link was copied instead, so you can paste it anywhere."
+msgstr "Perkongsian tidak tersedia dalam pelayar ini. Pautan telah disalin, jadi anda boleh menampalnya di mana-mana."
+
+#: outings/js_strings.py
+msgid "Sharing isn't available in this browser. Copy the link above to share it."
+msgstr "Perkongsian tidak tersedia dalam pelayar ini. Salin pautan di atas untuk berkongsi."
+
+#: outings/js_strings.py
+msgid "Couldn't open your device's share sheet. The link was copied instead, so you can paste it anywhere."
+msgstr "Tidak dapat membuka helaian kongsi peranti anda. Pautan telah disalin, jadi anda boleh menampalnya di mana-mana."
+
+#: outings/js_strings.py
+msgid "Couldn't open your device's share sheet. Copy the link above to share it."
+msgstr "Tidak dapat membuka helaian kongsi peranti anda. Salin pautan di atas untuk berkongsi."
+
+#: outings/js_strings.py
+msgid "This chat isn't available any more. Reload the page."
+msgstr "Sembang ini tidak lagi tersedia. Muat semula halaman."
+
+#: outings/js_strings.py
+msgid "That message couldn't be sent. Try again."
+msgstr "Mesej itu tidak dapat dihantar. Cuba lagi."
+
+#: outings/js_strings.py
+msgid "You seem to be offline, so the message wasn't sent."
+msgstr "Anda nampaknya di luar talian, jadi mesej tidak dihantar."
+
+#: outings/js_strings.py
+msgid "That message couldn't be deleted."
+msgstr "Mesej itu tidak dapat dipadam."
+
+#: outings/js_strings.py
+msgid "You seem to be offline, so the message wasn't deleted."
+msgstr "Anda nampaknya di luar talian, jadi mesej tidak dipadam."
+
+#: outings/js_strings.py
+msgid "This is the start of the chat."
+msgstr "Ini permulaan sembang."
+
+#: outings/js_strings.py
+msgid "Older messages couldn't be loaded. Try again."
+msgstr "Mesej lama tidak dapat dimuatkan. Cuba lagi."
+
+#: outings/js_strings.py
+msgid "<strong>Drop photos here</strong> or <span class=\"filepond--label-action\">browse</span>"
+msgstr "<strong>Letak foto di sini</strong> atau <span class=\"filepond--label-action\">semak imbas</span>"
+
+#: outings/js_strings.py
+msgid "JPG, PNG, GIF or WebP, up to 5 MB each"
+msgstr "JPG, PNG, GIF atau WebP, sehingga 5 MB setiap satu"
+
+#: outings/js_strings.py
+msgid "<strong>Drop a banner image</strong> or <span class=\"filepond--label-action\">browse</span>"
+msgstr "<strong>Letak imej sepanduk</strong> atau <span class=\"filepond--label-action\">semak imbas</span>"
+
+#: outings/js_strings.py
+msgid "A wide photo works best, up to 5 MB"
+msgstr "Foto lebar paling sesuai, sehingga 5 MB"
+
+#: outings/js_strings.py
+msgid "Only JPG, PNG, GIF or WebP images"
+msgstr "Imej JPG, PNG, GIF atau WebP sahaja"
+
+#: outings/js_strings.py
+msgid "Use a JPG, PNG, GIF or WebP image"
+msgstr "Gunakan imej JPG, PNG, GIF atau WebP"
+
+#: outings/js_strings.py
+msgid "This image is over 5 MB"
+msgstr "Imej ini melebihi 5 MB"
+
+#: outings/js_strings.py
+msgid "Images must be 5 MB or smaller"
+msgstr "Imej mesti 5 MB atau kurang"
+
+#: outings/js_strings.py
+msgid "Some of these files can't be used"
+msgstr "Sesetengah fail ini tidak boleh digunakan"
+
+#: outings/js_strings.py
+msgid "Loading"
+msgstr "Sedang dimuatkan"
+
+#: outings/js_strings.py
+msgid "Couldn't load this file"
+msgstr "Fail ini tidak dapat dimuatkan"
+
+#: outings/js_strings.py
+msgid "Preparing…"
+msgstr "Sedang disediakan…"
+
+#: outings/js_strings.py
+msgid "tap to cancel"
+msgstr "ketik untuk batal"
+
+#: outings/js_strings.py
+msgid "tap to retry"
+msgstr "ketik untuk cuba lagi"
+
+#: outings/js_strings.py
+msgid "Remove"
+msgstr "Buang"
+
+#: outings/js_strings.py
+msgid "Too many photos"
+msgstr "Terlalu banyak foto"
+
+#: outings/js_strings.py
+msgid "Total size too large"
+msgstr "Jumlah saiz terlalu besar"
+
+#: outings/js_strings.py
+msgid "Checking the size"
+msgstr "Sedang menyemak saiz"
+
+#: outings/js_strings.py
+msgid "Size not available"
+msgstr "Saiz tidak tersedia"
+
+#: outings/js_strings.py
+msgid "Tip: “Use my current location” works over https or on localhost."
+msgstr "Petua: “Guna lokasi semasa saya” berfungsi melalui https atau pada localhost."
+
+#: outings/js_strings.py
+msgid "Location permission was denied. Allow it in your browser settings, or type the place instead."
+msgstr "Kebenaran lokasi ditolak. Benarkan dalam tetapan pelayar anda, atau taip tempatnya."
+
+#: outings/js_strings.py
+msgid "Your position isn't available right now. Try again, or type the place instead."
+msgstr "Kedudukan anda tidak tersedia sekarang. Cuba lagi, atau taip tempatnya."
+
+#: outings/js_strings.py
+msgid "Finding your position took too long. Try again."
+msgstr "Mencari kedudukan anda mengambil masa terlalu lama. Cuba lagi."
+
+#: outings/js_strings.py
+msgid "Couldn't get your location."
+msgstr "Lokasi anda tidak dapat diperoleh."
+
+#: outings/js_strings.py
+msgid "Finding your location…"
+msgstr "Sedang mencari lokasi anda…"
+
+#: outings/js_strings.py
+msgid "Location set to your current position."
+msgstr "Lokasi ditetapkan kepada kedudukan semasa anda."
+
+#: outings/js_strings.py
+msgid "Location set to your current position (accurate to about %(meters)s m)."
+msgstr "Lokasi ditetapkan kepada kedudukan semasa anda (tepat dalam lingkungan %(meters)s m)."
+
+#: outings/js_strings.py
+msgid "Undo"
+msgstr "Buat asal"
+
+#: outings/js_strings.py
+msgid "Restored the previous location."
+msgstr "Lokasi sebelumnya dipulihkan."
+
+#: outings/js_strings.py
+msgid "approximate: found from the place name"
+msgstr "anggaran: ditemui daripada nama tempat"
+
+#: outings/js_strings.py
+msgid "Zoom in"
+msgstr "Zum masuk"
+
+#: outings/js_strings.py
+msgid "Zoom out"
+msgstr "Zum keluar"
+
+#: outings/js_strings.py
+msgid "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors"
+msgstr "Penyumbang &copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
+
+#: outings/language.py
+msgid "This password is too short. It must contain at least %d character."
+msgid_plural "This password is too short. It must contain at least %d characters."
+msgstr[0] "Kata laluan ini terlalu pendek. Ia mesti mengandungi sekurang-kurangnya %d aksara."
+
+#: outings/language.py
+msgid "mar"
+msgstr "mac"
+
+#: outings/management/commands/send_outing_reminders.py
+msgid "D j M"
+msgstr "D, j M"
+
+#: outings/management/commands/send_outing_reminders.py
+msgid "Reminder: %(outing)s is on %(day)s at %(time)s."
+msgstr "Peringatan: %(outing)s pada %(day)s, pukul %(time)s."
+
+#: outings/management/commands/send_outing_reminders.py
+msgid "Reminder: %(outing)s is on %(day)s."
+msgstr "Peringatan: %(outing)s pada %(day)s."
+
+#: outings/management/commands/send_outing_reminders.py
+msgid "RSVPs for %(outing)s close tomorrow (%(day)s). %(n)s join request waiting for you."
+msgid_plural "RSVPs for %(outing)s close tomorrow (%(day)s). %(n)s join requests waiting for you."
+msgstr[0] "RSVP untuk %(outing)s ditutup esok (%(day)s). %(n)s permintaan menyertai menunggu anda."
+
+#: outings/management/commands/send_outing_reminders.py
+msgid "RSVPs for %(outing)s close tomorrow (%(day)s)."
+msgstr "RSVP untuk %(outing)s ditutup esok (%(day)s)."
+
+#: outings/management/commands/send_outing_reminders.py
+msgid "RSVPs for %(outing)s close tomorrow (%(day)s). Share the link if anyone else wants to come."
+msgstr "RSVP untuk %(outing)s ditutup esok (%(day)s). Kongsi pautannya jika ada orang lain mahu ikut."
+
+#: outings/maps.py
+msgid "Google Maps link"
+msgstr "Pautan Google Maps"
+
+#: outings/maps.py
+msgid "The location can't contain line breaks."
+msgstr "Lokasi tidak boleh mengandungi pemisah baris."
+
+#: outings/maps.py
+msgid "Only web links (http/https) or geo: coordinates are allowed. To enter a place, type its name or address instead."
+msgstr "Hanya pautan web (http/https) atau koordinat geo: dibenarkan. Untuk memasukkan tempat, taip nama atau alamatnya."
+
+#: outings/maps.py
+msgid "Enter a place name, address, coordinates or a map link."
+msgstr "Masukkan nama tempat, alamat, koordinat atau pautan peta."
+
+#: outings/maps.py
+msgid "Keep the location under %(max)s characters."
+msgstr "Pastikan lokasi tidak melebihi %(max)s aksara."
+
+#: outings/maps.py
+msgid "Links can't contain spaces. Paste the link on its own."
+msgstr "Pautan tidak boleh mengandungi ruang. Tampal pautan itu sahaja."
+
+#: outings/maps.py
+msgid "That geo: link has no usable coordinates."
+msgstr "Pautan geo: itu tiada koordinat yang boleh digunakan."
+
+#: outings/maps.py
+msgid "That doesn't look like a valid link."
+msgstr "Itu tidak kelihatan seperti pautan yang sah."
+
+#: outings/meetups.py
+msgid "%(name)s invited you to %(outing)s (%(circle)s)."
+msgstr "%(name)s menjemput anda ke %(outing)s (%(circle)s)."
+
+#: outings/meetups.py
+msgid "%(name)s invited you to join the circle %(circle)s."
+msgstr "%(name)s menjemput anda menyertai bulatan %(circle)s."
+
+#: outings/meetups.py
+msgid "%(name)s planned the next meetup: %(outing)s."
+msgstr "%(name)s merancang perjumpaan seterusnya: %(outing)s."
+
+#: outings/meetups.py
+msgid "You're invited to %(outing)s: it includes everyone in %(circle)s."
+msgstr "Anda dijemput ke %(outing)s: ia merangkumi semua orang dalam %(circle)s."
+
+#: outings/meetups.py
+msgid "%(name)s joined your circle %(circle)s."
+msgstr "%(name)s menyertai bulatan anda %(circle)s."
+
+#: outings/memory_views.py
+msgid "Photo removed."
+msgstr "Foto dibuang."
+
+#: outings/memory_views.py
+msgid "The album opens after the outing, or once the organizer marks it as completed."
+msgstr "Album dibuka selepas acara, atau setelah penganjur menandakannya sebagai selesai."
+
+#: outings/memory_views.py
+msgid "Some photos didn't fit: the album is full."
+msgstr "Sebahagian foto tidak dapat ditambah: album sudah penuh."
+
+#: outings/memory_views.py
+msgid "Caption saved."
+msgstr "Kapsyen disimpan."
+
+#: outings/memory_views.py
+msgid "%(n)s photo added to the album."
+msgid_plural "%(n)s photos added to the album."
+msgstr[0] "%(n)s foto ditambah ke album."
+
+#: outings/models.py
+msgid "reminder"
+msgstr "peringatan"
+
+#: outings/models.py
+msgid "voting style"
+msgstr "cara mengundi"
+
+#: outings/models.py
+msgid "meeting location"
+msgstr "lokasi berjumpa"
+
+#: outings/models.py
+msgid "auto-include new circle members"
+msgstr "sertakan ahli bulatan baharu secara automatik"
+
+#: outings/models.py
+msgid "caption"
+msgstr "kapsyen"
+
+#: outings/models.py
+msgid "about me"
+msgstr "tentang saya"
+
+#: outings/models.py
+msgid "usually around"
+msgstr "biasanya di sekitar"
+
+#: outings/models.py
+msgid "One vote each"
+msgstr "Satu undi setiap orang"
+
+#: outings/models.py
+msgid "Vote for any number (approval)"
+msgstr "Undi seberapa banyak (kelulusan)"
+
+#: outings/models.py
+msgid "Rank your top choices"
+msgstr "Susun pilihan teratas anda"
+
+#: outings/models.py
+msgid "1 hour before"
+msgstr "1 jam sebelum"
+
+#: outings/models.py
+msgid "3 hours before"
+msgstr "3 jam sebelum"
+
+#: outings/models.py
+msgid "1 day before"
+msgstr "1 hari sebelum"
+
+#: outings/models.py
+msgid "2 days before"
+msgstr "2 hari sebelum"
+
+#: outings/models.py
+msgid "1 week before"
+msgstr "1 minggu sebelum"
+
+#: outings/models.py
+msgid "From the location text or link"
+msgstr "Daripada teks atau pautan lokasi"
+
+#: outings/models.py
+msgid "Looked up from the place name"
+msgstr "Dicari daripada nama tempat"
+
+#: outings/models.py
+msgid "Optional. Leave blank for an all-day outing."
+msgstr "Pilihan. Biarkan kosong untuk acara sepanjang hari."
+
+#: outings/models.py
+msgid "Optional. Join requests close after this day. You can still invite people."
+msgstr "Pilihan. Permintaan menyertai ditutup selepas hari ini. Anda masih boleh menjemput orang."
+
+#: outings/models.py
+msgid "When to remind everyone who's going."
+msgstr "Bila hendak mengingatkan semua yang pergi."
+
+#: outings/models.py
+msgid "A place name or address, coordinates, or a Google Maps (or other map) link."
+msgstr "Nama tempat atau alamat, koordinat, atau pautan Google Maps (atau peta lain)."
+
+#: outings/models.py
+msgid "Invite people who join the circle later (while this outing is upcoming)."
+msgstr "Jemput orang yang menyertai bulatan kemudian (selagi acara ini belum berlangsung)."
+
+#: outings/models.py
+msgid "Unknown status."
+msgstr "Status tidak diketahui."
+
+#: outings/models.py
+msgid "An outing can only be marked completed once it has started."
+msgstr "Acara hanya boleh ditandakan selesai setelah ia bermula."
+
+#: outings/models.py
+msgid "Pending"
+msgstr "Menunggu"
+
+#: outings/models.py
+msgid "Approved"
+msgstr "Diluluskan"
+
+#: outings/models.py
+msgid "Rejected"
+msgstr "Ditolak"
+
+#: outings/models.py
+msgid "Accepted"
+msgstr "Diterima"
+
+#: outings/models.py
+msgid "Cancelled"
+msgstr "Dibatalkan"
+
+#: outings/models.py
+msgid "A neighbourhood or city, so friends know where you're based."
+msgstr "Kawasan kejiranan atau bandar, supaya rakan tahu anda di mana."
+
+#: outings/models.py
+msgid "Also email me my notifications (needs an email address)."
+msgstr "E-melkan juga pemberitahuan saya (memerlukan alamat e-mel)."
+
+#: outings/models.py
+msgid "Invitation"
+msgstr "Jemputan"
+
+#: outings/models.py
+msgid "Join request"
+msgstr "Permintaan menyertai"
+
+#: outings/models.py
+msgid "Join request approved"
+msgstr "Permintaan menyertai diluluskan"
+
+#: outings/models.py
+msgid "Join request declined"
+msgstr "Permintaan menyertai ditolak"
+
+#: outings/models.py
+msgid "New activity"
+msgstr "Aktiviti baharu"
+
+#: outings/models.py
+msgid "New comment"
+msgstr "Komen baharu"
+
+#: outings/models.py
+msgid "Status change"
+msgstr "Perubahan status"
+
+#: outings/models.py
+msgid "Friend request"
+msgstr "Permintaan rakan"
+
+#: outings/models.py
+msgid "Friend request accepted"
+msgstr "Permintaan rakan diterima"
+
+#: outings/models.py
+msgid "Added to a circle"
+msgstr "Ditambah ke bulatan"
+
+#: outings/models.py
+msgid "Circle invitation"
+msgstr "Jemputan bulatan"
+
+#: outings/models.py
+msgid "Joined your circle"
+msgstr "Menyertai bulatan anda"
+
+#: outings/models.py
+msgid "RSVPs closing"
+msgstr "RSVP hampir ditutup"
+
+#: outings/notifications.py
+msgid "%(name)s added you to the circle %(circle)s."
+msgstr "%(name)s menambah anda ke bulatan %(circle)s."
+
+#: outings/notifications.py
+msgid "You can turn these emails off on your profile."
+msgstr "Anda boleh mematikan e-mel ini di profil anda."
+
+#: outings/sharing.py
+msgid "Join me for “%(title)s” on Our Little Circle"
+msgstr "Sertai saya untuk “%(title)s” di Our Little Circle"
+
+#: outings/views.py
+msgid "Activity removed."
+msgstr "Aktiviti dibuang."
+
+#: outings/views.py
+msgid "%(outing)s is now %(status)s."
+msgstr "Status %(outing)s kini: %(status)s."
+
+#: outings/views.py
+msgid "Comment removed."
+msgstr "Komen dibuang."
+
+#: outings/views.py
+msgid "%(name)s accepted your friend request."
+msgstr "%(name)s menerima permintaan rakan anda."
+
+#: outings/views.py
+msgid "This outing is archived, so it's read-only. The organizer can unarchive it."
+msgstr "Acara ini diarkibkan, jadi ia hanya boleh dibaca. Penganjur boleh menyaharkibkannya."
+
+#: outings/views.py
+msgid "We couldn't look up that short map link, so there's no map preview yet. Save again later to retry, or paste the full Google Maps link or address."
+msgstr "Kami tidak dapat mencari pautan peta pendek itu, jadi belum ada pratonton peta. Simpan semula nanti untuk cuba lagi, atau tampal pautan penuh Google Maps atau alamatnya."
+
+#: outings/views.py
+msgid "“%(title)s” was deleted."
+msgstr "“%(title)s” telah dipadam."
+
+#: outings/views.py
+msgid "This outing uses ranked voting: rank your choices below."
+msgstr "Acara ini menggunakan undian berperingkat: susun pilihan anda di bawah."
+
+#: outings/views.py
+msgid "This outing is archived and isn't taking new members."
+msgstr "Acara ini diarkibkan dan tidak menerima ahli baharu."
+
+#: outings/views.py
+msgid "That button didn't send a valid choice. Reload the page and try again."
+msgstr "Butang itu tidak menghantar pilihan yang sah. Muat semula halaman dan cuba lagi."
+
+#: outings/views.py
+msgid "You can't remove yourself from your own outing."
+msgstr "Anda tidak boleh membuang diri sendiri daripada acara anda."
+
+#: outings/views.py
+msgid "%(name)s was removed from the outing."
+msgstr "%(name)s telah dibuang daripada acara."
+
+#: outings/views.py
+msgid "This outing doesn't use ranked voting."
+msgstr "Acara ini tidak menggunakan undian berperingkat."
+
+#: outings/views.py
+msgid "Your ranking was saved."
+msgstr "Susunan anda telah disimpan."
+
+#: outings/views.py
+msgid "Your ranking was cleared."
+msgstr "Susunan anda telah dikosongkan."
+
+#: outings/views.py
+msgid "Comment added."
+msgstr "Komen ditambah."
+
+#: outings/views.py
+msgid "Marked %(n)s notification as read."
+msgid_plural "Marked %(n)s notifications as read."
+msgstr[0] "%(n)s pemberitahuan ditandakan sebagai dibaca."
+
+#: outings/views.py
+msgid "We couldn't find that place on the map, so it won't appear on the outings map. Add a city, paste a map link, or use coordinates."
+msgstr "Kami tidak menemui tempat itu pada peta, jadi ia tidak akan muncul di peta acara. Tambah nama bandar, tampal pautan peta, atau gunakan koordinat."
+
+#: outings/views.py
+msgid "Changes saved."
+msgstr "Perubahan disimpan."
+
+#: outings/views.py
+msgid "This outing is already archived."
+msgstr "Acara ini sudah diarkibkan."
+
+#: outings/views.py
+msgid "%(name)s commented on “%(activity)s” (%(outing)s)."
+msgstr "%(name)s memberi komen tentang “%(activity)s” (%(outing)s)."
+
+#: outings/views.py
+msgid "Profile saved."
+msgstr "Profil disimpan."
+
+#: outings/views.py
+msgid "You and %(name)s are now friends."
+msgstr "Anda dan %(name)s kini berkawan."
+
+#: outings/views.py
+msgid "Friend request declined."
+msgstr "Permintaan rakan ditolak."
+
+#: outings/views.py
+msgid "%(name)s was removed from your friends."
+msgstr "%(name)s telah dibuang daripada senarai rakan anda."
+
+#: outings/views.py
+msgid "You aren't friends with %(name)s."
+msgstr "Anda bukan rakan %(name)s."
+
+#: outings/views.py
+msgid "Welcome to the circle, %(name)s!"
+msgstr "Selamat datang ke bulatan, %(name)s!"
+
+#: outings/views.py
+msgid "QR code for %(title)s"
+msgstr "Kod QR untuk %(title)s"
+
+#: outings/views.py
+msgid "“%(title)s” is on the calendar and %(n)s person was invited."
+msgid_plural "“%(title)s” is on the calendar and %(n)s people were invited."
+msgstr[0] "“%(title)s” sudah dalam kalendar dan %(n)s orang dijemput."
+
+#: outings/views.py
+msgid "“%(title)s” is on the calendar."
+msgstr "“%(title)s” sudah dalam kalendar."
+
+#: outings/views.py
+msgid "%(name)s suggested “%(activity)s” for %(outing)s."
+msgstr "%(name)s mencadangkan “%(activity)s” untuk %(outing)s."
+
+#: outings/views.py
+msgid "Suggested “%(name)s”."
+msgstr "“%(name)s” telah dicadangkan."
+
+#: outings/views.py
+msgid "You're already invited to this outing."
+msgstr "Anda sudah dijemput ke acara ini."
+
+#: outings/views.py
+msgid "You're in! %(name)s approved your request to join %(outing)s."
+msgstr "Anda diterima! %(name)s meluluskan permintaan anda untuk menyertai %(outing)s."
+
+#: outings/views.py
+msgid "Your request to join %(outing)s was declined."
+msgstr "Permintaan anda untuk menyertai %(outing)s telah ditolak."
+
+#: outings/views.py
+msgid "%(name)s's request was approved."
+msgstr "Permintaan %(name)s telah diluluskan."
+
+#: outings/views.py
+msgid "%(name)s's request was rejected."
+msgstr "Permintaan %(name)s telah ditolak."
+
+#: outings/views.py
+msgid "%(name)s invited you to %(outing)s."
+msgstr "%(name)s menjemput anda ke %(outing)s."
+
+#: outings/views.py
+msgid "Invited %(names)s."
+msgstr "%(names)s telah dijemput."
+
+#: outings/views.py
+msgid "It's already %(status)s."
+msgstr "Statusnya sudah pun: %(status)s."
+
+#: outings/views.py
+msgid "Marked as %(status)s."
+msgstr "Ditandakan sebagai: %(status)s."
+
+#: outings/views.py
+msgid "Only past or completed outings can be archived."
+msgstr "Hanya acara yang sudah berlalu atau selesai boleh diarkibkan."
+
+#: outings/views.py
+msgid "“%(title)s” is back in your current outings."
+msgstr "“%(title)s” kembali dalam senarai acara semasa anda."
+
+#: outings/views.py
+msgid "You're already friends with %(name)s."
+msgstr "Anda sudah berkawan dengan %(name)s."
+
+#: outings/views.py
+msgid "Friend request cancelled."
+msgstr "Permintaan rakan dibatalkan."
+
+#: outings/views.py
+msgid "The voting style changed, so %(n)s earlier vote was cleared."
+msgid_plural "The voting style changed, so %(n)s earlier votes were cleared."
+msgstr[0] "Cara mengundi telah ditukar, jadi %(n)s undian terdahulu dikosongkan."
+
+#: outings/views.py
+msgid "“%(title)s” was archived."
+msgstr "“%(title)s” telah diarkibkan."
+
+#: outings/views.py
+msgid "Invalid comment."
+msgstr "Komen tidak sah."
+
+#: outings/views.py
+msgid "Invalid username."
+msgstr "Nama pengguna tidak sah."
+
+#: outings/views.py
+msgid "Your request to %(name)s is still pending."
+msgstr "Permintaan anda kepada %(name)s masih menunggu."
+
+#: outings/views.py
+msgid "%(name)s sent you a friend request."
+msgstr "%(name)s menghantar permintaan rakan kepada anda."
+
+#: outings/views.py
+msgid "RSVPs for this outing closed on %(date)s. Ask the organizer if you'd still like to come."
+msgstr "RSVP untuk acara ini ditutup pada %(date)s. Tanya penganjur jika anda masih mahu ikut."
+
+#: outings/views.py
+msgid "%(name)s asked to join %(outing)s."
+msgstr "%(name)s meminta untuk menyertai %(outing)s."
+
+#: outings/views.py
+msgid "Join request sent to the organizer."
+msgstr "Permintaan menyertai dihantar kepada penganjur."
+
+#: outings/views.py
+msgid "Friend request sent to %(name)s."
+msgstr "Permintaan rakan dihantar kepada %(name)s."
+
+#: outings/views.py
+msgid "You're already a member of this outing."
+msgstr "Anda sudah menjadi ahli acara ini."
+
+#: outings/views.py
+msgid "The organizer declined your request."
+msgstr "Penganjur menolak permintaan anda."
+
+#: outings/views.py
+msgid "Your join request is still pending."
+msgstr "Permintaan menyertai anda masih menunggu."

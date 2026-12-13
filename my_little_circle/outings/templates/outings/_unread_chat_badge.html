@@ -1,2 +1,2 @@
-{% load outings_extras %}{# Unread chat count for lists (annotate_unread_chat; 0 for non-participants). Expects: outing. #}
-{% if outing.unread_chat_count %}<span class="pill pill-chat" data-testid="unread-chat-badge">{% icon "message" %} {{ outing.unread_chat_count }} new message{{ outing.unread_chat_count|pluralize }}</span>{% endif %}
+{% load i18n outings_extras %}{# Unread chat count for lists (annotate_unread_chat; 0 for non-participants). Expects: outing. #}
+{% if outing.unread_chat_count %}<span class="pill pill-chat" data-testid="unread-chat-badge">{% icon "message" %} {% blocktranslate trimmed count n=outing.unread_chat_count %}{{ n }} new message{% plural %}{{ n }} new messages{% endblocktranslate %}</span>{% endif %}

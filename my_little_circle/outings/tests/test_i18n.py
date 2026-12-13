@@ -18,10 +18,6 @@ from outings.templatetags.outings_extras import ICONS
 from .helpers import PASSWORD, MediaTestCase
 
 LANG_COOKIE = settings.LANGUAGE_COOKIE_NAME
-TEMPLATE_DIRS = [
-    Path(settings.BASE_DIR, "templates"),
-    Path(settings.BASE_DIR, "outings", "templates"),
-]
 CATALOGS = {
     code: Path(settings.BASE_DIR, "locale", translation.to_locale(code), "LC_MESSAGES", "django.po")
     for code, _ in settings.LANGUAGES
@@ -189,37 +185,24 @@ class CirclesIconTests(MediaTestCase):
         self.assertIn(ICONS["star"], mine)
 
 
-def template_msgids():
-    """Every msgid the templates ask for: translate tags, _() literals, blocktranslate bodies."""
-    found = set()
-    var = re.compile(r"\{\{\s*(\w+)\s*\}\}")
-    for base in TEMPLATE_DIRS:
-        for path in base.rglob("*.html"):
-            text = path.read_text(encoding="utf-8")
-            found.update(m.group(2) for m in re.finditer(r'\{% (?:translate|trans) (["\'])(.*?)\1', text))
-            found.update(m.group(2) for m in re.finditer(r'_\((["\'])(.*?)\1\)', text))
-            for block in re.finditer(r"\{% blocktranslate[^%]*%\}(.*?)\{% endblocktranslate %\}", text, re.S):
-                for part in block.group(1).split("{% plural %}"):
-                    found.add(var.sub(r"%(\1)s", part))
-    return found
-
-
 class CatalogTests(SimpleTestCase):
     def entries(self, code):
         return parse_po(CATALOGS[code].read_text(encoding="utf-8"), CATALOGS[code])
 
-    def test_every_template_string_is_translated_in_every_catalog(self):
-        wanted = template_msgids()
-        self.assertGreater(len(wanted), 40)
+    def test_catalogs_are_complete_and_have_nothing_unused(self):
+        """Every string in templates, Python and JS (outings/js_strings.py)."""
+        call_command("update_translations", check=True, stdout=io.StringIO())
+
+    def test_html_survives_translation(self):
         for code in CATALOGS:
-            translated = set()
             for item in self.entries(code):
-                if any(item["msgstr"]) and not item["fuzzy"]:
-                    translated.add(item["msgid"])
-                    if item["msgid_plural"]:
-                        translated.add(item["msgid_plural"])
-            missing = sorted(wanted - translated)
-            self.assertEqual(missing, [], f"{code} is missing translations")
+                for text in item["msgstr"] if item["msgid"] else ():
+                    for pattern in (r"<[^>]+>", r"%d"):
+                        self.assertCountEqual(
+                            re.findall(pattern, text), re.findall(pattern, item["msgid"]), item["msgid"]
+                        )
+                    # Translations are safe HTML and land in title="…" etc.
+                    self.assertNotIn('"', re.sub(r"<[^>]+>", "", text), item["msgid"])
 
     def test_placeholders_survive_translation(self):
         for code in CATALOGS:

@@ -19,10 +19,9 @@ from datetime import date, timedelta
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
-from django.utils.formats import date_format
 
 from outings.models import JoinRequest, Notification, Outing
-from outings.notifications import notify
+from outings.notifications import Day, notice, notice_plural, notify
 
 # The longest reminder is a week, so nothing further out can be due.
 LOOKAHEAD = timedelta(days=8)
@@ -56,14 +55,19 @@ class Command(BaseCommand):
             if dry_run:
                 self.stdout.write(f"Would remind: {outing.title} (#{outing.pk})")
                 continue
-            when = date_format(timezone.localtime(outing.starts_at), "D j M")
+            day = Day(outing.proposed_date, "D j M")
             if outing.start_time:
-                when += f" at {outing.start_time.strftime('%H:%M')}"
+                text = notice(
+                    "Reminder: %(outing)s is on %(day)s at %(time)s.",
+                    outing=outing.title, day=day, time=outing.start_time.strftime("%H:%M"),
+                )
+            else:
+                text = notice("Reminder: %(outing)s is on %(day)s.", outing=outing.title, day=day)
             with transaction.atomic():
                 notify(
                     outing.participants(),
                     Notification.REMINDER,
-                    f"Reminder: {outing.title} is on {when}.",
+                    text,
                     outing=outing,
                     url=outing.get_absolute_url(),
                 )
@@ -94,25 +98,34 @@ class Command(BaseCommand):
             if dry_run:
                 self.stdout.write(f"Would send RSVP notice: {outing.title} (#{outing.pk})")
                 continue
-            day = date_format(outing.rsvp_deadline, "D j M")
+            day = Day(outing.rsvp_deadline, "D j M")
             pending = outing.join_requests.filter(status=JoinRequest.PENDING).count()
+            if pending:
+                owner_text = notice_plural(
+                    "RSVPs for %(outing)s close tomorrow (%(day)s). %(n)s join request waiting for you.",
+                    "RSVPs for %(outing)s close tomorrow (%(day)s). %(n)s join requests waiting for you.",
+                    pending, outing=outing.title, day=day,
+                )
+            else:
+                owner_text = notice(
+                    "RSVPs for %(outing)s close tomorrow (%(day)s).", outing=outing.title, day=day
+                )
             with transaction.atomic():
                 notify(
                     [outing.owner],
                     Notification.RSVP_CLOSING,
-                    f"RSVPs for {outing.title} close tomorrow ({day})."
-                    + (
-                        f" {pending} join request{'s' if pending != 1 else ''} waiting for you."
-                        if pending else ""
-                    ),
+                    owner_text,
                     outing=outing,
                     url=outing.get_absolute_url(),
                 )
                 notify(
                     [p for p in outing.participants() if p.pk != outing.owner_id],
                     Notification.RSVP_CLOSING,
-                    f"RSVPs for {outing.title} close tomorrow ({day}). "
-                    "Share the link if anyone else wants to come.",
+                    notice(
+                        "RSVPs for %(outing)s close tomorrow (%(day)s). "
+                        "Share the link if anyone else wants to come.",
+                        outing=outing.title, day=day,
+                    ),
                     outing=outing,
                     url=outing.get_absolute_url(),
                 )

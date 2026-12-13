@@ -99,6 +99,20 @@ def env_float(name, default, environ=None):
         raise ImproperlyConfigured(f"{name} must be a number, got {raw!r}.")
 
 
+def env_int(name, default, minimum=0, environ=None):
+    environ = os.environ if environ is None else environ
+    raw = environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        value = None
+    if value is None or value < minimum:
+        raise ImproperlyConfigured(f"{name} must be a whole number of at least {minimum}, got {raw!r}.")
+    return value
+
+
 def env_list(name, default=(), environ=None):
     """Comma-separated list; blank items are dropped."""
     environ = os.environ if environ is None else environ

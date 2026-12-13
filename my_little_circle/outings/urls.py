@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import chat_views, circle_views, views
+from . import chat_views, circle_views, memory_views, views
 
 urlpatterns = [
     # Outings
@@ -23,15 +23,17 @@ urlpatterns = [
     ),
     path("<uuid:public_id>/edit/",views.outing_update, name="outing_update"),
     path("<uuid:public_id>/delete/", views.outing_delete, name="outing_delete"),
+    # Shared Memories album (participants; opens after the outing)
+    path("<uuid:public_id>/memories/add/", memory_views.memory_add, name="outing_memory_add"),
     path(
-        "<uuid:public_id>/images/<int:image_id>/delete/",
-        views.outing_image_delete,
-        name="outing_image_delete",
+        "<uuid:public_id>/memories/<int:image_id>/caption/",
+        memory_views.memory_caption,
+        name="outing_memory_caption",
     ),
     path(
-        "<uuid:public_id>/images/update/",
-        views.outing_gallery_update,
-        name="outing_gallery_update",
+        "<uuid:public_id>/memories/<int:image_id>/delete/",
+        memory_views.memory_delete,
+        name="outing_memory_delete",
     ),
     path("<uuid:public_id>/status/", views.outing_set_status, name="outing_set_status"),
     path("<uuid:public_id>/archive/", views.outing_archive, name="outing_archive"),
